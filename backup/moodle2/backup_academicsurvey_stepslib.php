@@ -15,35 +15,35 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Backup steps of the SmartSurvey activity.
+ * Backup steps of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_smartsurvey\local\responses;
+use mod_academicsurvey\local\responses;
 
 /**
- * Writes a survey to smartsurvey.xml.
+ * Writes a survey to academicsurvey.xml.
  *
  * Participants are sorted by user and have no ID in the file. In the order of the table, they could be matched with the
  * responses of an anonymous survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class backup_smartsurvey_activity_structure_step extends backup_activity_structure_step {
+class backup_academicsurvey_activity_structure_step extends backup_activity_structure_step {
     /**
      * Structure of the file.
      *
      * @return backup_nested_element
      */
     protected function define_structure() {
-        $survey = new backup_nested_element('smartsurvey', ['id'], [
+        $survey = new backup_nested_element('academicsurvey', ['id'], [
             'name', 'intro', 'introformat', 'template_uuid', 'panel_uuid', 'active_version_id', 'anonymity_mode', 'allow_multiple',
             'edit_window_sec', 'kanonymity_min', 'timeopen', 'timeclose', 'grade', 'completionsubmit', 'timecreated',
             'timemodified',
@@ -83,31 +83,31 @@ class backup_smartsurvey_activity_structure_step extends backup_activity_structu
         $survey->add_child($participants);
         $participants->add_child($participant);
 
-        $survey->set_source_table('smartsurvey', ['id' => backup::VAR_ACTIVITYID]);
-        $translation->set_source_table('smartsurvey_translations', ['version_id' => backup::VAR_PARENTID], 'id');
-        $quota->set_source_table('smartsurvey_quotas', ['smartsurveyid' => backup::VAR_PARENTID], 'id');
+        $survey->set_source_table('academicsurvey', ['id' => backup::VAR_ACTIVITYID]);
+        $translation->set_source_table('academicsurvey_translations', ['version_id' => backup::VAR_PARENTID], 'id');
+        $quota->set_source_table('academicsurvey_quotas', ['academicsurveyid' => backup::VAR_PARENTID], 'id');
         if ($this->get_setting_value('userinfo')) {
-            $version->set_source_table('smartsurvey_versions', ['smartsurveyid' => backup::VAR_PARENTID], 'id');
+            $version->set_source_table('academicsurvey_versions', ['academicsurveyid' => backup::VAR_PARENTID], 'id');
             $version->annotate_ids('user', 'created_by');
             // Without a user ID, nobody could continue a response that was only started.
             $response->set_source_sql(
-                'SELECT * FROM {smartsurvey_responses} WHERE smartsurveyid = ? AND (status = ? OR userid > 0) ORDER BY id',
+                'SELECT * FROM {academicsurvey_responses} WHERE academicsurveyid = ? AND (status = ? OR userid > 0) ORDER BY id',
                 [backup::VAR_PARENTID, backup_helper::is_sqlparam(responses::COMPLETED)]
             );
             $response->annotate_ids('user', 'userid');
-            $answer->set_source_table('smartsurvey_ans_items', ['response_id' => backup::VAR_PARENTID], 'id');
-            $participant->set_source_table('smartsurvey_participants', ['smartsurveyid' => backup::VAR_PARENTID], 'userid');
+            $answer->set_source_table('academicsurvey_ans_items', ['response_id' => backup::VAR_PARENTID], 'id');
+            $participant->set_source_table('academicsurvey_participants', ['academicsurveyid' => backup::VAR_PARENTID], 'userid');
             $participant->annotate_ids('user', 'userid');
         } else {
             // Older versions are only needed for their responses.
             $version->set_source_sql(
-                'SELECT * FROM {smartsurvey_versions} WHERE smartsurveyid = ? AND status <> ? ORDER BY id',
+                'SELECT * FROM {academicsurvey_versions} WHERE academicsurveyid = ? AND status <> ? ORDER BY id',
                 [backup::VAR_PARENTID, backup_helper::is_sqlparam('archived')]
             );
         }
 
         $survey->annotate_ids('scale', 'grade');
-        $survey->annotate_files('mod_smartsurvey', 'intro', null);
+        $survey->annotate_files('mod_academicsurvey', 'intro', null);
 
         return $this->prepare_activity_structure($survey);
     }

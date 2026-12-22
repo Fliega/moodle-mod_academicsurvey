@@ -1,5 +1,5 @@
 /**
- * Questions of a survey, as stored in smartsurvey_versions.schema_json.
+ * Questions of a survey, as stored in academicsurvey_versions.schema_json.
  *
  * The server checks them with classes/local/schema/validator.php. Keep both in step.
  */

@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
-use mod_smartsurvey\survey_testcase;
+use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -30,12 +30,12 @@ require_once(__DIR__ . '/../survey_testcase.php');
 /**
  * Tests for the settings of a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\local\settings
- * @covers     \mod_smartsurvey\local\anonymity
+ * @covers     \mod_academicsurvey\local\settings
+ * @covers     \mod_academicsurvey\local\anonymity
  */
 final class settings_test extends survey_testcase {
     /**

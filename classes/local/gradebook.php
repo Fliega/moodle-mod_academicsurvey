@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -24,7 +24,7 @@ require_once($CFG->libdir . '/gradelib.php');
 /**
  * Grades of a survey. Whoever submits gets the full grade.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -33,10 +33,10 @@ final class gradebook {
     /**
      * Constructor.
      *
-     * @param \stdClass $survey Record of the smartsurvey table, with cmidnumber if known.
+     * @param \stdClass $survey Record of the academicsurvey table, with cmidnumber if known.
      */
     public function __construct(
-        /** @var \stdClass Record of the smartsurvey table. */
+        /** @var \stdClass Record of the academicsurvey table. */
         private readonly \stdClass $survey,
     ) {
     }
@@ -76,9 +76,9 @@ final class gradebook {
             $this->update_item();
             return;
         }
-        $select = 'smartsurveyid = ? AND submissions > 0' . ($userid ? ' AND userid = ?' : '');
+        $select = 'academicsurveyid = ? AND submissions > 0' . ($userid ? ' AND userid = ?' : '');
         $params = $userid ? [$this->survey->id, $userid] : [$this->survey->id];
-        $userids = $DB->get_fieldset_select('smartsurvey_participants', 'userid', $select, $params);
+        $userids = $DB->get_fieldset_select('academicsurvey_participants', 'userid', $select, $params);
         $full = $this->full_grade();
         $grades = [];
         foreach ($userids as $id) {
@@ -120,6 +120,6 @@ final class gradebook {
      */
     private function send(?array $grades, array $item): int {
         $survey = $this->survey;
-        return grade_update('mod/smartsurvey', $survey->course, 'mod', 'smartsurvey', $survey->id, 0, $grades, $item);
+        return grade_update('mod/academicsurvey', $survey->course, 'mod', 'academicsurvey', $survey->id, 0, $grades, $item);
     }
 }

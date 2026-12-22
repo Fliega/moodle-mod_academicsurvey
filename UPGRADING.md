@@ -1,11 +1,11 @@
 # Upgrading
 
-Notes for developers and site administrators moving between versions of SmartSurvey.
+Notes for developers and site administrators moving between versions of Academic Survey.
 
 ## 0.2.0
 
-No changes to the database. The format of `schema_json` in `smartsurvey_versions` is now fixed and checked by
-`mod_smartsurvey\local\schema\validator`.
+No changes to the database. The format of `schema_json` in `academicsurvey_versions` is now fixed and checked by
+`mod_academicsurvey\local\schema\validator`.
 
 ## 0.1.0
 

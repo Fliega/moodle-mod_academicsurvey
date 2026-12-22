@@ -16,14 +16,14 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey;
+namespace mod_academicsurvey;
 
 use core\activity_dates;
 
 /**
  * Dates shown on the course page and above the survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

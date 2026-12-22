@@ -15,14 +15,14 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Behat data generator of the SmartSurvey activity.
+ * Behat data generator of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class behat_mod_smartsurvey_generator extends behat_generator_base {
+class behat_mod_academicsurvey_generator extends behat_generator_base {
     #[\Override]
     protected function get_creatable_entities(): array {
         return [
@@ -43,6 +43,6 @@ class behat_mod_smartsurvey_generator extends behat_generator_base {
      */
     protected function get_survey_id(string $name): int {
         global $DB;
-        return (int) $DB->get_field('smartsurvey', 'id', ['name' => $name], MUST_EXIST);
+        return (int) $DB->get_field('academicsurvey', 'id', ['name' => $name], MUST_EXIST);
     }
 }

@@ -1,9 +1,9 @@
 /*
- * Tailwind without its global reset. All classes start with "ss:" and only work inside .smartsurvey-scope, so nothing else
+ * Tailwind without its global reset. All classes start with "as:" and only work inside .academicsurvey-scope, so nothing else
  * on the page changes. They are not in a cascade layer, because Bootstrap would win over them there.
  */
 @layer theme;
-@import "tailwindcss/theme.css" layer(theme) prefix(ss);
+@import "tailwindcss/theme.css" layer(theme) prefix(as);
 
 /* Colours follow the theme of the site, including its dark mode. */
 @theme inline {
@@ -16,6 +16,6 @@
     --color-accent: var(--bs-primary);
 }
 
-.smartsurvey-scope {
+.academicsurvey-scope {
     @tailwind utilities;
 }

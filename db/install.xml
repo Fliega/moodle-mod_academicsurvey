@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/smartsurvey/db" VERSION="20261222" COMMENT="Tables of mod_smartsurvey"
+<XMLDB PATH="mod/academicsurvey/db" VERSION="20261222" COMMENT="Tables of mod_academicsurvey"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="smartsurvey" COMMENT="Surveys">
+    <TABLE NAME="academicsurvey" COMMENT="Surveys">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="course" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -28,14 +28,14 @@
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="course" TYPE="foreign" FIELDS="course" REFTABLE="course" REFFIELDS="id"/>
-        <KEY NAME="active_version_id" TYPE="foreign" FIELDS="active_version_id" REFTABLE="smartsurvey_versions" REFFIELDS="id"/>
+        <KEY NAME="active_version_id" TYPE="foreign" FIELDS="active_version_id" REFTABLE="academicsurvey_versions" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="template_uuid" UNIQUE="false" FIELDS="template_uuid"/>
         <INDEX NAME="panel_uuid" UNIQUE="false" FIELDS="panel_uuid"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_templates" COMMENT="Survey templates of the site">
+    <TABLE NAME="academicsurvey_templates" COMMENT="Survey templates of the site">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="uuid" TYPE="char" LENGTH="36" NOTNULL="true" SEQUENCE="false"/>
@@ -55,10 +55,10 @@
         <INDEX NAME="uuid" UNIQUE="true" FIELDS="uuid"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_versions" COMMENT="Versions of the questions of a survey. A published version is never changed.">
+    <TABLE NAME="academicsurvey_versions" COMMENT="Versions of the questions of a survey. A published version is never changed.">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="smartsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="version_num" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="schema_json" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
@@ -67,14 +67,14 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="smartsurveyid" TYPE="foreign" FIELDS="smartsurveyid" REFTABLE="smartsurvey" REFFIELDS="id"/>
+        <KEY NAME="academicsurveyid" TYPE="foreign" FIELDS="academicsurveyid" REFTABLE="academicsurvey" REFFIELDS="id"/>
         <KEY NAME="created_by" TYPE="foreign" FIELDS="created_by" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="smartsurveyid-version_num" UNIQUE="true" FIELDS="smartsurveyid, version_num"/>
+        <INDEX NAME="academicsurveyid-version_num" UNIQUE="true" FIELDS="academicsurveyid, version_num"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_translations" COMMENT="Translated texts of a version">
+    <TABLE NAME="academicsurvey_translations" COMMENT="Translated texts of a version">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="version_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -84,16 +84,16 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="version_id" TYPE="foreign" FIELDS="version_id" REFTABLE="smartsurvey_versions" REFFIELDS="id"/>
+        <KEY NAME="version_id" TYPE="foreign" FIELDS="version_id" REFTABLE="academicsurvey_versions" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
         <INDEX NAME="version_id-lang" UNIQUE="true" FIELDS="version_id, lang"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_quotas" COMMENT="Limits for the number of responses">
+    <TABLE NAME="academicsurvey_quotas" COMMENT="Limits for the number of responses">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="smartsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="quota_key" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="label" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="rule_json" TYPE="text" NOTNULL="true" SEQUENCE="false"/>
@@ -103,16 +103,16 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="smartsurveyid" TYPE="foreign" FIELDS="smartsurveyid" REFTABLE="smartsurvey" REFFIELDS="id"/>
+        <KEY NAME="academicsurveyid" TYPE="foreign" FIELDS="academicsurveyid" REFTABLE="academicsurvey" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="smartsurveyid-quota_key" UNIQUE="true" FIELDS="smartsurveyid, quota_key"/>
+        <INDEX NAME="academicsurveyid-quota_key" UNIQUE="true" FIELDS="academicsurveyid, quota_key"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_responses" COMMENT="Responses. The user is 0 unless the survey stores names.">
+    <TABLE NAME="academicsurvey_responses" COMMENT="Responses. The user is 0 unless the survey stores names.">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="smartsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="version_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="respondent_hash" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false"/>
@@ -126,21 +126,21 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="smartsurveyid" TYPE="foreign" FIELDS="smartsurveyid" REFTABLE="smartsurvey" REFFIELDS="id"/>
-        <KEY NAME="version_id" TYPE="foreign" FIELDS="version_id" REFTABLE="smartsurvey_versions" REFFIELDS="id"/>
+        <KEY NAME="academicsurveyid" TYPE="foreign" FIELDS="academicsurveyid" REFTABLE="academicsurvey" REFFIELDS="id"/>
+        <KEY NAME="version_id" TYPE="foreign" FIELDS="version_id" REFTABLE="academicsurvey_versions" REFFIELDS="id"/>
         <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="smartsurveyid-userid" UNIQUE="false" FIELDS="smartsurveyid, userid"/>
-        <INDEX NAME="smartsurveyid-status" UNIQUE="false" FIELDS="smartsurveyid, status"/>
+        <INDEX NAME="academicsurveyid-userid" UNIQUE="false" FIELDS="academicsurveyid, userid"/>
+        <INDEX NAME="academicsurveyid-status" UNIQUE="false" FIELDS="academicsurveyid, status"/>
         <INDEX NAME="respondent_hash" UNIQUE="false" FIELDS="respondent_hash"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_ans_items" COMMENT="Single answers, for reports">
+    <TABLE NAME="academicsurvey_ans_items" COMMENT="Single answers, for reports">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="response_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="smartsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="course_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="template_uuid" TYPE="char" LENGTH="36" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="question_key" TYPE="char" LENGTH="64" NOTNULL="true" SEQUENCE="false"/>
@@ -153,30 +153,30 @@
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="response_id" TYPE="foreign" FIELDS="response_id" REFTABLE="smartsurvey_responses" REFFIELDS="id"/>
-        <KEY NAME="smartsurveyid" TYPE="foreign" FIELDS="smartsurveyid" REFTABLE="smartsurvey" REFFIELDS="id"/>
+        <KEY NAME="response_id" TYPE="foreign" FIELDS="response_id" REFTABLE="academicsurvey_responses" REFFIELDS="id"/>
+        <KEY NAME="academicsurveyid" TYPE="foreign" FIELDS="academicsurveyid" REFTABLE="academicsurvey" REFFIELDS="id"/>
         <KEY NAME="course_id" TYPE="foreign" FIELDS="course_id" REFTABLE="course" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="smartsurveyid-question_key" UNIQUE="false" FIELDS="smartsurveyid, question_key"/>
+        <INDEX NAME="academicsurveyid-question_key" UNIQUE="false" FIELDS="academicsurveyid, question_key"/>
         <INDEX NAME="template_uuid-question_key" UNIQUE="false" FIELDS="template_uuid, question_key"/>
         <INDEX NAME="submitted_at" UNIQUE="false" FIELDS="submitted_at"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="smartsurvey_participants" COMMENT="Who has submitted, without a link to the response">
+    <TABLE NAME="academicsurvey_participants" COMMENT="Who has submitted, without a link to the response">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
-        <FIELD NAME="smartsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="submissions" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
-        <KEY NAME="smartsurveyid" TYPE="foreign" FIELDS="smartsurveyid" REFTABLE="smartsurvey" REFFIELDS="id"/>
+        <KEY NAME="academicsurveyid" TYPE="foreign" FIELDS="academicsurveyid" REFTABLE="academicsurvey" REFFIELDS="id"/>
         <KEY NAME="userid" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="smartsurveyid-userid" UNIQUE="true" FIELDS="smartsurveyid, userid"/>
+        <INDEX NAME="academicsurveyid-userid" UNIQUE="true" FIELDS="academicsurveyid, userid"/>
       </INDEXES>
     </TABLE>
   </TABLES>

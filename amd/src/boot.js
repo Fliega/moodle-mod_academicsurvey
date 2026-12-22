@@ -18,7 +18,7 @@
  *
  * The app is built from frontend/ into dist/ and is not an AMD module, so it is loaded as a plain script.
  *
- * @module     mod_smartsurvey/boot
+ * @module     mod_academicsurvey/boot
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -48,14 +48,14 @@ const loadScript = url => new Promise((resolve, reject) => {
  * @param {String} url Address of the app.
  */
 export const init = async(url) => {
-    const element = document.querySelector('[data-smartsurvey-region="app"]');
+    const element = document.querySelector('[data-academicsurvey-region="app"]');
     if (!element) {
         return;
     }
-    const pending = new Pending('mod_smartsurvey/boot');
+    const pending = new Pending('mod_academicsurvey/boot');
     try {
-        const [message] = await Promise.all([getString('noplayer', 'mod_smartsurvey'), loadScript(url)]);
-        window.SmartSurveyApp.mount(element, {message});
+        const [message] = await Promise.all([getString('noplayer', 'mod_academicsurvey'), loadScript(url)]);
+        window.AcademicSurveyApp.mount(element, {message});
     } catch (error) {
         Notification.exception(error);
     }

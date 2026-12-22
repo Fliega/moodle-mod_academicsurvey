@@ -15,17 +15,17 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Callbacks of the SmartSurvey activity.
+ * Callbacks of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_smartsurvey\local\gradebook;
-use mod_smartsurvey\local\responses;
-use mod_smartsurvey\local\settings;
+use mod_academicsurvey\local\gradebook;
+use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\settings;
 
 /**
  * Features the activity supports.
@@ -33,7 +33,7 @@ use mod_smartsurvey\local\settings;
  * @param string $feature FEATURE_xx constant.
  * @return mixed True if supported, a value for features that need one, null if unknown.
  */
-function smartsurvey_supports($feature) {
+function academicsurvey_supports($feature) {
     return match ($feature) {
         FEATURE_MOD_INTRO, FEATURE_SHOW_DESCRIPTION, FEATURE_BACKUP_MOODLE2, FEATURE_GRADE_HAS_GRADE,
         FEATURE_COMPLETION_TRACKS_VIEWS, FEATURE_COMPLETION_HAS_RULES => true,
@@ -47,16 +47,16 @@ function smartsurvey_supports($feature) {
  * Add a survey.
  *
  * @param stdClass $data Data of the settings form.
- * @param mod_smartsurvey_mod_form|null $mform The form.
+ * @param mod_academicsurvey_mod_form|null $mform The form.
  * @return int ID of the new survey.
  */
-function smartsurvey_add_instance(stdClass $data, ?mod_smartsurvey_mod_form $mform = null): int {
+function academicsurvey_add_instance(stdClass $data, ?mod_academicsurvey_mod_form $mform = null): int {
     global $DB;
     settings::prepare($data);
     unset($data->active_version_id);
     $data->timecreated = $data->timemodified = \core\di::get(\core\clock::class)->time();
-    $data->id = (int) $DB->insert_record('smartsurvey', $data);
-    smartsurvey_after_save($data);
+    $data->id = (int) $DB->insert_record('academicsurvey', $data);
+    academicsurvey_after_save($data);
     return $data->id;
 }
 
@@ -64,17 +64,17 @@ function smartsurvey_add_instance(stdClass $data, ?mod_smartsurvey_mod_form $mfo
  * Save the settings of a survey.
  *
  * @param stdClass $data Data of the settings form.
- * @param mod_smartsurvey_mod_form|null $mform The form.
+ * @param mod_academicsurvey_mod_form|null $mform The form.
  * @return bool True on success.
  */
-function smartsurvey_update_instance(stdClass $data, ?mod_smartsurvey_mod_form $mform = null): bool {
+function academicsurvey_update_instance(stdClass $data, ?mod_academicsurvey_mod_form $mform = null): bool {
     global $DB;
     $data->id = (int) $data->instance;
-    settings::prepare($data, $DB->get_record('smartsurvey', ['id' => $data->id], '*', MUST_EXIST));
+    settings::prepare($data, $DB->get_record('academicsurvey', ['id' => $data->id], '*', MUST_EXIST));
     unset($data->active_version_id, $data->timecreated);
     $data->timemodified = \core\di::get(\core\clock::class)->time();
-    $DB->update_record('smartsurvey', $data);
-    smartsurvey_after_save($data);
+    $DB->update_record('academicsurvey', $data);
+    academicsurvey_after_save($data);
     return true;
 }
 
@@ -83,16 +83,16 @@ function smartsurvey_update_instance(stdClass $data, ?mod_smartsurvey_mod_form $
  *
  * @param stdClass $data Data of the settings form with the ID of the survey.
  */
-function smartsurvey_after_save(stdClass $data): void {
+function academicsurvey_after_save(stdClass $data): void {
     global $DB;
     // The form does not hold every column, and grades need all of them.
-    $survey = $DB->get_record('smartsurvey', ['id' => $data->id], '*', MUST_EXIST);
+    $survey = $DB->get_record('academicsurvey', ['id' => $data->id], '*', MUST_EXIST);
     if (isset($data->cmidnumber)) {
         $survey->cmidnumber = $data->cmidnumber;
     }
-    smartsurvey_update_grades($survey);
+    academicsurvey_update_grades($survey);
     $expected = $data->completionexpected ?? null;
-    \core_completion\api::update_completion_date_event($data->coursemodule, 'smartsurvey', $data->id, $expected ?: null);
+    \core_completion\api::update_completion_date_event($data->coursemodule, 'academicsurvey', $data->id, $expected ?: null);
 }
 
 /**
@@ -101,23 +101,23 @@ function smartsurvey_after_save(stdClass $data): void {
  * @param int $id ID of the survey.
  * @return bool True on success, false if there is no such survey.
  */
-function smartsurvey_delete_instance(int $id): bool {
+function academicsurvey_delete_instance(int $id): bool {
     global $DB;
-    $survey = $DB->get_record('smartsurvey', ['id' => $id]);
+    $survey = $DB->get_record('academicsurvey', ['id' => $id]);
     if (!$survey) {
         return false;
     }
-    $cm = get_coursemodule_from_instance('smartsurvey', $id);
+    $cm = get_coursemodule_from_instance('academicsurvey', $id);
     if ($cm) {
-        \core_completion\api::update_completion_date_event($cm->id, 'smartsurvey', $id, null);
+        \core_completion\api::update_completion_date_event($cm->id, 'academicsurvey', $id, null);
     }
     $transaction = $DB->start_delegated_transaction();
     responses::delete_all($id);
-    $versions = 'SELECT id FROM {smartsurvey_versions} WHERE smartsurveyid = ?';
-    $DB->delete_records_subquery('smartsurvey_translations', 'version_id', 'id', $versions, [$id]);
-    $DB->delete_records('smartsurvey_versions', ['smartsurveyid' => $id]);
-    $DB->delete_records('smartsurvey_quotas', ['smartsurveyid' => $id]);
-    $DB->delete_records('smartsurvey', ['id' => $id]);
+    $versions = 'SELECT id FROM {academicsurvey_versions} WHERE academicsurveyid = ?';
+    $DB->delete_records_subquery('academicsurvey_translations', 'version_id', 'id', $versions, [$id]);
+    $DB->delete_records('academicsurvey_versions', ['academicsurveyid' => $id]);
+    $DB->delete_records('academicsurvey_quotas', ['academicsurveyid' => $id]);
+    $DB->delete_records('academicsurvey', ['id' => $id]);
     $transaction->allow_commit();
     (new gradebook($survey))->delete_item();
     return true;
@@ -129,17 +129,17 @@ function smartsurvey_delete_instance(int $id): bool {
  * @param stdClass $coursemodule Record of course_modules.
  * @return cached_cm_info|false False if the survey does not exist.
  */
-function smartsurvey_get_coursemodule_info($coursemodule) {
+function academicsurvey_get_coursemodule_info($coursemodule) {
     global $DB;
     $fields = 'id, name, intro, introformat, timeopen, timeclose, completionsubmit';
-    $survey = $DB->get_record('smartsurvey', ['id' => $coursemodule->instance], $fields);
+    $survey = $DB->get_record('academicsurvey', ['id' => $coursemodule->instance], $fields);
     if (!$survey) {
         return false;
     }
     $info = new cached_cm_info();
     $info->name = $survey->name;
     if ($coursemodule->showdescription) {
-        $info->content = format_module_intro('smartsurvey', $survey, $coursemodule->id, false);
+        $info->content = format_module_intro('academicsurvey', $survey, $coursemodule->id, false);
     }
     if ($coursemodule->completion == COMPLETION_TRACKING_AUTOMATIC) {
         $info->customdata['customcompletionrules']['completionsubmit'] = (int) $survey->completionsubmit;
@@ -155,22 +155,22 @@ function smartsurvey_get_coursemodule_info($coursemodule) {
 /**
  * Create or update the grade item of a survey.
  *
- * @param stdClass $survey Record of the smartsurvey table.
+ * @param stdClass $survey Record of the academicsurvey table.
  * @param stdClass[]|string|null $grades Grades, or the word reset to delete all of them.
  * @return int GRADE_UPDATE_OK or GRADE_UPDATE_FAILED.
  */
-function smartsurvey_grade_item_update($survey, $grades = null): int {
+function academicsurvey_grade_item_update($survey, $grades = null): int {
     return (new gradebook($survey))->update_item($grades);
 }
 
 /**
  * Send grades of a survey to the gradebook.
  *
- * @param stdClass $survey Record of the smartsurvey table.
+ * @param stdClass $survey Record of the academicsurvey table.
  * @param int $userid User, 0 for all.
  * @param bool $nullifnone Not used, people who have not submitted always get an empty grade.
  */
-function smartsurvey_update_grades($survey, $userid = 0, $nullifnone = true): void {
+function academicsurvey_update_grades($survey, $userid = 0, $nullifnone = true): void {
     (new gradebook($survey))->update_grades((int) $userid);
 }
 
@@ -180,10 +180,10 @@ function smartsurvey_update_grades($survey, $userid = 0, $nullifnone = true): vo
  * @param int $courseid Course.
  * @param string $type Not used.
  */
-function smartsurvey_reset_gradebook($courseid, $type = ''): void {
+function academicsurvey_reset_gradebook($courseid, $type = ''): void {
     global $DB;
-    foreach ($DB->get_records('smartsurvey', ['course' => $courseid]) as $survey) {
-        smartsurvey_grade_item_update($survey, 'reset');
+    foreach ($DB->get_records('academicsurvey', ['course' => $courseid]) as $survey) {
+        academicsurvey_grade_item_update($survey, 'reset');
     }
 }
 
@@ -192,9 +192,9 @@ function smartsurvey_reset_gradebook($courseid, $type = ''): void {
  *
  * @param MoodleQuickForm $mform Form.
  */
-function smartsurvey_reset_course_form_definition(&$mform): void {
-    $mform->addElement('header', 'smartsurveyheader', get_string('modulenameplural', 'mod_smartsurvey'));
-    $mform->addElement('advcheckbox', 'reset_smartsurvey', get_string('resetresponses', 'mod_smartsurvey'));
+function academicsurvey_reset_course_form_definition(&$mform): void {
+    $mform->addElement('header', 'academicsurveyheader', get_string('modulenameplural', 'mod_academicsurvey'));
+    $mform->addElement('advcheckbox', 'reset_academicsurvey', get_string('resetresponses', 'mod_academicsurvey'));
 }
 
 /**
@@ -203,8 +203,8 @@ function smartsurvey_reset_course_form_definition(&$mform): void {
  * @param stdClass $course Course.
  * @return array
  */
-function smartsurvey_reset_course_form_defaults($course): array {
-    return ['reset_smartsurvey' => 1];
+function academicsurvey_reset_course_form_defaults($course): array {
+    return ['reset_academicsurvey' => 1];
 }
 
 /**
@@ -213,22 +213,22 @@ function smartsurvey_reset_course_form_defaults($course): array {
  * @param stdClass $data Data of the reset form.
  * @return array[] What was done, each with component, item and error.
  */
-function smartsurvey_reset_userdata($data): array {
+function academicsurvey_reset_userdata($data): array {
     global $DB;
-    $component = get_string('modulenameplural', 'mod_smartsurvey');
+    $component = get_string('modulenameplural', 'mod_academicsurvey');
     $status = [];
-    if (!empty($data->reset_smartsurvey)) {
-        foreach ($DB->get_fieldset_select('smartsurvey', 'id', 'course = ?', [$data->courseid]) as $id) {
+    if (!empty($data->reset_academicsurvey)) {
+        foreach ($DB->get_fieldset_select('academicsurvey', 'id', 'course = ?', [$data->courseid]) as $id) {
             responses::delete_all((int) $id);
         }
         if (empty($data->reset_gradebook_grades)) {
-            smartsurvey_reset_gradebook($data->courseid);
+            academicsurvey_reset_gradebook($data->courseid);
         }
-        $item = get_string('resetresponses', 'mod_smartsurvey');
+        $item = get_string('resetresponses', 'mod_academicsurvey');
         $status[] = ['component' => $component, 'item' => $item, 'error' => false];
     }
     if (!empty($data->timeshift)) {
-        $shifted = shift_course_mod_dates('smartsurvey', ['timeopen', 'timeclose'], $data->timeshift, $data->courseid);
+        $shifted = shift_course_mod_dates('academicsurvey', ['timeopen', 'timeclose'], $data->timeshift, $data->courseid);
         $status[] = ['component' => $component, 'item' => get_string('date'), 'error' => !$shifted];
     }
     return $status;

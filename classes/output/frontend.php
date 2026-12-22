@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\output;
+namespace mod_academicsurvey\output;
 
 /**
  * Files of the app that is built from frontend/ into dist/.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -32,6 +32,6 @@ final class frontend {
      * @return \moodle_url
      */
     public static function url(string $file): \moodle_url {
-        return new \moodle_url("/mod/smartsurvey/dist/$file", ['v' => get_config('mod_smartsurvey', 'version')]);
+        return new \moodle_url("/mod/academicsurvey/dist/$file", ['v' => get_config('mod_academicsurvey', 'version')]);
     }
 }

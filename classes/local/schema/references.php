@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local\schema;
+namespace mod_academicsurvey\local\schema;
 
-use mod_smartsurvey\local\anonymity;
-use mod_smartsurvey\local\logic\expression;
-use mod_smartsurvey\local\logic\piping;
+use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\logic\expression;
+use mod_academicsurvey\local\logic\piping;
 
 /**
  * Checks what rules and placeholders refer to.
@@ -26,7 +26,7 @@ use mod_smartsurvey\local\logic\piping;
  * Whether a question is shown may only depend on questions before it. So a survey can be worked out in one pass, and two
  * questions can never depend on each other.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

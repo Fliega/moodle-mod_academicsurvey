@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\output;
+namespace mod_academicsurvey\output;
 
-use mod_smartsurvey\local\survey;
-use mod_smartsurvey\local\survey_state;
+use mod_academicsurvey\local\survey;
+use mod_academicsurvey\local\survey_state;
 
 /**
  * Start page of a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -70,7 +70,7 @@ final class view_page implements \renderable, \templatable {
             survey_state::CLOSED => userdate($this->survey->record->timeclose),
             default => null,
         };
-        return get_string($name, 'mod_smartsurvey', $time);
+        return get_string($name, 'mod_academicsurvey', $time);
     }
 
     /**
@@ -79,6 +79,6 @@ final class view_page implements \renderable, \templatable {
      * @return bool
      */
     private function can_build(): bool {
-        return has_capability('mod/smartsurvey:build', $this->survey->context, $this->userid);
+        return has_capability('mod/academicsurvey:build', $this->survey->context, $this->userid);
     }
 }

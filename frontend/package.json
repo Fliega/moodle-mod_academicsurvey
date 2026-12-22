@@ -1,5 +1,5 @@
 {
-  "name": "moodle-mod_smartsurvey-frontend",
+  "name": "moodle-mod_academicsurvey-frontend",
   "private": true,
   "license": "GPL-3.0-or-later",
   "type": "module",

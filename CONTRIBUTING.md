@@ -12,9 +12,9 @@ make a big difference.
 1. Fork the repository and create a branch from `main`, for example `fix/closing-date` or `feature/date-question`.
 2. Keep the change focused on one thing.
 3. Follow the [Moodle coding style](https://moodledev.io/general/development/policies/codingstyle). Language strings go in
-   `lang/en/smartsurvey.php`, in alphabetical order.
+   `lang/en/academicsurvey.php`, in alphabetical order.
 4. Add or update PHPUnit or Behat tests for what you changed.
-5. If you change `amd/src`, rebuild `amd/build` from your Moodle root with `npx grunt amd --root=mod/smartsurvey`.
+5. If you change `amd/src`, rebuild `amd/build` from your Moodle root with `npx grunt amd --root=mod/academicsurvey`.
 6. If you change `frontend/`, rebuild `dist/` (see below) and commit it with your change.
 7. Update `CHANGELOG.md`, and `UPGRADING.md` if you change an API or the database.
 8. Open one pull request per change against `main`, with a descriptive title, and describe what it changes and how you
@@ -31,8 +31,8 @@ Moodle 4.5 to 5.3 and Moodle main). Please make sure it passes; you can run the 
 From your Moodle root, after setting up PHPUnit and Behat as described on moodledev.io:
 
 ```
-vendor/bin/phpunit --testsuite mod_smartsurvey_testsuite
-php admin/tool/behat/cli/run.php --tags=@mod_smartsurvey
+vendor/bin/phpunit --testsuite mod_academicsurvey_testsuite
+php admin/tool/behat/cli/run.php --tags=@mod_academicsurvey
 ```
 
 ## Working on the app

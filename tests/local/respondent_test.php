@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -24,11 +24,11 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the keys of respondents.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\local\respondent
+ * @covers     \mod_academicsurvey\local\respondent
  */
 final class respondent_test extends \advanced_testcase {
     /**
@@ -49,13 +49,13 @@ final class respondent_test extends \advanced_testcase {
      */
     public function test_secret(): void {
         $this->resetAfterTest();
-        $secret = get_config('mod_smartsurvey', 'respondentsecret');
+        $secret = get_config('mod_academicsurvey', 'respondentsecret');
         $this->assertSame(64, strlen($secret));
         respondent::create_secret();
-        $this->assertSame($secret, get_config('mod_smartsurvey', 'respondentsecret'));
+        $this->assertSame($secret, get_config('mod_academicsurvey', 'respondentsecret'));
 
         $key = respondent::hash(5, 1, null);
-        unset_config('respondentsecret', 'mod_smartsurvey');
+        unset_config('respondentsecret', 'mod_academicsurvey');
         respondent::create_secret();
         $this->assertNotSame($key, respondent::hash(5, 1, null));
     }
@@ -65,7 +65,7 @@ final class respondent_test extends \advanced_testcase {
      */
     public function test_missing_secret(): void {
         $this->resetAfterTest();
-        unset_config('respondentsecret', 'mod_smartsurvey');
+        unset_config('respondentsecret', 'mod_academicsurvey');
         $this->expectException(\coding_exception::class);
         respondent::hash(5, 1, null);
     }

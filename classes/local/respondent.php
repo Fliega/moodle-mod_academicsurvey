@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 /**
  * Keys that stand for the respondents of pseudonymous surveys.
@@ -22,7 +22,7 @@ namespace mod_smartsurvey\local;
  * A key is the same for all surveys of a panel, or else for one survey only. It needs the secret of the site, so it cannot be
  * computed from a backup or an export.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -35,8 +35,8 @@ final class respondent {
      * Create the secret of the site, unless there is one. Without the old secret, existing keys lead to nobody.
      */
     public static function create_secret(): void {
-        if (!get_config('mod_smartsurvey', self::SECRET)) {
-            set_config(self::SECRET, bin2hex(random_bytes(32)), 'mod_smartsurvey');
+        if (!get_config('mod_academicsurvey', self::SECRET)) {
+            set_config(self::SECRET, bin2hex(random_bytes(32)), 'mod_academicsurvey');
         }
     }
 
@@ -50,7 +50,7 @@ final class respondent {
      * @throws \coding_exception If the site has no secret.
      */
     public static function hash(int $userid, int $surveyid, ?string $panel): string {
-        $secret = get_config('mod_smartsurvey', self::SECRET);
+        $secret = get_config('mod_academicsurvey', self::SECRET);
         if (!$secret) {
             throw new \coding_exception('The secret for the keys of respondents is missing.');
         }

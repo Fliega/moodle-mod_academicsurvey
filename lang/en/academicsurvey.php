@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * English texts of the SmartSurvey activity.
+ * English texts of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,6 +25,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['academicsurvey:addinstance'] = 'Add an Academic Survey';
+$string['academicsurvey:build'] = 'Edit and publish the questions of a survey';
+$string['academicsurvey:managetemplates'] = 'Manage survey templates of the site';
+$string['academicsurvey:submit'] = 'Answer a survey';
+$string['academicsurvey:viewglobalreports'] = 'View survey reports across courses';
+$string['academicsurvey:viewreports'] = 'View the reports of a survey';
 $string['allow_multiple'] = 'Allow several responses';
 $string['allow_multiple_help'] = 'People can answer the survey more than once. Each time counts as a new response.';
 $string['anonymity_mode'] = 'Names';
@@ -52,12 +58,12 @@ $string['event:response_submitted'] = 'Survey submitted';
 $string['event:version_published'] = 'Survey version published';
 $string['kanonymity_min'] = 'Smallest group in reports';
 $string['kanonymity_min_help'] = 'Results of a group are hidden if fewer people than this have answered. In surveys without names the number has to be at least 3.';
-$string['modulename'] = 'SmartSurvey';
+$string['modulename'] = 'Academic Survey';
 $string['modulename_help'] = 'Ask students and staff for feedback, run course evaluations or collect data for research. A survey can store names, use pseudonyms or be anonymous.
 
 Submitting a survey can count towards activity completion and give a grade.';
 $string['modulename_summary'] = 'Run surveys, questionnaires and course evaluations, with names or anonymously.';
-$string['modulenameplural'] = 'SmartSurveys';
+$string['modulenameplural'] = 'Academic Surveys';
 $string['noplayer'] = 'This early version cannot show the questions yet.';
 $string['nosurveys'] = 'There are no surveys in this course.';
 $string['panel'] = 'Compare with other surveys';
@@ -67,45 +73,39 @@ $string['panel:with'] = 'Yes, with: {$a}';
 $string['panel_help'] = 'Links surveys that the same people answer at different times, for example at the start and the end of a course. Start a new group in the first survey and choose it in the others.
 
 This cannot be changed once somebody has started to answer.';
-$string['pluginadministration'] = 'SmartSurvey administration';
-$string['pluginname'] = 'SmartSurvey';
+$string['pluginadministration'] = 'Academic Survey administration';
+$string['pluginname'] = 'Academic Survey';
+$string['privacy:metadata:academicsurvey_ans_items'] = 'Single answers of a response, for reports.';
+$string['privacy:metadata:academicsurvey_ans_items:numeric_val'] = 'The answer as a number.';
+$string['privacy:metadata:academicsurvey_ans_items:option_key'] = 'The chosen option.';
+$string['privacy:metadata:academicsurvey_ans_items:question_key'] = 'The question.';
+$string['privacy:metadata:academicsurvey_ans_items:submitted_at'] = 'When the answer was submitted. Anonymous surveys store only the day.';
+$string['privacy:metadata:academicsurvey_ans_items:tags_json'] = 'Tags that staff gave to the answer.';
+$string['privacy:metadata:academicsurvey_ans_items:text_val'] = 'The answer as text.';
+$string['privacy:metadata:academicsurvey_participants'] = 'Who has submitted a survey, without a link to the response.';
+$string['privacy:metadata:academicsurvey_participants:submissions'] = 'How often the person has submitted.';
+$string['privacy:metadata:academicsurvey_participants:userid'] = 'The person.';
+$string['privacy:metadata:academicsurvey_responses'] = 'Responses to surveys.';
+$string['privacy:metadata:academicsurvey_responses:answers_json'] = 'All answers.';
+$string['privacy:metadata:academicsurvey_responses:duration_sec'] = 'How long it took to answer.';
+$string['privacy:metadata:academicsurvey_responses:quality_flags'] = 'Signs that the survey was answered in a hurry or without reading.';
+$string['privacy:metadata:academicsurvey_responses:respondent_hash'] = 'Pseudonym of the person, only in surveys with pseudonyms.';
+$string['privacy:metadata:academicsurvey_responses:timecreated'] = 'When the response was started. Anonymous surveys store only the day.';
+$string['privacy:metadata:academicsurvey_responses:timemodified'] = 'When the response was last changed. Anonymous surveys store only the day.';
+$string['privacy:metadata:academicsurvey_responses:userid'] = 'The person, only in surveys that store names.';
+$string['privacy:metadata:academicsurvey_templates'] = 'Survey templates of the site.';
+$string['privacy:metadata:academicsurvey_templates:owner_userid'] = 'Who made the template.';
+$string['privacy:metadata:academicsurvey_templates:timecreated'] = 'When the template was made.';
+$string['privacy:metadata:academicsurvey_templates:timemodified'] = 'When the template was last changed.';
+$string['privacy:metadata:academicsurvey_templates:title'] = 'Title of the template.';
+$string['privacy:metadata:academicsurvey_versions'] = 'Versions of the questions of a survey.';
+$string['privacy:metadata:academicsurvey_versions:created_by'] = 'Who made the version.';
+$string['privacy:metadata:academicsurvey_versions:timecreated'] = 'When the version was made.';
 $string['privacy:metadata:core_grades'] = 'People who submit a survey with a grade get the full grade in the gradebook.';
-$string['privacy:metadata:smartsurvey_ans_items'] = 'Single answers of a response, for reports.';
-$string['privacy:metadata:smartsurvey_ans_items:numeric_val'] = 'The answer as a number.';
-$string['privacy:metadata:smartsurvey_ans_items:option_key'] = 'The chosen option.';
-$string['privacy:metadata:smartsurvey_ans_items:question_key'] = 'The question.';
-$string['privacy:metadata:smartsurvey_ans_items:submitted_at'] = 'When the answer was submitted. Anonymous surveys store only the day.';
-$string['privacy:metadata:smartsurvey_ans_items:tags_json'] = 'Tags that staff gave to the answer.';
-$string['privacy:metadata:smartsurvey_ans_items:text_val'] = 'The answer as text.';
-$string['privacy:metadata:smartsurvey_participants'] = 'Who has submitted a survey, without a link to the response.';
-$string['privacy:metadata:smartsurvey_participants:submissions'] = 'How often the person has submitted.';
-$string['privacy:metadata:smartsurvey_participants:userid'] = 'The person.';
-$string['privacy:metadata:smartsurvey_responses'] = 'Responses to surveys.';
-$string['privacy:metadata:smartsurvey_responses:answers_json'] = 'All answers.';
-$string['privacy:metadata:smartsurvey_responses:duration_sec'] = 'How long it took to answer.';
-$string['privacy:metadata:smartsurvey_responses:quality_flags'] = 'Signs that the survey was answered in a hurry or without reading.';
-$string['privacy:metadata:smartsurvey_responses:respondent_hash'] = 'Pseudonym of the person, only in surveys with pseudonyms.';
-$string['privacy:metadata:smartsurvey_responses:timecreated'] = 'When the response was started. Anonymous surveys store only the day.';
-$string['privacy:metadata:smartsurvey_responses:timemodified'] = 'When the response was last changed. Anonymous surveys store only the day.';
-$string['privacy:metadata:smartsurvey_responses:userid'] = 'The person, only in surveys that store names.';
-$string['privacy:metadata:smartsurvey_templates'] = 'Survey templates of the site.';
-$string['privacy:metadata:smartsurvey_templates:owner_userid'] = 'Who made the template.';
-$string['privacy:metadata:smartsurvey_templates:timecreated'] = 'When the template was made.';
-$string['privacy:metadata:smartsurvey_templates:timemodified'] = 'When the template was last changed.';
-$string['privacy:metadata:smartsurvey_templates:title'] = 'Title of the template.';
-$string['privacy:metadata:smartsurvey_versions'] = 'Versions of the questions of a survey.';
-$string['privacy:metadata:smartsurvey_versions:created_by'] = 'Who made the version.';
-$string['privacy:metadata:smartsurvey_versions:timecreated'] = 'When the version was made.';
 $string['privacyheader'] = 'Privacy';
 $string['privacylocked'] = 'People have started to answer, so names and links to other surveys can no longer be changed.';
 $string['resetresponses'] = 'Delete all survey responses';
 $string['responseheader'] = 'Responses';
-$string['smartsurvey:addinstance'] = 'Add a SmartSurvey';
-$string['smartsurvey:build'] = 'Edit and publish the questions of a survey';
-$string['smartsurvey:managetemplates'] = 'Manage survey templates of the site';
-$string['smartsurvey:submit'] = 'Answer a survey';
-$string['smartsurvey:viewglobalreports'] = 'View survey reports across courses';
-$string['smartsurvey:viewreports'] = 'View the reports of a survey';
 $string['state:closed'] = 'This survey closed on {$a}.';
 $string['state:notallowed'] = 'You cannot answer this survey.';
 $string['state:notopen'] = 'This survey opens on {$a}.';

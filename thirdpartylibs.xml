@@ -12,7 +12,7 @@
         </copyrights>
     </library>
     <library>
-        <location>dist/smartsurvey.css</location>
+        <location>dist/academicsurvey.css</location>
         <name>Tailwind CSS</name>
         <description>Generated utility classes, part of the stylesheet that is built from frontend/.</description>
         <version>4.3.5</version>

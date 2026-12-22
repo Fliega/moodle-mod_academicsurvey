@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Upgrade steps of the SmartSurvey activity.
+ * Upgrade steps of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,6 +29,6 @@
  * @param int $oldversion Installed version.
  * @return bool True on success.
  */
-function xmldb_smartsurvey_upgrade($oldversion): bool {
+function xmldb_academicsurvey_upgrade($oldversion): bool {
     return true;
 }

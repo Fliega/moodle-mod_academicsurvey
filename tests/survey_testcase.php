@@ -16,14 +16,14 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey;
+namespace mod_academicsurvey;
 
-use mod_smartsurvey\local\survey;
+use mod_academicsurvey\local\survey;
 
 /**
  * Base for tests that need a survey in a course.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,8 +38,8 @@ abstract class survey_testcase extends \advanced_testcase {
     /** @var \stdClass Teacher. */
     protected \stdClass $teacher;
 
-    /** @var \mod_smartsurvey_generator Generator. */
-    protected \mod_smartsurvey_generator $generator;
+    /** @var \mod_academicsurvey_generator Generator. */
+    protected \mod_academicsurvey_generator $generator;
 
     #[\Override]
     protected function setUp(): void {
@@ -52,7 +52,7 @@ abstract class survey_testcase extends \advanced_testcase {
             $this->students[] = $data->create_and_enrol($this->course, 'student');
         }
         $this->teacher = $data->create_and_enrol($this->course, 'editingteacher');
-        $this->generator = $data->get_plugin_generator('mod_smartsurvey');
+        $this->generator = $data->get_plugin_generator('mod_academicsurvey');
         $this->setUser($this->teacher);
     }
 

@@ -15,7 +15,7 @@
     along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 }}
 {{!
-    @template mod_smartsurvey/view
+    @template mod_academicsurvey/view
 
     Start page of a survey: a message, or the notice on privacy and the area for the questions.
 
@@ -33,12 +33,12 @@
         "notice": "Your name is stored with your answers."
     }
 }}
-<div class="smartsurvey-scope">
+<div class="academicsurvey-scope">
     {{#message}}
         <div class="alert alert-info">{{message}}</div>
     {{/message}}
     {{#ready}}
-        <p class="text-body-secondary" data-smartsurvey-region="notice">{{notice}}</p>
-        <div data-smartsurvey-region="app" data-smartsurvey-cmid="{{cmid}}"></div>
+        <p class="text-body-secondary" data-academicsurvey-region="notice">{{notice}}</p>
+        <div data-academicsurvey-region="app" data-academicsurvey-cmid="{{cmid}}"></div>
     {{/ready}}
 </div>

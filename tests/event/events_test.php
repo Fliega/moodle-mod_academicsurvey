@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\event;
+namespace mod_academicsurvey\event;
 
-use mod_smartsurvey\survey_testcase;
+use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -32,14 +32,14 @@ require_once(__DIR__ . '/../survey_testcase.php');
 /**
  * Tests for the events.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\event\course_module_viewed
- * @covers     \mod_smartsurvey\event\course_module_instance_list_viewed
- * @covers     \mod_smartsurvey\event\response_submitted
- * @covers     \mod_smartsurvey\event\version_published
+ * @covers     \mod_academicsurvey\event\course_module_viewed
+ * @covers     \mod_academicsurvey\event\course_module_instance_list_viewed
+ * @covers     \mod_academicsurvey\event\response_submitted
+ * @covers     \mod_academicsurvey\event\version_published
  */
 final class events_test extends survey_testcase {
     /**
@@ -72,9 +72,9 @@ final class events_test extends survey_testcase {
         }
         $this->assertNotEmpty(response_submitted::get_name());
         $this->assertStringContainsString("'$userid'", $event->get_description());
-        $this->assertStringContainsString('/mod/smartsurvey/view.php', $event->get_url()->out(false));
+        $this->assertStringContainsString('/mod/academicsurvey/view.php', $event->get_url()->out(false));
         $this->assertArrayHasKey('responseid', response_submitted::get_other_mapping());
-        $this->assertSame('smartsurvey', response_submitted::get_objectid_mapping()['restore']);
+        $this->assertSame('academicsurvey', response_submitted::get_objectid_mapping()['restore']);
     }
 
     /**
@@ -86,8 +86,8 @@ final class events_test extends survey_testcase {
         $event = $this->trigger(version_published::create(['context' => $survey->context, 'objectid' => $id]));
         $this->assertStringContainsString("'$id'", $event->get_description());
         $this->assertNotEmpty(version_published::get_name());
-        $this->assertStringContainsString('/mod/smartsurvey/view.php', $event->get_url()->out(false));
-        $this->assertSame('smartsurvey_version', version_published::get_objectid_mapping()['restore']);
+        $this->assertStringContainsString('/mod/academicsurvey/view.php', $event->get_url()->out(false));
+        $this->assertSame('academicsurvey_version', version_published::get_objectid_mapping()['restore']);
     }
 
     /**
@@ -97,7 +97,7 @@ final class events_test extends survey_testcase {
         $survey = $this->create_survey();
         $viewed = course_module_viewed::create(['context' => $survey->context, 'objectid' => $survey->id()]);
         $this->assertSame('r', $this->trigger($viewed)->crud);
-        $this->assertSame('smartsurvey', course_module_viewed::get_objectid_mapping()['db']);
+        $this->assertSame('academicsurvey', course_module_viewed::get_objectid_mapping()['db']);
         $context = \context_course::instance($this->course->id);
         $list = $this->trigger(course_module_instance_list_viewed::create(['context' => $context]));
         $this->assertEquals($this->course->id, $list->courseid);

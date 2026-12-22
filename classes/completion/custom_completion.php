@@ -16,15 +16,15 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\completion;
+namespace mod_academicsurvey\completion;
 
 use core_completion\activity_custom_completion;
-use mod_smartsurvey\local\responses;
+use mod_academicsurvey\local\responses;
 
 /**
  * Completion by submitting the survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -44,7 +44,7 @@ final class custom_completion extends activity_custom_completion {
 
     #[\Override]
     public function get_custom_rule_descriptions(): array {
-        return ['completionsubmit' => get_string('completiondetail:submit', 'mod_smartsurvey')];
+        return ['completionsubmit' => get_string('completiondetail:submit', 'mod_academicsurvey')];
     }
 
     #[\Override]

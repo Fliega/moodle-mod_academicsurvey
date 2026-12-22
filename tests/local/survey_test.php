@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
-use mod_smartsurvey\output\view_page;
-use mod_smartsurvey\survey_testcase;
+use mod_academicsurvey\output\view_page;
+use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,12 +31,12 @@ require_once(__DIR__ . '/../survey_testcase.php');
 /**
  * Tests for what people find when they open a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\local\survey
- * @covers     \mod_smartsurvey\output\view_page
+ * @covers     \mod_academicsurvey\local\survey
+ * @covers     \mod_academicsurvey\output\view_page
  */
 final class survey_test extends survey_testcase {
     /**
@@ -99,13 +99,13 @@ final class survey_test extends survey_testcase {
         $empty = $this->create_survey([], false);
         $data = (new view_page($empty, $student))->export_for_template($output);
         $this->assertSame([false, ''], [$data['ready'], $data['notice']]);
-        $this->assertSame(get_string('state:unpublished', 'mod_smartsurvey'), $data['message']);
+        $this->assertSame(get_string('state:unpublished', 'mod_academicsurvey'), $data['message']);
         $data = (new view_page($empty, $teacher))->export_for_template($output);
-        $this->assertSame(get_string('state:unpublished_build', 'mod_smartsurvey'), $data['message']);
+        $this->assertSame(get_string('state:unpublished_build', 'mod_academicsurvey'), $data['message']);
 
         $closed = $this->create_survey(['timeclose' => 1000]);
         $data = (new view_page($closed, $student))->export_for_template($output);
-        $this->assertSame(get_string('state:closed', 'mod_smartsurvey', userdate(1000)), $data['message']);
+        $this->assertSame(get_string('state:closed', 'mod_academicsurvey', userdate(1000)), $data['message']);
 
         $later = $this->create_survey(['timeopen' => time() + WEEKSECS]);
         $data = (new view_page($later, $student))->export_for_template($output);
@@ -114,8 +114,8 @@ final class survey_test extends survey_testcase {
         $ready = $this->create_survey(['anonymity_mode' => 'strict_anonymous']);
         $data = (new view_page($ready, $student))->export_for_template($output);
         $this->assertSame([true, ''], [$data['ready'], $data['message']]);
-        $html = $output->render_from_template('mod_smartsurvey/view', $data);
+        $html = $output->render_from_template('mod_academicsurvey/view', $data);
         $this->assertStringContainsString(anonymity::STRICT->notice(), $html);
-        $this->assertStringContainsString('data-smartsurvey-cmid="' . $ready->cm->id . '"', $html);
+        $this->assertStringContainsString('data-academicsurvey-cmid="' . $ready->cm->id . '"', $html);
     }
 }

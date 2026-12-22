@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey;
+namespace mod_academicsurvey;
 
-use mod_smartsurvey\local\gradebook;
+use mod_academicsurvey\local\gradebook;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversFunction;
 
@@ -26,28 +26,28 @@ defined('MOODLE_INTERNAL') || die();
 
 global $CFG;
 require_once(__DIR__ . '/survey_testcase.php');
-require_once($CFG->dirroot . '/mod/smartsurvey/lib.php');
+require_once($CFG->dirroot . '/mod/academicsurvey/lib.php');
 require_once($CFG->libdir . '/gradelib.php');
 
 #[CoversClass(gradebook::class)]
 #[CoversClass(dates::class)]
-#[CoversFunction('smartsurvey_add_instance')]
-#[CoversFunction('smartsurvey_update_instance')]
-#[CoversFunction('smartsurvey_delete_instance')]
-#[CoversFunction('smartsurvey_reset_userdata')]
+#[CoversFunction('academicsurvey_add_instance')]
+#[CoversFunction('academicsurvey_update_instance')]
+#[CoversFunction('academicsurvey_delete_instance')]
+#[CoversFunction('academicsurvey_reset_userdata')]
 /**
  * Tests for the callbacks, grades and dates.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     ::smartsurvey_add_instance
- * @covers     ::smartsurvey_update_instance
- * @covers     ::smartsurvey_delete_instance
- * @covers     ::smartsurvey_reset_userdata
- * @covers     \mod_smartsurvey\local\gradebook
- * @covers     \mod_smartsurvey\dates
+ * @covers     ::academicsurvey_add_instance
+ * @covers     ::academicsurvey_update_instance
+ * @covers     ::academicsurvey_delete_instance
+ * @covers     ::academicsurvey_reset_userdata
+ * @covers     \mod_academicsurvey\local\gradebook
+ * @covers     \mod_academicsurvey\dates
  */
 final class lib_test extends survey_testcase {
     /**
@@ -59,7 +59,7 @@ final class lib_test extends survey_testcase {
      */
     private function grade_of(int $surveyid, int $student): ?float {
         $userid = $this->students[$student]->id;
-        $grades = grade_get_grades($this->course->id, 'mod', 'smartsurvey', $surveyid, $userid);
+        $grades = grade_get_grades($this->course->id, 'mod', 'academicsurvey', $surveyid, $userid);
         $grade = $grades->items[0]->grades[$userid]->grade ?? null;
         return $grade === null ? null : (float) $grade;
     }
@@ -74,7 +74,7 @@ final class lib_test extends survey_testcase {
         $data = (object) ($changes + (array) $survey->record);
         $data->instance = $survey->id();
         $data->coursemodule = $survey->cm->id;
-        $this->assertTrue(smartsurvey_update_instance($data));
+        $this->assertTrue(academicsurvey_update_instance($data));
     }
 
     /**
@@ -87,8 +87,8 @@ final class lib_test extends survey_testcase {
         $this->assertEquals([0, 0, 5, 0, 0], [
             $record->active_version_id, $record->allow_multiple, $record->kanonymity_min, $record->edit_window_sec, $record->grade,
         ]);
-        $this->assertNull(smartsurvey_supports('unknown'));
-        $this->assertTrue(smartsurvey_supports(FEATURE_BACKUP_MOODLE2));
+        $this->assertNull(academicsurvey_supports('unknown'));
+        $this->assertTrue(academicsurvey_supports(FEATURE_BACKUP_MOODLE2));
     }
 
     /**
@@ -98,7 +98,7 @@ final class lib_test extends survey_testcase {
         global $DB;
         $survey = $this->create_survey();
         $this->save($survey, ['name' => 'New name', 'active_version_id' => 0]);
-        $record = $DB->get_record('smartsurvey', ['id' => $survey->id()]);
+        $record = $DB->get_record('academicsurvey', ['id' => $survey->id()]);
         $this->assertSame('New name', $record->name);
         $this->assertEquals($survey->record->active_version_id, $record->active_version_id);
         $this->assertGreaterThan(0, $record->active_version_id);
@@ -110,8 +110,8 @@ final class lib_test extends survey_testcase {
     public function test_points(): void {
         $survey = $this->create_survey(['grade' => 20]);
         $this->respond($survey, 0);
-        smartsurvey_update_grades($survey->record);
-        smartsurvey_update_grades($survey->record, $this->students[1]->id);
+        academicsurvey_update_grades($survey->record);
+        academicsurvey_update_grades($survey->record, $this->students[1]->id);
         $this->assertSame(20.0, $this->grade_of($survey->id(), 0));
         $this->assertNull($this->grade_of($survey->id(), 1));
 
@@ -126,7 +126,7 @@ final class lib_test extends survey_testcase {
         $scale = $this->getDataGenerator()->create_scale(['scale' => 'Missing, Partly, Done']);
         $survey = $this->create_survey(['grade' => -$scale->id]);
         $this->respond($survey, 0);
-        smartsurvey_update_grades($survey->record);
+        academicsurvey_update_grades($survey->record);
         $this->assertSame(3.0, $this->grade_of($survey->id(), 0));
     }
 
@@ -139,21 +139,21 @@ final class lib_test extends survey_testcase {
         $other = $this->create_survey();
         foreach ([$survey, $other] as $item) {
             $this->respond($item, 0);
-            $DB->insert_record('smartsurvey_translations', [
+            $DB->insert_record('academicsurvey_translations', [
                 'version_id' => $item->record->active_version_id, 'lang' => 'de', 'translations_json' => '{}',
             ]);
-            $DB->insert_record('smartsurvey_quotas', [
-                'smartsurveyid' => $item->id(), 'quota_key' => 'q', 'label' => 'Quota', 'rule_json' => '{}',
+            $DB->insert_record('academicsurvey_quotas', [
+                'academicsurveyid' => $item->id(), 'quota_key' => 'q', 'label' => 'Quota', 'rule_json' => '{}',
                 'action_on_full' => 'close_survey',
             ]);
         }
-        $this->assertTrue(smartsurvey_delete_instance($survey->id()));
-        $this->assertFalse(smartsurvey_delete_instance($survey->id()));
+        $this->assertTrue(academicsurvey_delete_instance($survey->id()));
+        $this->assertFalse(academicsurvey_delete_instance($survey->id()));
         $tables = ['', '_versions', '_translations', '_quotas', '_responses', '_ans_items', '_participants'];
         foreach ($tables as $table) {
-            $this->assertSame(1, $DB->count_records('smartsurvey' . $table), $table);
+            $this->assertSame(1, $DB->count_records('academicsurvey' . $table), $table);
         }
-        $this->assertFalse($DB->record_exists('grade_items', ['itemmodule' => 'smartsurvey', 'iteminstance' => $survey->id()]));
+        $this->assertFalse($DB->record_exists('grade_items', ['itemmodule' => 'academicsurvey', 'iteminstance' => $survey->id()]));
     }
 
     /**
@@ -163,16 +163,16 @@ final class lib_test extends survey_testcase {
         global $DB;
         $survey = $this->create_survey(['grade' => 10, 'timeopen' => 1000000]);
         $this->respond($survey, 0);
-        smartsurvey_update_grades($survey->record);
-        $data = (object) ['courseid' => $this->course->id, 'reset_smartsurvey' => 1, 'timeshift' => DAYSECS];
-        $status = smartsurvey_reset_userdata($data);
+        academicsurvey_update_grades($survey->record);
+        $data = (object) ['courseid' => $this->course->id, 'reset_academicsurvey' => 1, 'timeshift' => DAYSECS];
+        $status = academicsurvey_reset_userdata($data);
         $this->assertSame([false, false], array_column($status, 'error'));
-        $this->assertSame(0, $DB->count_records('smartsurvey_responses'));
-        $this->assertSame(0, $DB->count_records('smartsurvey_participants'));
-        $this->assertSame(1, $DB->count_records('smartsurvey_versions'));
+        $this->assertSame(0, $DB->count_records('academicsurvey_responses'));
+        $this->assertSame(0, $DB->count_records('academicsurvey_participants'));
+        $this->assertSame(1, $DB->count_records('academicsurvey_versions'));
         $this->assertNull($this->grade_of($survey->id(), 0));
-        $this->assertEquals(1000000 + DAYSECS, $DB->get_field('smartsurvey', 'timeopen', ['id' => $survey->id()]));
-        $this->assertSame(['reset_smartsurvey' => 1], smartsurvey_reset_course_form_defaults($this->course));
+        $this->assertEquals(1000000 + DAYSECS, $DB->get_field('academicsurvey', 'timeopen', ['id' => $survey->id()]));
+        $this->assertSame(['reset_academicsurvey' => 1], academicsurvey_reset_course_form_defaults($this->course));
     }
 
     /**
@@ -181,8 +181,8 @@ final class lib_test extends survey_testcase {
     public function test_reset_without_option(): void {
         global $DB;
         $this->respond($this->create_survey(), 0);
-        $this->assertSame([], smartsurvey_reset_userdata((object) ['courseid' => $this->course->id]));
-        $this->assertSame(1, $DB->count_records('smartsurvey_responses'));
+        $this->assertSame([], academicsurvey_reset_userdata((object) ['courseid' => $this->course->id]));
+        $this->assertSame(1, $DB->count_records('academicsurvey_responses'));
     }
 
     /**

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local\logic;
+namespace mod_academicsurvey\local\logic;
 
-use mod_smartsurvey\local\schema\definition;
+use mod_academicsurvey\local\schema\definition;
 
 /**
  * What a survey looks like with certain answers.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -60,7 +60,7 @@ final class evaluation {
      * Fill in the placeholders of a text.
      *
      * @param string $text Text.
-     * @param string[] $context Texts for the names in {@see \mod_smartsurvey\local\schema\context_field}.
+     * @param string[] $context Texts for the names in {@see \mod_academicsurvey\local\schema\context_field}.
      * @param bool $html Whether the text is HTML. Otherwise the result has to be escaped when it is shown.
      * @return string
      */

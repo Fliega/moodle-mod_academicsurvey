@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 /**
  * A survey in a course.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -28,12 +28,12 @@ final class survey {
     /**
      * Constructor.
      *
-     * @param \stdClass $record Record of the smartsurvey table.
+     * @param \stdClass $record Record of the academicsurvey table.
      * @param \cm_info $cm Course module.
      * @param \context_module $context Context.
      */
     private function __construct(
-        /** @var \stdClass Record of the smartsurvey table. */
+        /** @var \stdClass Record of the academicsurvey table. */
         public readonly \stdClass $record,
         /** @var \cm_info Course module. */
         public readonly \cm_info $cm,
@@ -50,8 +50,8 @@ final class survey {
      */
     public static function from_cmid(int $cmid): self {
         global $DB;
-        [, $cm] = get_course_and_cm_from_cmid($cmid, 'smartsurvey');
-        $record = $DB->get_record('smartsurvey', ['id' => $cm->instance], '*', MUST_EXIST);
+        [, $cm] = get_course_and_cm_from_cmid($cmid, 'academicsurvey');
+        $record = $DB->get_record('academicsurvey', ['id' => $cm->instance], '*', MUST_EXIST);
         return new self($record, $cm, \context_module::instance($cm->id));
     }
 
@@ -86,7 +86,7 @@ final class survey {
             $this->record->timeopen > $now => survey_state::NOT_OPEN,
             $this->is_answered_by($userid) => survey_state::SUBMITTED,
             $this->record->timeclose && $this->record->timeclose <= $now => survey_state::CLOSED,
-            !has_capability('mod/smartsurvey:submit', $this->context, $userid) => survey_state::NOT_ALLOWED,
+            !has_capability('mod/academicsurvey:submit', $this->context, $userid) => survey_state::NOT_ALLOWED,
             default => survey_state::READY,
         };
     }

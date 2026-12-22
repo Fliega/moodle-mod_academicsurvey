@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\privacy;
+namespace mod_academicsurvey\privacy;
 
 use core_privacy\local\metadata\collection;
 use core_privacy\local\request\approved_contextlist;
@@ -24,17 +24,17 @@ use core_privacy\local\request\helper;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use mod_smartsurvey\local\anonymity;
-use mod_smartsurvey\local\respondent;
-use mod_smartsurvey\local\responses;
+use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\respondent;
+use mod_academicsurvey\local\responses;
 
 /**
- * Privacy API of the SmartSurvey activity.
+ * Privacy API of the Academic Survey activity.
  *
  * Responses of pseudonymous surveys are found by computing the key of the person again. Responses of strictly anonymous
  * surveys cannot be found; only the fact that the person took part is exported and deleted.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -46,13 +46,13 @@ final class provider implements
     #[\Override]
     public static function get_metadata(collection $collection): collection {
         $tables = [
-            'smartsurvey_responses' => [
+            'academicsurvey_responses' => [
                 'userid', 'respondent_hash', 'answers_json', 'duration_sec', 'quality_flags', 'timecreated', 'timemodified',
             ],
-            'smartsurvey_ans_items' => ['question_key', 'option_key', 'numeric_val', 'text_val', 'tags_json', 'submitted_at'],
-            'smartsurvey_participants' => ['userid', 'submissions'],
-            'smartsurvey_versions' => ['created_by', 'timecreated'],
-            'smartsurvey_templates' => ['owner_userid', 'title', 'timecreated', 'timemodified'],
+            'academicsurvey_ans_items' => ['question_key', 'option_key', 'numeric_val', 'text_val', 'tags_json', 'submitted_at'],
+            'academicsurvey_participants' => ['userid', 'submissions'],
+            'academicsurvey_versions' => ['created_by', 'timecreated'],
+            'academicsurvey_templates' => ['owner_userid', 'title', 'timecreated', 'timemodified'],
         ];
         foreach ($tables as $table => $fields) {
             $prefix = "privacy:metadata:$table";
@@ -70,24 +70,24 @@ final class provider implements
         $from = "SELECT ctx.id
                    FROM {context} ctx
                    JOIN {course_modules} cm ON cm.id = ctx.instanceid AND ctx.contextlevel = :level
-                   JOIN {modules} m ON m.id = cm.module AND m.name = 'smartsurvey'";
+                   JOIN {modules} m ON m.id = cm.module AND m.name = 'academicsurvey'";
         $params = ['level' => CONTEXT_MODULE, 'userid' => $userid];
         $sources = [
-            'smartsurvey_participants' => 'userid',
-            'smartsurvey_responses' => 'userid',
-            'smartsurvey_versions' => 'created_by',
+            'academicsurvey_participants' => 'userid',
+            'academicsurvey_responses' => 'userid',
+            'academicsurvey_versions' => 'created_by',
         ];
         foreach ($sources as $table => $field) {
-            $list->add_from_sql("$from JOIN {{$table}} t ON t.smartsurveyid = cm.instance WHERE t.$field = :userid", $params);
+            $list->add_from_sql("$from JOIN {{$table}} t ON t.academicsurveyid = cm.instance WHERE t.$field = :userid", $params);
         }
         foreach (array_chunk(self::keys_of_user($userid), 1000) as $keys) {
             [$insql, $inparams] = $DB->get_in_or_equal($keys, SQL_PARAMS_NAMED);
             $list->add_from_sql(
-                "$from JOIN {smartsurvey_responses} t ON t.smartsurveyid = cm.instance WHERE t.respondent_hash $insql",
+                "$from JOIN {academicsurvey_responses} t ON t.academicsurveyid = cm.instance WHERE t.respondent_hash $insql",
                 ['level' => CONTEXT_MODULE] + $inparams
             );
         }
-        if ($DB->record_exists('smartsurvey_templates', ['owner_userid' => $userid])) {
+        if ($DB->record_exists('academicsurvey_templates', ['owner_userid' => $userid])) {
             $list->add_system_context();
         }
         return $list;
@@ -103,7 +103,7 @@ final class provider implements
         global $DB;
         $keys = [];
         $conditions = ['anonymity_mode' => anonymity::PSEUDONYMOUS->value];
-        $surveys = $DB->get_recordset('smartsurvey', $conditions, '', 'id, panel_uuid');
+        $surveys = $DB->get_recordset('academicsurvey', $conditions, '', 'id, panel_uuid');
         foreach ($surveys as $survey) {
             $keys[] = respondent::hash($userid, (int) $survey->id, $survey->panel_uuid);
         }
@@ -115,7 +115,7 @@ final class provider implements
     public static function get_users_in_context(userlist $userlist) {
         $context = $userlist->get_context();
         if ($context instanceof \context_system) {
-            $userlist->add_from_sql('owner_userid', 'SELECT owner_userid FROM {smartsurvey_templates}', []);
+            $userlist->add_from_sql('owner_userid', 'SELECT owner_userid FROM {academicsurvey_templates}', []);
             return;
         }
         $survey = self::survey_of($context);
@@ -123,12 +123,12 @@ final class provider implements
             return;
         }
         $sources = [
-            'smartsurvey_participants' => 'userid',
-            'smartsurvey_responses' => 'userid',
-            'smartsurvey_versions' => 'created_by',
+            'academicsurvey_participants' => 'userid',
+            'academicsurvey_responses' => 'userid',
+            'academicsurvey_versions' => 'created_by',
         ];
         foreach ($sources as $table => $field) {
-            $sql = "SELECT $field FROM {{$table}} WHERE smartsurveyid = ? AND $field > 0";
+            $sql = "SELECT $field FROM {{$table}} WHERE academicsurveyid = ? AND $field > 0";
             $userlist->add_from_sql($field, $sql, [$survey->id]);
         }
         if ($survey->anonymity_mode === anonymity::PSEUDONYMOUS->value) {
@@ -145,8 +145,8 @@ final class provider implements
      */
     private static function users_with_keys(\stdClass $survey, \context $context): array {
         global $DB;
-        $select = 'smartsurveyid = ? AND respondent_hash IS NOT NULL';
-        $keys = array_flip($DB->get_fieldset_select('smartsurvey_responses', 'respondent_hash', $select, [$survey->id]));
+        $select = 'academicsurveyid = ? AND respondent_hash IS NOT NULL';
+        $keys = array_flip($DB->get_fieldset_select('academicsurvey_responses', 'respondent_hash', $select, [$survey->id]));
         if (!$keys) {
             return [];
         }
@@ -192,11 +192,11 @@ final class provider implements
     private static function export_templates(\context $context, int $userid): void {
         global $DB;
         $templates = [];
-        foreach ($DB->get_records('smartsurvey_templates', ['owner_userid' => $userid], 'id') as $template) {
+        foreach ($DB->get_records('academicsurvey_templates', ['owner_userid' => $userid], 'id') as $template) {
             $templates[] = ['title' => $template->title, 'timecreated' => transform::datetime($template->timecreated)];
         }
         if ($templates) {
-            $path = [get_string('modulenameplural', 'mod_smartsurvey'), get_string('templates', 'mod_smartsurvey')];
+            $path = [get_string('modulenameplural', 'mod_academicsurvey'), get_string('templates', 'mod_academicsurvey')];
             writer::with_context($context)->export_data($path, (object) ['templates' => $templates]);
         }
     }
@@ -210,11 +210,11 @@ final class provider implements
      */
     private static function versions_by(int $surveyid, int $userid): array {
         global $DB;
-        $conditions = ['smartsurveyid' => $surveyid, 'created_by' => $userid];
+        $conditions = ['academicsurveyid' => $surveyid, 'created_by' => $userid];
         return array_values(array_map(fn(\stdClass $version): array => [
             'version' => (int) $version->version_num,
             'timecreated' => transform::datetime($version->timecreated),
-        ], $DB->get_records('smartsurvey_versions', $conditions, 'version_num')));
+        ], $DB->get_records('academicsurvey_versions', $conditions, 'version_num')));
     }
 
     /**
@@ -238,13 +238,13 @@ final class provider implements
     public static function delete_data_for_all_users_in_context(\context $context) {
         global $DB;
         if ($context instanceof \context_system) {
-            $DB->set_field('smartsurvey_templates', 'owner_userid', 0);
+            $DB->set_field('academicsurvey_templates', 'owner_userid', 0);
             return;
         }
         $survey = self::survey_of($context);
         if ($survey) {
             responses::delete_all((int) $survey->id);
-            $DB->set_field('smartsurvey_versions', 'created_by', 0, ['smartsurveyid' => $survey->id]);
+            $DB->set_field('academicsurvey_versions', 'created_by', 0, ['academicsurveyid' => $survey->id]);
         }
     }
 
@@ -272,11 +272,11 @@ final class provider implements
         $survey = $system ? null : self::survey_of($context);
         foreach ($userids as $userid) {
             if ($system) {
-                $DB->set_field('smartsurvey_templates', 'owner_userid', 0, ['owner_userid' => $userid]);
+                $DB->set_field('academicsurvey_templates', 'owner_userid', 0, ['owner_userid' => $userid]);
             } else if ($survey) {
                 responses::delete_of_user($survey, (int) $userid);
-                $conditions = ['smartsurveyid' => $survey->id, 'created_by' => $userid];
-                $DB->set_field('smartsurvey_versions', 'created_by', 0, $conditions);
+                $conditions = ['academicsurveyid' => $survey->id, 'created_by' => $userid];
+                $DB->set_field('academicsurvey_versions', 'created_by', 0, $conditions);
             }
         }
     }
@@ -292,7 +292,7 @@ final class provider implements
         if (!$context instanceof \context_module) {
             return null;
         }
-        $cm = get_coursemodule_from_id('smartsurvey', $context->instanceid);
-        return $cm ? ($DB->get_record('smartsurvey', ['id' => $cm->instance]) ?: null) : null;
+        $cm = get_coursemodule_from_id('academicsurvey', $context->instanceid);
+        return $cm ? ($DB->get_record('academicsurvey', ['id' => $cm->instance]) ?: null) : null;
     }
 }

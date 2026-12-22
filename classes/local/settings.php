@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 /**
  * Settings of a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -38,7 +38,7 @@ final class settings {
         global $DB;
         $select = 'course = ? AND panel_uuid IS NOT NULL';
         $panels = [];
-        foreach ($DB->get_records_select('smartsurvey', $select, [$courseid], 'id', 'id, name, panel_uuid') as $survey) {
+        foreach ($DB->get_records_select('academicsurvey', $select, [$courseid], 'id', 'id, name, panel_uuid') as $survey) {
             $panels[$survey->panel_uuid][] = format_string($survey->name);
         }
         return array_map(fn(array $names): string => implode(', ', $names), $panels);

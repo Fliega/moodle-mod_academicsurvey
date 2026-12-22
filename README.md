@@ -1,4 +1,4 @@
-# SmartSurvey (mod_smartsurvey)
+# Academic Survey (mod_academicsurvey)
 
 ![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
 ![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
@@ -46,16 +46,16 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 
 | Capability | Default | Allows |
 | --- | --- | --- |
-| `mod/smartsurvey:addinstance` | Teacher, Manager | Add a survey to a course |
-| `mod/smartsurvey:build` | Teacher, Manager | Edit and publish questions |
-| `mod/smartsurvey:submit` | Student, Non-editing teacher, Teacher | Answer a survey |
-| `mod/smartsurvey:viewreports` | Non-editing teacher, Teacher, Manager | View reports of a survey |
-| `mod/smartsurvey:viewglobalreports` | Manager | View reports across courses |
-| `mod/smartsurvey:managetemplates` | Manager | Manage templates of the site |
+| `mod/academicsurvey:addinstance` | Teacher, Manager | Add a survey to a course |
+| `mod/academicsurvey:build` | Teacher, Manager | Edit and publish questions |
+| `mod/academicsurvey:submit` | Student, Non-editing teacher, Teacher | Answer a survey |
+| `mod/academicsurvey:viewreports` | Non-editing teacher, Teacher, Manager | View reports of a survey |
+| `mod/academicsurvey:viewglobalreports` | Manager | View reports across courses |
+| `mod/academicsurvey:managetemplates` | Manager | Manage templates of the site |
 
 ## Installation
 
-1. Copy the plugin to `mod/smartsurvey` (Moodle 5.1 and later: `public/mod/smartsurvey`), or upload the ZIP file under
+1. Copy the plugin to `mod/academicsurvey` (Moodle 5.1 and later: `public/mod/academicsurvey`), or upload the ZIP file under
    *Site administration > Plugins > Install plugins*.
 2. Visit *Site administration > Notifications*.
 

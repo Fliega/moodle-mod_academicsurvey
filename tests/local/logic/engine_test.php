@@ -16,10 +16,10 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\local\logic;
+namespace mod_academicsurvey\local\logic;
 
-use mod_smartsurvey\local\logic_evaluator;
-use mod_smartsurvey\local\schema\definition;
+use mod_academicsurvey\local\logic_evaluator;
+use mod_academicsurvey\local\schema\definition;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(answer_reader::class)]
@@ -33,18 +33,18 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the engine with the cases that frontend/tests/engine.test.ts uses too.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\local\logic\answer_reader
- * @covers     \mod_smartsurvey\local\logic\evaluation
- * @covers     \mod_smartsurvey\local\logic\expression
- * @covers     \mod_smartsurvey\local\logic\pattern
- * @covers     \mod_smartsurvey\local\logic\piping
- * @covers     \mod_smartsurvey\local\logic\text_format
- * @covers     \mod_smartsurvey\local\logic\values
- * @covers     \mod_smartsurvey\local\logic_evaluator
+ * @covers     \mod_academicsurvey\local\logic\answer_reader
+ * @covers     \mod_academicsurvey\local\logic\evaluation
+ * @covers     \mod_academicsurvey\local\logic\expression
+ * @covers     \mod_academicsurvey\local\logic\pattern
+ * @covers     \mod_academicsurvey\local\logic\piping
+ * @covers     \mod_academicsurvey\local\logic\text_format
+ * @covers     \mod_academicsurvey\local\logic\values
+ * @covers     \mod_academicsurvey\local\logic_evaluator
  */
 final class engine_test extends \basic_testcase {
     /**

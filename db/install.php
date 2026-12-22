@@ -17,20 +17,20 @@
 /**
  * Runs after the tables were created.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_smartsurvey\local\respondent;
+use mod_academicsurvey\local\respondent;
 
 /**
  * Create the secret for the keys of pseudonymous respondents.
  *
  * @return bool True on success.
  */
-function xmldb_smartsurvey_install(): bool {
+function xmldb_academicsurvey_install(): bool {
     respondent::create_secret();
     return true;
 }

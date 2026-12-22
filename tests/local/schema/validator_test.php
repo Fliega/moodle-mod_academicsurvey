@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\local\schema;
+namespace mod_academicsurvey\local\schema;
 
-use mod_smartsurvey\local\anonymity;
+use mod_academicsurvey\local\anonymity;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(content::class)]
@@ -31,17 +31,17 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * Tests for the check of questions before they are saved.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\local\schema\content
- * @covers     \mod_smartsurvey\local\schema\context_field
- * @covers     \mod_smartsurvey\local\schema\definition
- * @covers     \mod_smartsurvey\local\schema\field
- * @covers     \mod_smartsurvey\local\schema\question_type
- * @covers     \mod_smartsurvey\local\schema\references
- * @covers     \mod_smartsurvey\local\schema\validator
+ * @covers     \mod_academicsurvey\local\schema\content
+ * @covers     \mod_academicsurvey\local\schema\context_field
+ * @covers     \mod_academicsurvey\local\schema\definition
+ * @covers     \mod_academicsurvey\local\schema\field
+ * @covers     \mod_academicsurvey\local\schema\question_type
+ * @covers     \mod_academicsurvey\local\schema\references
+ * @covers     \mod_academicsurvey\local\schema\validator
  */
 final class validator_test extends \basic_testcase {
     /**

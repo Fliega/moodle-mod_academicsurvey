@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
-use mod_smartsurvey\local\logic\answer_reader;
-use mod_smartsurvey\local\logic\evaluation;
-use mod_smartsurvey\local\logic\expression;
-use mod_smartsurvey\local\logic\values;
-use mod_smartsurvey\local\schema\definition;
+use mod_academicsurvey\local\logic\answer_reader;
+use mod_academicsurvey\local\logic\evaluation;
+use mod_academicsurvey\local\logic\expression;
+use mod_academicsurvey\local\logic\values;
+use mod_academicsurvey\local\schema\definition;
 
 /**
  * Works out what a survey shows, and which answers count.
@@ -30,7 +30,7 @@ use mod_smartsurvey\local\schema\definition;
  *
  * The browser has the same rules in frontend/src/engine/evaluate.ts. The cases in tests/fixtures/engine check both.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -42,7 +42,7 @@ final class logic_evaluator {
     /** @var array Results of calculated fields so far, by key. */
     private array $calculated = [];
 
-    /** @var \mod_smartsurvey\local\logic\answer_error[] Errors by key of the question. */
+    /** @var \mod_academicsurvey\local\logic\answer_error[] Errors by key of the question. */
     private array $errors = [];
 
     /**
@@ -139,7 +139,7 @@ final class logic_evaluator {
      * @param string $question Key of the question.
      * @param string $name Name of the answer.
      * @param mixed $value Answer, or null.
-     * @param \mod_smartsurvey\local\logic\answer_error|null $error Error.
+     * @param \mod_academicsurvey\local\logic\answer_error|null $error Error.
      */
     private function keep(string $question, string $name, mixed $value, ?logic\answer_error $error): void {
         if ($value !== null) {

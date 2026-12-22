@@ -15,27 +15,27 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Test data generator of the SmartSurvey activity.
+ * Test data generator of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use mod_smartsurvey\local\anonymity;
-use mod_smartsurvey\local\respondent;
-use mod_smartsurvey\local\responses;
+use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\respondent;
+use mod_academicsurvey\local\responses;
 
 /**
- * Test data generator of the SmartSurvey activity.
+ * Test data generator of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class mod_smartsurvey_generator extends testing_module_generator {
+class mod_academicsurvey_generator extends testing_module_generator {
     #[\Override]
     public function create_instance($record = null, ?array $options = null) {
         $record = (object) (array) $record;
@@ -52,13 +52,13 @@ class mod_smartsurvey_generator extends testing_module_generator {
      */
     public function create_version(int $surveyid, string $status = 'published'): stdClass {
         global $DB, $USER;
-        $number = 1 + (int) $DB->get_field('smartsurvey_versions', 'MAX(version_num)', ['smartsurveyid' => $surveyid]);
+        $number = 1 + (int) $DB->get_field('academicsurvey_versions', 'MAX(version_num)', ['academicsurveyid' => $surveyid]);
         if ($status === 'published') {
-            $conditions = ['smartsurveyid' => $surveyid, 'status' => 'published'];
-            $DB->set_field('smartsurvey_versions', 'status', 'archived', $conditions);
+            $conditions = ['academicsurveyid' => $surveyid, 'status' => 'published'];
+            $DB->set_field('academicsurvey_versions', 'status', 'archived', $conditions);
         }
-        $id = $DB->insert_record('smartsurvey_versions', [
-            'smartsurveyid' => $surveyid,
+        $id = $DB->insert_record('academicsurvey_versions', [
+            'academicsurveyid' => $surveyid,
             'version_num' => $number,
             'status' => $status,
             'schema_json' => file_get_contents(__DIR__ . '/../fixtures/survey.json'),
@@ -66,9 +66,9 @@ class mod_smartsurvey_generator extends testing_module_generator {
             'timecreated' => time(),
         ]);
         if ($status === 'published') {
-            $DB->set_field('smartsurvey', 'active_version_id', $id, ['id' => $surveyid]);
+            $DB->set_field('academicsurvey', 'active_version_id', $id, ['id' => $surveyid]);
         }
-        return $DB->get_record('smartsurvey_versions', ['id' => $id], '*', MUST_EXIST);
+        return $DB->get_record('academicsurvey_versions', ['id' => $id], '*', MUST_EXIST);
     }
 
     /**
@@ -96,11 +96,11 @@ class mod_smartsurvey_generator extends testing_module_generator {
         string $status = responses::COMPLETED
     ): stdClass {
         global $DB;
-        $survey = $DB->get_record('smartsurvey', ['id' => $surveyid], '*', MUST_EXIST);
+        $survey = $DB->get_record('academicsurvey', ['id' => $surveyid], '*', MUST_EXIST);
         $mode = anonymity::from($survey->anonymity_mode);
         $hash = $mode === anonymity::PSEUDONYMOUS ? respondent::hash($userid, $surveyid, $survey->panel_uuid) : null;
-        $id = $DB->insert_record('smartsurvey_responses', [
-            'smartsurveyid' => $surveyid,
+        $id = $DB->insert_record('academicsurvey_responses', [
+            'academicsurveyid' => $surveyid,
             'version_id' => $survey->active_version_id,
             'userid' => $mode === anonymity::IDENTIFIED ? $userid : 0,
             'respondent_hash' => $hash,
@@ -111,22 +111,22 @@ class mod_smartsurvey_generator extends testing_module_generator {
             'timemodified' => time(),
         ]);
         if ($status === responses::COMPLETED) {
-            $DB->insert_record('smartsurvey_ans_items', [
+            $DB->insert_record('academicsurvey_ans_items', [
                 'response_id' => $id,
-                'smartsurveyid' => $surveyid,
+                'academicsurveyid' => $surveyid,
                 'course_id' => $survey->course,
                 'question_key' => 'q1',
                 'text_val' => $text,
                 'submitted_at' => time(),
             ]);
-            $conditions = ['smartsurveyid' => $surveyid, 'userid' => $userid];
-            $old = $DB->get_record('smartsurvey_participants', $conditions);
+            $conditions = ['academicsurveyid' => $surveyid, 'userid' => $userid];
+            $old = $DB->get_record('academicsurvey_participants', $conditions);
             if ($old) {
-                $DB->set_field('smartsurvey_participants', 'submissions', $old->submissions + 1, ['id' => $old->id]);
+                $DB->set_field('academicsurvey_participants', 'submissions', $old->submissions + 1, ['id' => $old->id]);
             } else {
-                $DB->insert_record('smartsurvey_participants', $conditions + ['submissions' => 1]);
+                $DB->insert_record('academicsurvey_participants', $conditions + ['submissions' => 1]);
             }
         }
-        return $DB->get_record('smartsurvey_responses', ['id' => $id], '*', MUST_EXIST);
+        return $DB->get_record('academicsurvey_responses', ['id' => $id], '*', MUST_EXIST);
     }
 }

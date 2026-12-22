@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * Backup task of the SmartSurvey activity.
+ * Restore task of the Academic Survey activity.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -25,17 +25,17 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once($CFG->dirroot . '/mod/smartsurvey/backup/moodle2/backup_smartsurvey_stepslib.php');
+require_once($CFG->dirroot . '/mod/academicsurvey/backup/moodle2/restore_academicsurvey_stepslib.php');
 
 /**
- * Backs up one survey.
+ * Restores one survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-class backup_smartsurvey_activity_task extends backup_activity_task {
+class restore_academicsurvey_activity_task extends restore_activity_task {
     /**
      * There are no settings of its own.
      */
@@ -46,19 +46,36 @@ class backup_smartsurvey_activity_task extends backup_activity_task {
      * One file holds everything.
      */
     protected function define_my_steps() {
-        $this->add_step(new backup_smartsurvey_activity_structure_step('smartsurvey_structure', 'smartsurvey.xml'));
+        $this->add_step(new restore_academicsurvey_activity_structure_step('academicsurvey_structure', 'academicsurvey.xml'));
     }
 
     /**
-     * Replace links to surveys, so they can be adapted when they are restored.
+     * Texts that can contain links.
      *
-     * @param string $content HTML.
-     * @return string
+     * @return restore_decode_content[]
      */
-    public static function encode_content_links($content) {
-        global $CFG;
-        $base = preg_quote($CFG->wwwroot . '/mod/smartsurvey/', '~');
-        $content = preg_replace('~' . $base . 'index\.php\?id=([0-9]+)~', '$@SMARTSURVEYINDEX*$1@$', $content);
-        return preg_replace('~' . $base . 'view\.php\?id=([0-9]+)~', '$@SMARTSURVEYVIEWBYID*$1@$', $content);
+    public static function define_decode_contents() {
+        return [new restore_decode_content('academicsurvey', ['intro'], 'academicsurvey')];
+    }
+
+    /**
+     * How links are adapted.
+     *
+     * @return restore_decode_rule[]
+     */
+    public static function define_decode_rules() {
+        return [
+            new restore_decode_rule('ACADEMICSURVEYVIEWBYID', '/mod/academicsurvey/view.php?id=$1', 'course_module'),
+            new restore_decode_rule('ACADEMICSURVEYINDEX', '/mod/academicsurvey/index.php?id=$1', 'course'),
+        ];
+    }
+
+    /**
+     * There are no entries in the old log table.
+     *
+     * @return restore_log_rule[]
+     */
+    public static function define_restore_log_rules() {
+        return [];
     }
 }

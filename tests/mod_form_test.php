@@ -16,7 +16,7 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey;
+namespace mod_academicsurvey;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -26,38 +26,38 @@ defined('MOODLE_INTERNAL') || die();
 global $CFG;
 require_once(__DIR__ . '/survey_testcase.php');
 require_once($CFG->dirroot . '/course/modlib.php');
-require_once($CFG->dirroot . '/mod/smartsurvey/mod_form.php');
+require_once($CFG->dirroot . '/mod/academicsurvey/mod_form.php');
 
-#[CoversClass(\mod_smartsurvey_mod_form::class)]
+#[CoversClass(\mod_academicsurvey_mod_form::class)]
 /**
  * Tests for the settings form.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey_mod_form
+ * @covers     \mod_academicsurvey_mod_form
  */
 final class mod_form_test extends survey_testcase {
     /**
      * Form of a new or an existing survey.
      *
      * @param local\survey|null $survey Existing survey.
-     * @return \mod_smartsurvey_mod_form
+     * @return \mod_academicsurvey_mod_form
      */
-    private function form(?local\survey $survey = null): \mod_smartsurvey_mod_form {
+    private function form(?local\survey $survey = null): \mod_academicsurvey_mod_form {
         global $PAGE;
         if ($survey) {
             [$cm, , , $data] = get_moduleinfo_data($survey->cm->get_course_module_record(true), $this->course);
         } else {
-            [, , , $cm, $data] = prepare_new_moduleinfo_data($this->course, 'smartsurvey', 0);
+            [, , , $cm, $data] = prepare_new_moduleinfo_data($this->course, 'academicsurvey', 0);
         }
         // Adding sections and activities has changed the course, so the first record is out of date.
         $course = get_course($this->course->id, false);
         $PAGE = new \moodle_page();
         $PAGE->set_course($course);
         $PAGE->set_url('/course/modedit.php');
-        $form = new \mod_smartsurvey_mod_form($data, 0, $cm, $course);
+        $form = new \mod_academicsurvey_mod_form($data, 0, $cm, $course);
         $form->set_data($data);
         return $form;
     }
@@ -71,7 +71,7 @@ final class mod_form_test extends survey_testcase {
     private static function data(array $changes = []): array {
         return $changes + [
             'name' => 'Survey', 'timeopen' => 0, 'timeclose' => 0, 'anonymity_mode' => 'identified', 'panel_uuid' => '',
-            'kanonymity_min' => 5, 'grade' => 0, 'course' => 0, 'modulename' => 'smartsurvey', 'instance' => 0,
+            'kanonymity_min' => 5, 'grade' => 0, 'course' => 0, 'modulename' => 'academicsurvey', 'instance' => 0,
             'completionunlocked' => 0, 'coursemodule' => 0, 'cmidnumber' => '', 'availabilityconditionsjson' => '',
         ];
     }
@@ -121,8 +121,8 @@ final class mod_form_test extends survey_testcase {
         $html = $this->form()->render();
         $this->assertMatchesRegularExpression('~<option value="identified"\s+selected~', $html);
         $this->assertMatchesRegularExpression('~<option value="none"\s+selected~', $html);
-        $this->assertStringContainsString(get_string('panel:new', 'mod_smartsurvey'), $html);
-        $this->assertStringNotContainsString(get_string('privacylocked', 'mod_smartsurvey'), $html);
+        $this->assertStringContainsString(get_string('panel:new', 'mod_academicsurvey'), $html);
+        $this->assertStringNotContainsString(get_string('privacylocked', 'mod_academicsurvey'), $html);
     }
 
     /**
@@ -135,7 +135,7 @@ final class mod_form_test extends survey_testcase {
         $form = $this->form($survey);
         $html = $form->render();
         $this->assertStringNotContainsString('<option value="strict_anonymous"', $html);
-        $this->assertStringContainsString(get_string('privacylocked', 'mod_smartsurvey'), $html);
+        $this->assertStringContainsString(get_string('privacylocked', 'mod_academicsurvey'), $html);
         $data = self::data(['kanonymity_min' => 2]);
         unset($data['anonymity_mode'], $data['panel_uuid']);
         $this->assertSame(['kanonymity_min'], array_keys($form->validation($data, [])));

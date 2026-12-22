@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\event;
+namespace mod_academicsurvey\event;
 
 /**
  * Somebody opened a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,11 +29,11 @@ class course_module_viewed extends \core\event\course_module_viewed {
     protected function init() {
         $this->data['crud'] = 'r';
         $this->data['edulevel'] = self::LEVEL_PARTICIPATING;
-        $this->data['objecttable'] = 'smartsurvey';
+        $this->data['objecttable'] = 'academicsurvey';
     }
 
     #[\Override]
     public static function get_objectid_mapping() {
-        return ['db' => 'smartsurvey', 'restore' => 'smartsurvey'];
+        return ['db' => 'academicsurvey', 'restore' => 'academicsurvey'];
     }
 }

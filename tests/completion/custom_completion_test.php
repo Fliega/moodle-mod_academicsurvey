@@ -16,9 +16,9 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\completion;
+namespace mod_academicsurvey\completion;
 
-use mod_smartsurvey\survey_testcase;
+use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -31,11 +31,11 @@ require_once($CFG->libdir . '/completionlib.php');
 /**
  * Tests for completion.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \mod_smartsurvey\completion\custom_completion
+ * @covers     \mod_academicsurvey\completion\custom_completion
  */
 final class custom_completion_test extends survey_testcase {
     /**

@@ -1,5 +1,5 @@
 name: Feature request
-description: An idea for something SmartSurvey could do.
+description: An idea for something Academic Survey could do.
 labels: [enhancement]
 body:
   - type: textarea

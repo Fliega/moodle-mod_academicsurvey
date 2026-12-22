@@ -16,9 +16,9 @@ export default defineConfig({
             entry: 'src/main.tsx',
             // A plain script: an AMD or ES module would get in the way of RequireJS.
             formats: ['iife'],
-            name: 'SmartSurveyApp',
-            fileName: () => 'smartsurvey.js',
-            cssFileName: 'smartsurvey',
+            name: 'AcademicSurveyApp',
+            fileName: () => 'academicsurvey.js',
+            cssFileName: 'academicsurvey',
         },
     },
     test: {include: ['tests/**/*.test.ts']},

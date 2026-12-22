@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\event;
+namespace mod_academicsurvey\event;
 
 /**
  * A version of the questions was published.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -29,12 +29,12 @@ class version_published extends \core\event\base {
     protected function init() {
         $this->data['crud'] = 'u';
         $this->data['edulevel'] = self::LEVEL_TEACHING;
-        $this->data['objecttable'] = 'smartsurvey_versions';
+        $this->data['objecttable'] = 'academicsurvey_versions';
     }
 
     #[\Override]
     public static function get_name() {
-        return get_string('event:version_published', 'mod_smartsurvey');
+        return get_string('event:version_published', 'mod_academicsurvey');
     }
 
     #[\Override]
@@ -45,11 +45,11 @@ class version_published extends \core\event\base {
 
     #[\Override]
     public function get_url() {
-        return new \moodle_url('/mod/smartsurvey/view.php', ['id' => $this->contextinstanceid]);
+        return new \moodle_url('/mod/academicsurvey/view.php', ['id' => $this->contextinstanceid]);
     }
 
     #[\Override]
     public static function get_objectid_mapping() {
-        return ['db' => 'smartsurvey_versions', 'restore' => 'smartsurvey_version'];
+        return ['db' => 'academicsurvey_versions', 'restore' => 'academicsurvey_version'];
     }
 }

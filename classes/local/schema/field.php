@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local\schema;
+namespace mod_academicsurvey\local\schema;
 
-use mod_smartsurvey\local\logic\expression;
-use mod_smartsurvey\local\logic\values;
+use mod_academicsurvey\local\logic\expression;
+use mod_academicsurvey\local\logic\values;
 
 /**
  * What a field in the questions of a survey may contain.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later

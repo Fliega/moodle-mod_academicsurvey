@@ -29,7 +29,7 @@ body:
   - type: input
     id: plugin
     attributes:
-      label: SmartSurvey version
+      label: Academic Survey version
       description: Site administration > Plugins > Plugins overview
       placeholder: e.g. 0.1.0
     validations:

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 /**
  * Stored responses of a survey.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -39,8 +39,8 @@ final class responses {
      */
     public static function exist(int $surveyid): bool {
         global $DB;
-        return $DB->record_exists('smartsurvey_responses', ['smartsurveyid' => $surveyid])
-            || $DB->record_exists('smartsurvey_participants', ['smartsurveyid' => $surveyid]);
+        return $DB->record_exists('academicsurvey_responses', ['academicsurveyid' => $surveyid])
+            || $DB->record_exists('academicsurvey_participants', ['academicsurveyid' => $surveyid]);
     }
 
     /**
@@ -52,8 +52,8 @@ final class responses {
      */
     public static function submissions(int $surveyid, int $userid): int {
         global $DB;
-        $conditions = ['smartsurveyid' => $surveyid, 'userid' => $userid];
-        return (int) $DB->get_field('smartsurvey_participants', 'submissions', $conditions);
+        $conditions = ['academicsurveyid' => $surveyid, 'userid' => $userid];
+        return (int) $DB->get_field('academicsurvey_participants', 'submissions', $conditions);
     }
 
     /**
@@ -64,10 +64,10 @@ final class responses {
     public static function delete_all(int $surveyid): void {
         global $DB;
         $transaction = $DB->start_delegated_transaction();
-        foreach (['smartsurvey_ans_items', 'smartsurvey_responses', 'smartsurvey_participants'] as $table) {
-            $DB->delete_records($table, ['smartsurveyid' => $surveyid]);
+        foreach (['academicsurvey_ans_items', 'academicsurvey_responses', 'academicsurvey_participants'] as $table) {
+            $DB->delete_records($table, ['academicsurveyid' => $surveyid]);
         }
-        $DB->set_field('smartsurvey_quotas', 'current_count', 0, ['smartsurveyid' => $surveyid]);
+        $DB->set_field('academicsurvey_quotas', 'current_count', 0, ['academicsurveyid' => $surveyid]);
         $transaction->allow_commit();
     }
 
@@ -82,14 +82,14 @@ final class responses {
         $transaction = $DB->start_delegated_transaction();
         [$where, $params] = self::owned_by($survey, $userid);
         $DB->delete_records_subquery(
-            'smartsurvey_ans_items',
+            'academicsurvey_ans_items',
             'response_id',
             'id',
-            "SELECT id FROM {smartsurvey_responses} WHERE $where",
+            "SELECT id FROM {academicsurvey_responses} WHERE $where",
             $params
         );
-        $DB->delete_records_select('smartsurvey_responses', $where, $params);
-        $DB->delete_records('smartsurvey_participants', ['smartsurveyid' => $survey->id, 'userid' => $userid]);
+        $DB->delete_records_select('academicsurvey_responses', $where, $params);
+        $DB->delete_records('academicsurvey_participants', ['academicsurveyid' => $survey->id, 'userid' => $userid]);
         $transaction->allow_commit();
     }
 
@@ -103,7 +103,7 @@ final class responses {
     public static function of_user(\stdClass $survey, int $userid): array {
         global $DB;
         [$where, $params] = self::owned_by($survey, $userid);
-        return $DB->get_records_select('smartsurvey_responses', $where, $params, 'id');
+        return $DB->get_records_select('academicsurvey_responses', $where, $params, 'id');
     }
 
     /**
@@ -115,7 +115,7 @@ final class responses {
      */
     private static function owned_by(\stdClass $survey, int $userid): array {
         $params = ['surveyid' => $survey->id, 'userid' => $userid];
-        $where = 'smartsurveyid = :surveyid AND ';
+        $where = 'academicsurveyid = :surveyid AND ';
         if ($survey->anonymity_mode !== anonymity::PSEUDONYMOUS->value) {
             return [$where . 'userid = :userid AND userid > 0', $params];
         }

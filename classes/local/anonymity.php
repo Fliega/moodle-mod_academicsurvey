@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
-namespace mod_smartsurvey\local;
+namespace mod_academicsurvey\local;
 
 /**
  * How much a survey stores about the person who answers.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -42,7 +42,7 @@ enum anonymity: string {
     public static function menu(): array {
         $menu = [];
         foreach (self::cases() as $mode) {
-            $menu[$mode->value] = get_string('anonymity_mode:' . $mode->value, 'mod_smartsurvey');
+            $menu[$mode->value] = get_string('anonymity_mode:' . $mode->value, 'mod_academicsurvey');
         }
         return $menu;
     }
@@ -53,7 +53,7 @@ enum anonymity: string {
      * @return string
      */
     public function notice(): string {
-        return get_string('anonymitynotice:' . $this->value, 'mod_smartsurvey');
+        return get_string('anonymitynotice:' . $this->value, 'mod_academicsurvey');
     }
 
     /**

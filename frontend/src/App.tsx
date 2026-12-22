@@ -4,5 +4,5 @@ export interface AppProps {
 }
 
 export function App({message}: AppProps) {
-    return <p className="ss:m-0 ss:rounded-lg ss:border ss:border-line ss:bg-surface ss:p-4 ss:text-ink">{message}</p>;
+    return <p className="as:m-0 as:rounded-lg as:border as:border-line as:bg-surface as:p-4 as:text-ink">{message}</p>;
 }

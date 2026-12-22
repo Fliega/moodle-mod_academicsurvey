@@ -17,7 +17,7 @@
 /**
  * Lists the surveys of a course.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -30,23 +30,23 @@ $course = get_course($id);
 require_course_login($course);
 
 $context = context_course::instance($course->id);
-$PAGE->set_url('/mod/smartsurvey/index.php', ['id' => $id]);
+$PAGE->set_url('/mod/academicsurvey/index.php', ['id' => $id]);
 $PAGE->set_pagelayout('incourse');
-$PAGE->set_title(get_string('modulenameplural', 'mod_smartsurvey'));
+$PAGE->set_title(get_string('modulenameplural', 'mod_academicsurvey'));
 $PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
 
-\mod_smartsurvey\event\course_module_instance_list_viewed::create(['context' => $context])->trigger();
+\mod_academicsurvey\event\course_module_instance_list_viewed::create(['context' => $context])->trigger();
 
 $table = new html_table();
 $table->head = [
     get_string('sectionname', 'format_' . $course->format),
     get_string('name'),
-    get_string('timeopen', 'mod_smartsurvey'),
-    get_string('timeclose', 'mod_smartsurvey'),
+    get_string('timeopen', 'mod_academicsurvey'),
+    get_string('timeclose', 'mod_academicsurvey'),
 ];
-foreach (get_all_instances_in_course('smartsurvey', $course) as $survey) {
+foreach (get_all_instances_in_course('academicsurvey', $course) as $survey) {
     $link = html_writer::link(
-        new moodle_url('/mod/smartsurvey/view.php', ['id' => $survey->coursemodule]),
+        new moodle_url('/mod/academicsurvey/view.php', ['id' => $survey->coursemodule]),
         format_string($survey->name, true, ['context' => context_module::instance($survey->coursemodule)]),
         $survey->visible ? [] : ['class' => 'dimmed']
     );
@@ -59,6 +59,6 @@ foreach (get_all_instances_in_course('smartsurvey', $course) as $survey) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('modulenameplural', 'mod_smartsurvey'));
-echo $table->data ? html_writer::table($table) : $OUTPUT->notification(get_string('nosurveys', 'mod_smartsurvey'), 'info');
+echo $OUTPUT->heading(get_string('modulenameplural', 'mod_academicsurvey'));
+echo $table->data ? html_writer::table($table) : $OUTPUT->notification(get_string('nosurveys', 'mod_academicsurvey'), 'info');
 echo $OUTPUT->footer();

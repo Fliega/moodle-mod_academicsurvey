@@ -16,12 +16,12 @@
 
 declare(strict_types=1);
 
-namespace mod_smartsurvey\backup;
+namespace mod_academicsurvey\backup;
 
-use mod_smartsurvey\local\respondent;
-use mod_smartsurvey\local\responses;
-use mod_smartsurvey\local\survey;
-use mod_smartsurvey\survey_testcase;
+use mod_academicsurvey\local\respondent;
+use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\survey;
+use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 defined('MOODLE_INTERNAL') || die();
@@ -32,27 +32,27 @@ require_once($CFG->dirroot . '/backup/util/includes/backup_includes.php');
 require_once($CFG->dirroot . '/backup/util/includes/restore_includes.php');
 require_once($CFG->dirroot . '/backup/moodle2/backup_plan_builder.class.php');
 require_once($CFG->dirroot . '/backup/moodle2/restore_plan_builder.class.php');
-require_once($CFG->dirroot . '/mod/smartsurvey/backup/moodle2/backup_smartsurvey_activity_task.class.php');
-require_once($CFG->dirroot . '/mod/smartsurvey/backup/moodle2/restore_smartsurvey_activity_task.class.php');
+require_once($CFG->dirroot . '/mod/academicsurvey/backup/moodle2/backup_academicsurvey_activity_task.class.php');
+require_once($CFG->dirroot . '/mod/academicsurvey/backup/moodle2/restore_academicsurvey_activity_task.class.php');
 
-#[CoversClass(\backup_smartsurvey_activity_task::class)]
-#[CoversClass(\backup_smartsurvey_activity_structure_step::class)]
-#[CoversClass(\restore_smartsurvey_activity_task::class)]
-#[CoversClass(\restore_smartsurvey_activity_structure_step::class)]
+#[CoversClass(\backup_academicsurvey_activity_task::class)]
+#[CoversClass(\backup_academicsurvey_activity_structure_step::class)]
+#[CoversClass(\restore_academicsurvey_activity_task::class)]
+#[CoversClass(\restore_academicsurvey_activity_structure_step::class)]
 /**
  * Tests for backup, restore and duplication.
  *
- * @package    mod_smartsurvey
+ * @package    mod_academicsurvey
  * @copyright  2026 Fliega {@link https://github.com/Fliega}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \backup_smartsurvey_activity_task
- * @covers     \backup_smartsurvey_activity_structure_step
- * @covers     \restore_smartsurvey_activity_task
- * @covers     \restore_smartsurvey_activity_structure_step
+ * @covers     \backup_academicsurvey_activity_task
+ * @covers     \backup_academicsurvey_activity_structure_step
+ * @covers     \restore_academicsurvey_activity_task
+ * @covers     \restore_academicsurvey_activity_structure_step
  */
 final class restore_test extends survey_testcase {
-    /** @var string Contents of the last smartsurvey.xml. */
+    /** @var string Contents of the last academicsurvey.xml. */
     private string $xml = '';
 
     /**
@@ -68,15 +68,15 @@ final class restore_test extends survey_testcase {
         $version = $this->generator->create_version($survey->id());
         $this->generator->create_version($survey->id(), 'draft');
         $this->respond($survey, 0, 'New');
-        $DB->insert_record('smartsurvey_translations', [
+        $DB->insert_record('academicsurvey_translations', [
             'version_id' => $version->id, 'lang' => 'de', 'translations_json' => '{"q1":"Frage"}',
         ]);
-        $DB->insert_record('smartsurvey_quotas', [
-            'smartsurveyid' => $survey->id(), 'quota_key' => 'all', 'label' => 'All', 'rule_json' => '{}', 'target_count' => 9,
+        $DB->insert_record('academicsurvey_quotas', [
+            'academicsurveyid' => $survey->id(), 'quota_key' => 'all', 'label' => 'All', 'rule_json' => '{}', 'target_count' => 9,
             'current_count' => 2, 'action_on_full' => 'close_survey',
         ]);
-        $intro = "$CFG->wwwroot/mod/smartsurvey/view.php?id={$survey->cm->id}";
-        $DB->set_field('smartsurvey', 'intro', $intro, ['id' => $survey->id()]);
+        $intro = "$CFG->wwwroot/mod/academicsurvey/view.php?id={$survey->cm->id}";
+        $DB->set_field('academicsurvey', 'intro', $intro, ['id' => $survey->id()]);
         return survey::from_cmid((int) $survey->cm->id);
     }
 
@@ -107,7 +107,7 @@ final class restore_test extends survey_testcase {
         if (isset($results['backup_destination'])) {
             $results['backup_destination']->extract_to_pathname(get_file_packer('application/vnd.moodle.backup'), $path);
         }
-        $this->xml = file_get_contents(glob("$path/activities/smartsurvey_*/smartsurvey.xml")[0]);
+        $this->xml = file_get_contents(glob("$path/activities/academicsurvey_*/academicsurvey.xml")[0]);
         if ($between) {
             $between();
         }
@@ -118,7 +118,7 @@ final class restore_test extends survey_testcase {
         $this->assertTrue($restore->execute_precheck());
         $restore->execute_plan();
         $restore->destroy();
-        $cms = get_fast_modinfo($newid)->get_instances_of('smartsurvey');
+        $cms = get_fast_modinfo($newid)->get_instances_of('academicsurvey');
         return survey::from_cmid((int) reset($cms)->id);
     }
 
@@ -135,23 +135,23 @@ final class restore_test extends survey_testcase {
         }
         $this->assertSame($copy->cm->url->out(false), $copy->record->intro);
 
-        $conditions = ['smartsurveyid' => $copy->id()];
-        $versions = $DB->get_records('smartsurvey_versions', $conditions, 'version_num');
+        $conditions = ['academicsurveyid' => $copy->id()];
+        $versions = $DB->get_records('academicsurvey_versions', $conditions, 'version_num');
         $this->assertSame(['archived', 'published', 'draft'], array_column($versions, 'status'));
         $this->assertEquals($this->teacher->id, reset($versions)->created_by);
         $active = $versions[$copy->record->active_version_id];
         $this->assertSame('published', $active->status);
-        $this->assertTrue($DB->record_exists('smartsurvey_translations', ['version_id' => $active->id, 'lang' => 'de']));
-        $this->assertEquals(2, $DB->get_field('smartsurvey_quotas', 'current_count', $conditions));
+        $this->assertTrue($DB->record_exists('academicsurvey_translations', ['version_id' => $active->id, 'lang' => 'de']));
+        $this->assertEquals(2, $DB->get_field('academicsurvey_quotas', 'current_count', $conditions));
 
         $mine = responses::of_user($copy->record, (int) $this->students[0]->id);
         $this->assertCount(1, $mine);
         $response = reset($mine);
         $this->assertSame('{"q1":"New"}', $response->answers_json);
         $this->assertEquals($active->id, $response->version_id);
-        $answer = $DB->get_record('smartsurvey_ans_items', ['response_id' => $response->id], '*', MUST_EXIST);
+        $answer = $DB->get_record('academicsurvey_ans_items', ['response_id' => $response->id], '*', MUST_EXIST);
         $this->assertSame('New', $answer->text_val);
-        $this->assertEquals([$copy->id(), $copy->record->course], [$answer->smartsurveyid, $answer->course_id]);
+        $this->assertEquals([$copy->id(), $copy->record->course], [$answer->academicsurveyid, $answer->course_id]);
         $this->assertSame(1, responses::submissions($copy->id(), (int) $this->students[1]->id));
     }
 
@@ -168,7 +168,7 @@ final class restore_test extends survey_testcase {
         $this->assertSame(['{"q1":"New"}'], array_column($mine, 'answers_json'));
         $this->assertSame([respondent::hash($student, $copy->id(), null)], array_column($mine, 'respondent_hash'));
         $this->assertEquals([0], array_column($mine, 'userid'));
-        $this->assertSame(2, $DB->count_records('smartsurvey_responses', ['smartsurveyid' => $copy->id()]));
+        $this->assertSame(2, $DB->count_records('academicsurvey_responses', ['academicsurveyid' => $copy->id()]));
     }
 
     /**
@@ -178,9 +178,9 @@ final class restore_test extends survey_testcase {
         global $DB;
         $this->prepare(['anonymity_mode' => 'pseudonymous', 'panel_uuid' => 'new']);
         $copy = $this->copy_course(true, function (): void {
-            set_config('respondentsecret', str_repeat('0', 64), 'mod_smartsurvey');
+            set_config('respondentsecret', str_repeat('0', 64), 'mod_academicsurvey');
         });
-        $hashes = $DB->get_fieldset('smartsurvey_responses', 'respondent_hash', ['smartsurveyid' => $copy->id()]);
+        $hashes = $DB->get_fieldset('academicsurvey_responses', 'respondent_hash', ['academicsurveyid' => $copy->id()]);
         $this->assertSame([null, null], $hashes);
         $this->assertSame(1, responses::submissions($copy->id(), (int) $this->students[0]->id));
     }
@@ -192,7 +192,7 @@ final class restore_test extends survey_testcase {
         $survey = $this->prepare(['anonymity_mode' => 'strict_anonymous']);
         $copy = $this->copy_course(true);
         $document = new \SimpleXMLElement($this->xml);
-        $participants = $document->smartsurvey->participants->participant;
+        $participants = $document->academicsurvey->participants->participant;
         $userids = [];
         foreach ($participants as $participant) {
             $this->assertCount(0, $participant->attributes());
@@ -200,7 +200,7 @@ final class restore_test extends survey_testcase {
         }
         // The second student answered first.
         $this->assertSame([(int) $this->students[0]->id, (int) $this->students[1]->id], $userids);
-        foreach ($document->smartsurvey->responses->response as $response) {
+        foreach ($document->academicsurvey->responses->response as $response) {
             $this->assertSame('0', (string) $response->userid);
             $this->assertSame('$@NULL@$', (string) $response->respondent_hash);
         }
@@ -215,11 +215,11 @@ final class restore_test extends survey_testcase {
         global $DB;
         $this->prepare(['panel_uuid' => 'new', 'anonymity_mode' => 'pseudonymous']);
         $copy = $this->copy_course(false);
-        $conditions = ['smartsurveyid' => $copy->id()];
-        $statuses = array_column($DB->get_records('smartsurvey_versions', $conditions, 'version_num'), 'status');
+        $conditions = ['academicsurveyid' => $copy->id()];
+        $statuses = array_column($DB->get_records('academicsurvey_versions', $conditions, 'version_num'), 'status');
         $this->assertSame(['published', 'draft'], $statuses);
         $this->assertGreaterThan(0, $copy->record->active_version_id);
-        $this->assertEquals(0, $DB->get_field('smartsurvey_quotas', 'current_count', $conditions));
+        $this->assertEquals(0, $DB->get_field('academicsurvey_quotas', 'current_count', $conditions));
         $this->assertFalse(responses::exist($copy->id()));
     }
 
@@ -230,13 +230,13 @@ final class restore_test extends survey_testcase {
         global $DB;
         $survey = $this->prepare([]);
         // An ID that belongs to nobody, as after an incomplete deletion.
-        $DB->set_field('smartsurvey_responses', 'userid', 999999, ['userid' => $this->students[0]->id]);
-        $DB->set_field('smartsurvey_participants', 'userid', 999999, ['userid' => $this->students[0]->id]);
+        $DB->set_field('academicsurvey_responses', 'userid', 999999, ['userid' => $this->students[0]->id]);
+        $DB->set_field('academicsurvey_participants', 'userid', 999999, ['userid' => $this->students[0]->id]);
         $copy = $this->copy_course(true);
-        $conditions = ['smartsurveyid' => $copy->id()];
-        $this->assertSame(['Old'], $DB->get_fieldset('smartsurvey_ans_items', 'text_val', $conditions));
-        $this->assertSame(1, $DB->count_records('smartsurvey_responses', $conditions));
-        $this->assertSame(1, $DB->count_records('smartsurvey_participants', $conditions));
+        $conditions = ['academicsurveyid' => $copy->id()];
+        $this->assertSame(['Old'], $DB->get_fieldset('academicsurvey_ans_items', 'text_val', $conditions));
+        $this->assertSame(1, $DB->count_records('academicsurvey_responses', $conditions));
+        $this->assertSame(1, $DB->count_records('academicsurvey_participants', $conditions));
         $this->assertNotEquals($survey->id(), $copy->id());
     }
 
@@ -261,11 +261,11 @@ final class restore_test extends survey_testcase {
      */
     public function test_links(): void {
         global $CFG;
-        $base = $CFG->wwwroot . '/mod/smartsurvey/';
+        $base = $CFG->wwwroot . '/mod/academicsurvey/';
         $this->assertSame(
-            '$@SMARTSURVEYVIEWBYID*5@$ $@SMARTSURVEYINDEX*7@$',
-            \backup_smartsurvey_activity_task::encode_content_links("{$base}view.php?id=5 {$base}index.php?id=7")
+            '$@ACADEMICSURVEYVIEWBYID*5@$ $@ACADEMICSURVEYINDEX*7@$',
+            \backup_academicsurvey_activity_task::encode_content_links("{$base}view.php?id=5 {$base}index.php?id=7")
         );
-        $this->assertSame([], \restore_smartsurvey_activity_task::define_restore_log_rules());
+        $this->assertSame([], \restore_academicsurvey_activity_task::define_restore_log_rules());
     }
 }
