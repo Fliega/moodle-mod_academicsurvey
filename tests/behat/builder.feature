@@ -42,6 +42,7 @@ Feature: Create the questions of a survey
     And I set the field "Comparison" to "is at most"
     And I set the field "Value" to "5"
     Then I should see "Shown only under conditions"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     # The test uses what is on the page.
     When I press "Test"
@@ -109,6 +110,7 @@ Feature: Create the questions of a survey
     And I click on "Options" "button"
     And I click on "Random order" "checkbox"
     Then I should see "Always at the end"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Publish"
     Then I should see "Version 1 is published. New responses use it from now on."
@@ -141,6 +143,7 @@ Feature: Create the questions of a survey
     Then I should see "Message 2 needs a subject and a text."
     When I set the field "Subject" in the "//*[@aria-label='Message 2']" "xpath_element" to "New response"
     And I set the field "Text" in the "//*[@aria-label='Message 2']" "xpath_element" to "Have a look."
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     And I press "Publish"
     Then I should see "Version 2 is published. New responses use it from now on."

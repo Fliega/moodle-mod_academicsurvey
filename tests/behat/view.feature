@@ -32,6 +32,7 @@ Feature: Answer a survey
     Then I should see "Your name is stored with your answers."
     And I should see "How likely are you to recommend Biology?"
     And I should not see "What should we improve first?"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     # The question is required, and the next one depends on it.
     When I press "Submit"
@@ -90,6 +91,7 @@ Feature: Answer a survey
     Then I should see "Choose at least 2."
     When I press "Books"
     And I press "Move Books up"
+    And I scroll to the top of the survey page
     Then the page should meet accessibility standards
     When I press "Continue"
     Then I should see "Where do you work?"
@@ -100,11 +102,13 @@ Feature: Answer a survey
     When I set the field "Hours" to "7.5"
     And I press "Add a row"
     Then I should not see "Row 1, Hours"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Continue"
     Then I should see "Where do you learn?"
     When I press "Add a point in the middle"
     Then I should see "Remove point 1"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Continue"
     And I choose the file "lib/tests/fixtures/gd-logo.png" in the survey field "Show us your notes"
@@ -112,6 +116,7 @@ Feature: Answer a survey
     When I choose the file "mod/academicsurvey/tests/fixtures/notes.txt" in the survey field "Show us your notes"
     Then I should see "Step 4 of 5"
     And I should not see "are not possible here."
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Continue"
     Then I should see "Why notes.txt?"

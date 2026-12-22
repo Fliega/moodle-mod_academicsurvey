@@ -331,6 +331,22 @@
     color: #495057;
 }
 
+/* Moodle 4.5 has no .visually-hidden either. */
+:where(.academicsurvey-scope .visually-hidden) {
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 0 !important;
+    clip-path: inset(50%) !important;
+    white-space: nowrap !important;
+}
+
+:where(.academicsurvey-scope .visually-hidden:not(caption)) {
+    position: absolute !important;
+}
+
 /* What gets the focus must not end up below the bars at the top. */
 .academicsurvey-builder :is(section, input, textarea, select, button, [role="alert"]) {
     scroll-margin-top: calc(var(--academicsurvey-top) + 4.5rem);

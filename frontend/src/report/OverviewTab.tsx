@@ -99,7 +99,7 @@ function Result({item, question, onRead}: {item: Item; question: QuestionResult;
                         {answered > 0 && canRead(item) && (
                             <button type="button" className="btn btn-secondary btn-sm" onClick={() => onRead(item.id)}>
                                 {t(item.kind === 'files' ? 'report:showfiles' : 'report:showcomments')}
-                                <span className="visually-hidden sr-only">: {label}</span>
+                                <span className="visually-hidden">: {label}</span>
                             </button>
                         )}
                     </>

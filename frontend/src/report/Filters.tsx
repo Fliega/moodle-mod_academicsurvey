@@ -23,7 +23,7 @@ export function Filters({filter, named, menus, onChange}: Props) {
     const periods = menus.periods.map(({from, until, name}) => ({id: `${from}-${until}`, name}));
     return (
         <fieldset className="as:mb-4 as:min-w-0">
-            <legend className="visually-hidden sr-only">{t('report:filter')}</legend>
+            <legend className="visually-hidden">{t('report:filter')}</legend>
             <div className="as:flex as:flex-wrap as:items-end as:gap-3">
                 <SelectField
                     label={t('report:quality')} value={filter.quality} onChange={quality => change({quality})}

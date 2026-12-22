@@ -265,7 +265,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
             )}
             <h2
                 ref={heading} tabIndex={-1}
-                className={page?.title || steps.length > 1 ? 'h3 as:mb-4 as:outline-none' : 'visually-hidden sr-only'}
+                className={page?.title || steps.length > 1 ? 'h3 as:mb-4 as:outline-none' : 'visually-hidden'}
             >
                 {page?.title ? fill(page.title) : position}
                 {page?.title && steps.length > 1 && (

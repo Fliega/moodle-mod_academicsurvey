@@ -31,7 +31,7 @@ export function TextField(props: TextFieldProps) {
     };
     return (
         <div className="as:min-w-0 as:grow">
-            <label htmlFor={id} className={hidesLabel ? 'visually-hidden sr-only' : LABEL}>{label}</label>
+            <label htmlFor={id} className={hidesLabel ? 'visually-hidden' : LABEL}>{label}</label>
             {rows
                 ? <textarea {...common} rows={rows} style={{fieldSizing: 'content'}} onChange={event => onChange(event.target.value)} />
                 : <input {...common} type="text" onChange={event => onChange(event.target.value)} />}
@@ -60,7 +60,7 @@ export function NumberField({label, value, onChange, min, max, isWhole, hidesLab
         Number.isFinite(number) && (!isWhole || Number.isInteger(number)) && number >= (min ?? -1e12) && number <= (max ?? 1e12);
     return (
         <div>
-            <label htmlFor={id} className={hidesLabel ? 'visually-hidden sr-only' : LABEL}>{label}</label>
+            <label htmlFor={id} className={hidesLabel ? 'visually-hidden' : LABEL}>{label}</label>
             <input
                 id={id} type="number" step={isWhole ? 1 : 'any'} min={min} max={max} value={draft ?? String(value ?? '')}
                 className={`form-control as:w-28 ${className}`}
@@ -116,7 +116,7 @@ export function SelectField<T extends string>(props: SelectFieldProps<T>) {
     const id = useId();
     return (
         <div className="as:min-w-0">
-            <label htmlFor={id} className={hidesLabel ? 'visually-hidden sr-only' : LABEL}>{label}</label>
+            <label htmlFor={id} className={hidesLabel ? 'visually-hidden' : LABEL}>{label}</label>
             <select
                 id={id} value={value} className={`form-select as:max-w-full ${className}`} aria-describedby={hint ? `${id}-hint` : undefined}
                 onChange={event => onChange(event.target.value as T)}
