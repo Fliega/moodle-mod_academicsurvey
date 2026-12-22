@@ -71,6 +71,21 @@ final class people {
     }
 
     /**
+     * People whose answers the current user may see with their names.
+     *
+     * @return array|null Users as keys. Null for everybody.
+     */
+    public function visible_users(): ?array {
+        global $USER;
+        $isseparate = groups_get_activity_groupmode($this->survey->cm) == SEPARATEGROUPS;
+        if (!$isseparate || has_capability('moodle/site:accessallgroups', $this->survey->context)) {
+            return null;
+        }
+        $groups = groups_get_all_groups($this->survey->cm->course, $USER->id, $this->survey->cm->groupingid);
+        return $this->members(self::GROUP, array_keys($groups));
+    }
+
+    /**
      * Who is in which of the groups or cohorts.
      *
      * @param string $dimension GROUP or COHORT.

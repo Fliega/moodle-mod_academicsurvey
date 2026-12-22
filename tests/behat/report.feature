@@ -74,6 +74,14 @@ Feature: See the results of a survey
     When I press "Pace (1)"
     Then I should see "Too fast"
     And I should not see "Too loud"
+    When I press "Export"
+    Then I should see "Rows show no names"
+    And I should not see "Texts with their tags"
+    And the page should meet accessibility standards
+    When I set the field "File" to "Table as text (CSV)"
+    And I set the field "Table" to "Texts with their tags"
+    Then I should not see "Chosen answers"
+    And the "Download" "button" should be enabled
 
   Scenario: Results wait for enough people, and students cannot see them
     Given the following "mod_academicsurvey > responses" exist:
@@ -82,5 +90,7 @@ Feature: See the results of a survey
     When I am on the "My survey" "academicsurvey activity" page logged in as "teacher1"
     And I navigate to "Results" in current page administration
     Then I should see "Results appear when at least 3 people have answered."
+    When I press "Export"
+    Then the "Download" "button" should be disabled
     When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
     Then I should not see "Results"

@@ -188,7 +188,7 @@ final class crosstab {
      * @param array[] $answers Its values by ID of the response.
      * @return array Names by key, and responses as keys by key.
      */
-    private static function split(item $item, array $answers): array {
+    public static function split(item $item, array $answers): array {
         if ($item->kind === item_kind::SCORE) {
             $names = summary::score_groups();
             $answers = array_map(static fn(array $scores): array => array_map(summary::score_group(...), $scores), $answers);

@@ -2,6 +2,14 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.7.0
+
+- No changes to the database.
+- New page `export.php`, which sends files to people with `mod/academicsurvey:viewreports`. It needs a session key.
+- New event `report_exported`.
+- `mod_academicsurvey\local\export_builder` creates the files, the classes in `mod_academicsurvey\local\export` their content.
+  Names of variables come from the keys of the questions. Those in upper case, such as `NAME`, are not questions.
+
 ## 0.6.0
 
 - No changes to the database.

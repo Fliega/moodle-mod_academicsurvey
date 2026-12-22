@@ -43,6 +43,9 @@ final class comments {
     /** Most tags of a text. */
     public const MAX_TAGS = 20;
 
+    /** @var int Texts that are loaded at a time. */
+    private const CHUNK = 500;
+
     /** Longest tag in characters. */
     public const MAX_TAG_LENGTH = 50;
 
@@ -104,6 +107,34 @@ final class comments {
             ),
             'comments' => $comments,
         ] + $result;
+    }
+
+    /**
+     * All texts of an item, in the same order as on the pages.
+     *
+     * @param string $itemid Item with texts or files.
+     * @param filter $filter Which responses to use.
+     * @return array[]|null Each with text and tags. Null if they are of too few people.
+     */
+    public function all(string $itemid, filter $filter): ?array {
+        global $DB;
+        $item = $this->item($itemid);
+        $rows = $this->rows($item, $filter);
+        if ($rows === null) {
+            return null;
+        }
+        $comments = [];
+        foreach (array_chunk($rows, self::CHUNK) as $chunk) {
+            $texts = $DB->get_records_list('academicsurvey_ans_items', 'id', array_column($chunk, 'id'), '', 'id, text_val');
+            foreach ($chunk as $row) {
+                $text = (string) $texts[$row->id]->text_val;
+                $comments[] = [
+                    'text' => $item->kind === item_kind::FILES ? explode('/', $text, 2)[1] : $text,
+                    'tags' => self::tags($row),
+                ];
+            }
+        }
+        return $comments;
     }
 
     /**

@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace mod_academicsurvey\event;
 
+use mod_academicsurvey\local\export\content;
+use mod_academicsurvey\local\export\format;
 use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -28,6 +30,7 @@ require_once(__DIR__ . '/../survey_testcase.php');
 #[CoversClass(course_module_viewed::class)]
 #[CoversClass(course_module_instance_list_viewed::class)]
 #[CoversClass(response_submitted::class)]
+#[CoversClass(report_exported::class)]
 #[CoversClass(report_viewed::class)]
 #[CoversClass(version_published::class)]
 /**
@@ -40,6 +43,7 @@ require_once(__DIR__ . '/../survey_testcase.php');
  * @covers     \mod_academicsurvey\event\course_module_viewed
  * @covers     \mod_academicsurvey\event\course_module_instance_list_viewed
  * @covers     \mod_academicsurvey\event\response_submitted
+ * @covers     \mod_academicsurvey\event\report_exported
  * @covers     \mod_academicsurvey\event\report_viewed
  * @covers     \mod_academicsurvey\event\version_published
  */
@@ -90,6 +94,22 @@ final class events_test extends survey_testcase {
         $this->assertNotEmpty(version_published::get_name());
         $this->assertStringContainsString('/mod/academicsurvey/view.php', $event->get_url()->out(false));
         $this->assertSame('academicsurvey_version', version_published::get_objectid_mapping()['restore']);
+    }
+
+    /**
+     * Downloads are logged, with what was in the file.
+     */
+    public function test_report_exported(): void {
+        $survey = $this->create_survey();
+        $event = $this->trigger(report_exported::create_for($survey, format::CSV, content::TEXTS));
+        $this->assertSame(['format' => 'csv', 'content' => 'texts'], $event->other);
+        $this->assertStringContainsString("'texts'", $event->get_description());
+        $this->assertStringContainsString('/mod/academicsurvey/report.php', $event->get_url()->out(false));
+        $this->assertNotEmpty(report_exported::get_name());
+        $this->assertSame('academicsurvey', report_exported::get_objectid_mapping()['restore']);
+        $this->assertFalse(report_exported::get_other_mapping());
+        $event = $this->trigger(report_exported::create_for($survey, format::PDF, content::RESPONSES));
+        $this->assertSame('all', $event->other['content']);
     }
 
     /**

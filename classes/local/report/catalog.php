@@ -50,6 +50,9 @@ final class catalog {
     /** @var string[] Keys of hidden variables and calculated fields. */
     private array $variables = [];
 
+    /** @var true[] Keys of calculated fields. */
+    private array $calculated = [];
+
     /** @var item[] Items by ID. */
     private array $items = [];
 
@@ -110,6 +113,26 @@ final class catalog {
     }
 
     /**
+     * Whether something is worked out from the answers.
+     *
+     * @param string $key Key of a question, hidden variable or calculated field.
+     * @return bool
+     */
+    public function is_calculated(string $key): bool {
+        return isset($this->calculated[$key]);
+    }
+
+    /**
+     * Name of the image of a question.
+     *
+     * @param string $key Key of a question.
+     * @return string Empty if it has none.
+     */
+    public function image(string $key): string {
+        return $this->questions[$key]['config']['image'] ?? '';
+    }
+
+    /**
      * Describe a question for the page.
      *
      * @param string $key Key of a question, hidden variable or calculated field.
@@ -123,7 +146,7 @@ final class catalog {
             'type' => $question['type'] ?? '',
             'removed' => !isset($this->current[$key]),
         ];
-        $image = $question['config']['image'] ?? '';
+        $image = $this->image($key);
         if ($image !== '') {
             $result['image'] = (new images($this->survey))->url($image);
             $result['imagealt'] = $question['config']['imageAlt'] ?? '';
@@ -152,6 +175,7 @@ final class catalog {
             }
             $this->current += $isactive ? [$key => true] : [];
         }
+        $this->calculated += array_fill_keys(array_keys($definition->formulas), true);
         foreach ([...array_column($definition->hidden(), 'key'), ...array_keys($definition->formulas)] as $key) {
             if (!isset($this->questions[$key]) && !in_array((string) $key, $this->variables, true)) {
                 $this->variables[] = (string) $key;
@@ -201,6 +225,16 @@ final class catalog {
     }
 
     /**
+     * Numbers of options by key.
+     *
+     * @param array $part Question or column.
+     * @return array
+     */
+    private static function codes_of(array $part): array {
+        return array_column($part['options'] ?? [], 'code', 'key');
+    }
+
+    /**
      * Items of a question.
      *
      * @param array $question Question.
@@ -214,7 +248,8 @@ final class catalog {
             $kind,
             $this->text($question['label'] ?: $question['key']),
             options: $options,
-            exclusive: $exclusive
+            exclusive: $exclusive,
+            codes: self::codes_of($question)
         );
         return match ($type) {
             question_type::SINGLE_CHOICE => [$whole(item_kind::CHOICE), ...$this->option_texts($question)],
@@ -267,7 +302,8 @@ final class catalog {
             $row['key'],
             $options,
             !($question['config']['multiple'] ?? false),
-            $this->rows[$question['key']][$row['key']]
+            $this->rows[$question['key']][$row['key']],
+            self::codes_of($question)
         ), $question['rows']);
     }
 
@@ -289,7 +325,8 @@ final class catalog {
             item::COLUMN,
             $column['key'],
             array_map($this->text(...), self::options_of($column)),
-            false
+            false,
+            codes: self::codes_of($column)
         ), $question['columns']);
     }
 

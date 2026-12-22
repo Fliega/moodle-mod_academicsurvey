@@ -79,13 +79,16 @@ const BUILDER_STRINGS = [
 // Names of the language strings the reports use, without the prefix "report:".
 const REPORT_STRINGS = [
     'addtag', 'all', 'alltags', 'answer', 'answered', 'by', 'cohort', 'cohorts', 'comment', 'compare', 'detractors', 'duration',
-    'duration_value', 'empty', 'everybody', 'few', 'fewfiltered', 'fewresponses', 'filter', 'first', 'from', 'group', 'groups',
-    'hidden', 'hidden_note', 'loaderror', 'loading', 'max', 'mean', 'median', 'min', 'newtag', 'next', 'noanswer', 'noanswers',
-    'nocomments', 'nocompare', 'nogroup', 'onefilter', 'optiontext', 'othervalues', 'page', 'pages', 'passives', 'people',
-    'period', 'place', 'previous', 'promoters', 'quality', 'quality_flagged', 'quality_good', 'question', 'removed', 'reset',
-    'responses', 'samequestion', 'score', 'share', 'showcomments', 'showfiles', 'speeders', 'speeders_note', 'straightliners',
-    'straightliners_note', 'tab_comments', 'tab_compare', 'tab_overview', 'tagerror', 'tagfilter', 'taghint', 'turnout',
-    'turnout_note', 'until', 'variable', 'views',
+    'duration_value', 'empty', 'everybody', 'export', 'export_all', 'export_anonymous', 'export_content', 'export_format',
+    'export_format_csv', 'export_format_pdf', 'export_format_xlsx', 'export_named', 'export_questions', 'export_responses',
+    'export_texts', 'export_values', 'export_values_both', 'export_values_codes', 'export_values_labels', 'few', 'fewfiltered',
+    'fewresponses', 'filter', 'first', 'from', 'group', 'groups', 'hidden', 'hidden_note', 'loaderror', 'loading', 'max',
+    'mean', 'median', 'min', 'newtag', 'next', 'noanswer', 'noanswers', 'nocomments', 'nocompare', 'nogroup', 'onefilter',
+    'optiontext', 'othervalues', 'page', 'pages', 'passives', 'people', 'period', 'place', 'previous', 'promoters', 'quality',
+    'quality_flagged', 'quality_good', 'question', 'removed', 'reset', 'responses', 'samequestion', 'score', 'share',
+    'showcomments', 'showfiles', 'speeders', 'speeders_note', 'straightliners', 'straightliners_note', 'tab_comments',
+    'tab_compare', 'tab_export', 'tab_overview', 'tagerror', 'tagfilter', 'taghint', 'turnout', 'turnout_note', 'until',
+    'variable', 'views',
 ];
 
 /**
@@ -202,4 +205,7 @@ export const build = url => start(url, 'AcademicSurveyBuilder', (element, viewUr
  * @param {String} url Address of the script.
  * @returns {Promise}
  */
-export const report = url => start(url, 'AcademicSurveyReport', () => ({}));
+export const report = url => start(url, 'AcademicSurveyReport', () => ({
+    exportUrl: `${M.cfg.wwwroot}/mod/academicsurvey/export.php`,
+    sesskey: M.cfg.sesskey,
+}));

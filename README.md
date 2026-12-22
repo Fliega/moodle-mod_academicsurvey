@@ -30,6 +30,7 @@ courses.
 - **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
 - **Results:** a summary of every question, comparisons between groups, and texts with tags. Filters for quality, period, group
   and cohort.
+- **Export** as an Excel workbook, CSV or a PDF summary. Tables can have texts, numbers for statistics software, or both.
 - **Small groups stay hidden** in all results, together with enough others that nobody can work them out by subtracting.
 - **Completion and grades:** submitting a survey can complete the activity and give the full grade.
 - **Backup, restore, duplication and course reset.**
@@ -39,7 +40,7 @@ courses.
 
 ## Planned
 
-Exports, quotas, reminders, webhooks and a template bank.
+Quotas, reminders, webhooks and a template bank.
 
 ## Privacy
 
@@ -59,6 +60,11 @@ Results are shown only if enough people have answered. The smallest group is a s
 and files, which appear without a date and in no particular order. Surveys without names allow only one filter or comparison at a
 time, because several of them together could single somebody out. Somebody who looks at the results again and again while answers
 come in can still see what has changed, so it is best to wait until the survey has closed.
+
+Tables with one row for each response are different, because a row shows everything a person has answered. In surveys without
+names they have no names, times or texts, are not in the order of the responses, and hide choices that few people made.
+Numbers, places in rankings and points are not hidden. Still, several answers together can be enough to recognise somebody.
+Store such files as carefully as personal data.
 
 Uploaded files are stored without the person in surveys without names. The files themselves can still contain a name, for
 example in their properties, and anonymous surveys warn about that. Files that nobody submits are deleted after two days.

@@ -4,6 +4,7 @@ import {createTranslator, StringsContext, type Strings} from '../strings';
 import {createReportClient, NO_FILTER, type Filter} from './client';
 import {CommentsTab} from './CommentsTab';
 import {CrosstabTab} from './CrosstabTab';
+import {ExportTab} from './ExportTab';
 import {Filters} from './Filters';
 import {OverviewTab} from './OverviewTab';
 import {useLoaded} from './useLoaded';
@@ -14,11 +15,14 @@ export interface ReportAppProps {
     cmid: number;
     /** Calls a service of the plugin. */
     call: Call;
+    /** Address of the page that sends files. */
+    exportUrl: string;
+    sesskey: string;
 }
 
-const TABS = ['overview', 'compare', 'comments'] as const;
+const TABS = ['overview', 'compare', 'comments', 'export'] as const;
 
-export function ReportApp({strings, cmid, call}: ReportAppProps) {
+export function ReportApp({strings, cmid, call, exportUrl, sesskey}: ReportAppProps) {
     const [t] = useState(() => createTranslator(strings));
     const [client] = useState(() => createReportClient(call, cmid));
     const [filter, setFilter] = useState<Filter>(NO_FILTER);
@@ -77,6 +81,9 @@ export function ReportApp({strings, cmid, call}: ReportAppProps) {
                 )}
                 {tab === 'compare' && <CrosstabTab overview={data} client={client} filter={data.named ? filter : NO_FILTER} />}
                 {tab === 'comments' && <CommentsTab overview={data} client={client} filter={filter} item={item} onItem={setItem} />}
+                {tab === 'export' && (
+                    <ExportTab overview={data} filter={filter} cmid={cmid} url={exportUrl} sesskey={sesskey} />
+                )}
             </div>
         </StringsContext>
     );

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.0
+
+For testing only.
+
+- Download the results as an Excel workbook, as CSV tables or as a PDF summary to print.
+- Chosen answers as texts, as numbers for statistics software, or both side by side. A list of all questions explains the
+  numbers.
+- Surveys that store names: one row for each response with name, groups, time and quality. Teachers who see only their own
+  groups get only the responses of these.
+- Surveys without names: rows have no name, no time and no order. Rare choices are hidden, and texts are in a table of their
+  own, so they do not lead to the other answers of a person.
+- Texts that start like a formula cannot run in a spreadsheet.
+
 ## 0.6.0
 
 For testing only.

@@ -55,6 +55,7 @@ final class item {
      * @param string[] $options Texts of the options by key.
      * @param bool $exclusive Whether everybody has at most one of the options.
      * @param int[] $rows Number of the row in the index by ID of the version, for rows of a matrix.
+     * @param array $codes Numbers of the options by key. Options without a number are missing.
      */
     public function __construct(
         /** @var string Key of the question. */
@@ -73,6 +74,8 @@ final class item {
         public readonly bool $exclusive = true,
         /** @var int[] Number of the row in the index by ID of the version, for rows of a matrix. */
         public readonly array $rows = [],
+        /** @var array Numbers of the options by key. Options without a number are missing. */
+        public readonly array $codes = [],
     ) {
     }
 

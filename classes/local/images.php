@@ -109,6 +109,17 @@ final class images {
     }
 
     /**
+     * Content of an image.
+     *
+     * @param string $name Name of the image.
+     * @return string|null Null if it does not exist.
+     */
+    public function content(string $name): ?string {
+        $file = get_file_storage()->get_file($this->survey->context->id, self::COMPONENT, self::AREA, 0, '/', $name);
+        return $file ? $file->get_content() : null;
+    }
+
+    /**
      * Address of an image.
      *
      * @param string $name Name of the image. The address of the folder without it.

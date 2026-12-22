@@ -1,5 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {createReportClient, NO_FILTER, type Item, type QuestionResult} from '../src/report/client';
+import {exportFields} from '../src/report/exports';
 import {
     canCompare, canRead, canSplit, changeFilter, firstToRead, formatDate, formatNumber, formatScore, isFiltered, isReversed,
     itemMenu, knownTag, parseDate, percent, recount, toggleTag,
@@ -32,6 +33,16 @@ describe('filters', () => {
         expect(isReversed({...NO_FILTER, from: 172800, until: 86400})).toBe(true);
         expect(isReversed({...NO_FILTER, from: 86400, until: 86400})).toBe(false);
         expect(isReversed({...NO_FILTER, from: 86400})).toBe(false);
+    });
+});
+
+describe('exports', () => {
+    it('filters tables only if the survey stores names', () => {
+        const filter = {...NO_FILTER, quality: 'good' as const};
+        const choice = {format: 'xlsx', content: 'responses', values: 'both'} as const;
+        expect(exportFields(choice, filter, true)).toEqual({...choice, ...filter});
+        expect(exportFields(choice, filter, false)).toEqual({...choice, ...NO_FILTER});
+        expect(exportFields({...choice, format: 'pdf'}, filter, false)).toMatchObject({format: 'pdf', quality: 'good'});
     });
 });
 

@@ -87,6 +87,28 @@ final class answers {
     }
 
     /**
+     * Single answers to an item, for those with several rows and for texts.
+     *
+     * @param item $item Column of a table, text or files.
+     * @return array[] By ID of the response and number of the row: key of the option, number, text or name of the file.
+     */
+    public function cells(item $item): array {
+        $this->load($item->question);
+        $cells = [];
+        foreach ($this->rows as $row) {
+            if (self::belongs($row, $item)) {
+                $cells[(int) $row->response_id][(int) $row->row_index] = match ($item->kind) {
+                    item_kind::CHOICE => self::option($row, $item),
+                    item_kind::NUMBER => $row->numeric_val === null ? null : (float) $row->numeric_val,
+                    item_kind::FILES => explode('/', $row->text_val, 2)[1],
+                    default => $row->text_val,
+                };
+            }
+        }
+        return $cells;
+    }
+
+    /**
      * Load the rows of a question, unless they are there already.
      *
      * @param string $question Key.
