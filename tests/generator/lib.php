@@ -24,6 +24,8 @@
  */
 
 use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\answer_input;
+use mod_academicsurvey\local\attempt;
 use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
@@ -106,6 +108,34 @@ class mod_academicsurvey_generator extends testing_module_generator {
             }
         }
         return $definition;
+    }
+
+    /**
+     * Submit a response, with all checks and everything that follows.
+     *
+     * @param survey $survey The survey.
+     * @param int $userid Respondent.
+     * @param array $answers Answers by key.
+     * @param int $duration Seconds it took.
+     */
+    public function create_submission(survey $survey, int $userid, array $answers, int $duration = 100): void {
+        $json = json_encode((object) $answers, JSON_THROW_ON_ERROR);
+        $input = new answer_input((int) $survey->record->active_version_id, $json, $duration, []);
+        $errors = attempt::run($survey, $userid, false, static fn(attempt $attempt): array => $attempt->submit($input));
+        if ($errors) {
+            throw new coding_exception('These answers cannot be submitted: ' . implode(', ', array_keys($errors)));
+        }
+    }
+
+    /**
+     * Submit a response for Behat.
+     *
+     * @param array $data IDs of the survey and the user as "surveyid" and "userid", and the answers as JSON.
+     */
+    public function create_survey_submission(array $data): void {
+        $cm = get_coursemodule_from_instance('academicsurvey', $data['surveyid'], 0, false, MUST_EXIST);
+        $answers = json_decode($data['answers'], true, 512, JSON_THROW_ON_ERROR);
+        $this->create_submission(survey::from_cmid((int) $cm->id), (int) $data['userid'], $answers);
     }
 
     /**

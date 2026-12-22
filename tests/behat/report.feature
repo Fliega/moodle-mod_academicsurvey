@@ -1,0 +1,86 @@
+@mod @mod_academicsurvey @javascript
+Feature: See the results of a survey
+  In order to learn from a survey
+  As a teacher
+  I need to see, compare and tag answers
+
+  Background:
+    Given the following "courses" exist:
+      | fullname | shortname |
+      | Biology  | BIO       |
+    And the following "users" exist:
+      | username | firstname | lastname |
+      | teacher1 | Terry     | Teacher  |
+      | student1 | Sam       | One      |
+      | student2 | Sam       | Two      |
+      | student3 | Sam       | Three    |
+      | student4 | Sam       | Four     |
+      | student5 | Sam       | Five     |
+      | student6 | Sam       | Six      |
+    And the following "course enrolments" exist:
+      | user     | course | role           |
+      | teacher1 | BIO    | editingteacher |
+      | student1 | BIO    | student        |
+      | student2 | BIO    | student        |
+      | student3 | BIO    | student        |
+      | student4 | BIO    | student        |
+      | student5 | BIO    | student        |
+      | student6 | BIO    | student        |
+    And the following "activities" exist:
+      | activity       | name      | course | anonymity_mode   | kanonymity_min |
+      | academicsurvey | My survey | BIO    | strict_anonymous | 3              |
+    And the following "mod_academicsurvey > versions" exist:
+      | survey    |
+      | My survey |
+
+  @accessibility
+  Scenario: See, compare and tag answers
+    Given the following "mod_academicsurvey > responses" exist:
+      | survey    | user     | answers                                                                                              |
+      | My survey | student1 | {"q_nps": 9, "q_content": 8, "q_grid": {"room": "good", "time": "good"}}                             |
+      | My survey | student2 | {"q_nps": 10, "q_content": 8, "q_grid": {"room": "good", "time": "bad"}}                             |
+      | My survey | student3 | {"q_nps": 9, "q_content": 8, "q_grid": {"room": "good", "time": "bad"}}                              |
+      | My survey | student4 | {"q_nps": 2, "q_improve": ["pacing"], "q_why": "Too fast", "q_content": 2, "q_grid": {"room": "bad"}} |
+      | My survey | student5 | {"q_nps": 3, "q_improve": ["pacing"], "q_why": "Too much", "q_content": 2, "q_grid": {"room": "bad"}} |
+    When I am on the "My survey" "academicsurvey activity" page logged in as "teacher1"
+    And I navigate to "Results" in current page administration
+    Then I should see "5 of 6 people"
+    And I should see "How likely are you to recommend Biology?"
+    And I should see "+20" in the "[data-academicsurvey-result='q_nps']" "css_element"
+    And I should see "Too few people have answered this to show results." in the "[data-academicsurvey-result='q_improve']" "css_element"
+    And the page should meet accessibility standards
+    # Two people are too few, so the other group would give them away.
+    When I press "Comparison"
+    And I set the field "Question to compare" to "Content"
+    And I set the field "Groups" to "Rate: Room"
+    Then I should see "Hidden"
+    And I should see "Groups and answers with fewer than 3 people are hidden."
+    Given the following "mod_academicsurvey > responses" exist:
+      | survey    | user     | answers                                                                                              |
+      | My survey | student6 | {"q_nps": 2, "q_improve": ["pacing"], "q_why": "Too loud", "q_content": 2, "q_grid": {"room": "bad"}} |
+    When I reload the page
+    And I press "Comparison"
+    And I set the field "Question to compare" to "Content"
+    And I set the field "Groups" to "Rate: Room"
+    Then I should not see "Hidden"
+    And I should see "Average"
+    And the page should meet accessibility standards
+    When I press "Texts and files"
+    Then I should see "Too fast"
+    When I set the field "New tag" in the "//*[@data-academicsurvey-comment][contains(., 'Too fast')]" "xpath_element" to "Pace"
+    And I click on "Add" "button" in the "//*[@data-academicsurvey-comment][contains(., 'Too fast')]" "xpath_element"
+    Then I should see "Pace (1)"
+    And the page should meet accessibility standards
+    When I press "Pace (1)"
+    Then I should see "Too fast"
+    And I should not see "Too loud"
+
+  Scenario: Results wait for enough people, and students cannot see them
+    Given the following "mod_academicsurvey > responses" exist:
+      | survey    | user     | answers      |
+      | My survey | student1 | {"q_nps": 9} |
+    When I am on the "My survey" "academicsurvey activity" page logged in as "teacher1"
+    And I navigate to "Results" in current page administration
+    Then I should see "Results appear when at least 3 people have answered."
+    When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
+    Then I should not see "Results"

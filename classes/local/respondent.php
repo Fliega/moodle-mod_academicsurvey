@@ -59,6 +59,17 @@ final class respondent {
     }
 
     /**
+     * Name for a row of the report index that says nothing about its place in the table. Rows of one response are next to each
+     * other there.
+     *
+     * @param int $id ID of the row.
+     * @return string 32 characters.
+     */
+    public static function reference(int $id): string {
+        return substr(hash('sha256', 'answer:' . self::hash($id, 0, null)), 0, 32);
+    }
+
+    /**
      * Number from which the random order of options is worked out. It stays the same for a person, on every device, without
      * being stored. The key of the person cannot be read from it.
      *

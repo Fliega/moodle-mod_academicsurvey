@@ -349,6 +349,7 @@ final class attempt {
      */
     private function index(\stdClass $response, array $rows): void {
         global $DB;
+        $tags = $this->editing ? $this->tags((int) $response->id) : [];
         $DB->delete_records('academicsurvey_ans_items', ['response_id' => $response->id]);
         $common = [
             'response_id' => $response->id,
@@ -357,7 +358,36 @@ final class attempt {
             'template_uuid' => $this->survey->record->template_uuid,
             'submitted_at' => $response->timesubmitted,
         ];
-        $DB->insert_records('academicsurvey_ans_items', array_map(static fn(array $row): array => $common + $row, $rows));
+        $DB->insert_records('academicsurvey_ans_items', array_map(
+            static fn(array $row): array => $common + $row + ['tags_json' => $tags[self::text_key($row)] ?? null],
+            $rows
+        ));
+    }
+
+    /**
+     * Tags that staff gave to the texts of a response. They stay if the text does.
+     *
+     * @param int $responseid ID of the response.
+     * @return string[] JSON by {@see self::text_key()}.
+     */
+    private function tags(int $responseid): array {
+        global $DB;
+        $tags = [];
+        $select = 'response_id = ? AND tags_json IS NOT NULL';
+        foreach ($DB->get_records_select('academicsurvey_ans_items', $select, [$responseid]) as $row) {
+            $tags[self::text_key((array) $row)] = $row->tags_json;
+        }
+        return $tags;
+    }
+
+    /**
+     * What makes a text the same one after a change.
+     *
+     * @param array $row Row for reports.
+     * @return string
+     */
+    private static function text_key(array $row): string {
+        return json_encode([$row['question_key'], $row['option_key'], $row['text_val']], JSON_THROW_ON_ERROR);
     }
 
     /**

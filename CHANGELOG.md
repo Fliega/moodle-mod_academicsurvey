@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0
+
+For testing only.
+
+- Page with results: turnout, response time, quality flags and a summary of every question, in tables with bars.
+- Compare answers between groups: by another question, or by group and cohort in surveys that store names.
+- Read texts and files in all privacy modes, and give them tags. Tags stay when somebody changes other answers.
+- Filter by quality, period, group and cohort. Surveys without names allow only one filter or comparison at a time.
+- Results of small groups are hidden, together with enough others that they cannot be worked out by subtracting. The smallest
+  group is set in the survey.
+- Answers to all versions of a survey count together. Questions that are no longer asked are marked.
+- Texts have no dates, and their order does not follow that of the responses.
+
 ## 0.5.0
 
 For testing only.

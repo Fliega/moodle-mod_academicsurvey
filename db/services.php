@@ -68,4 +68,32 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/academicsurvey:submit',
     ],
+    'mod_academicsurvey_get_analytics' => [
+        'classname' => 'mod_academicsurvey\external\get_analytics',
+        'description' => 'Loads the results of all questions.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:viewreports',
+    ],
+    'mod_academicsurvey_get_crosstab' => [
+        'classname' => 'mod_academicsurvey\external\get_crosstab',
+        'description' => 'Compares the answers of groups.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:viewreports',
+    ],
+    'mod_academicsurvey_get_comments' => [
+        'classname' => 'mod_academicsurvey\external\get_comments',
+        'description' => 'Loads texts and files that people have sent.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:viewreports',
+    ],
+    'mod_academicsurvey_tag_text_response' => [
+        'classname' => 'mod_academicsurvey\external\tag_text_response',
+        'description' => 'Changes the tags of a text.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:viewreports',
+    ],
 ];

@@ -185,6 +185,112 @@
     }
 }
 
+.academicsurvey-scope {
+    --academicsurvey-good: #257de0;
+    --academicsurvey-neutral: #9c9c9c;
+    --academicsurvey-bad: #ec4647;
+
+    .academicsurvey-chart {
+        width: 100%;
+        max-width: 48rem;
+
+        th,
+        td {
+            padding: 0.25rem 0.5rem;
+            vertical-align: middle;
+        }
+
+        .academicsurvey-bar {
+            padding-right: 0;
+            padding-left: 0;
+        }
+
+        thead th {
+            color: var(--bs-secondary-color, #5b6167);
+            font-size: 0.875rem;
+            font-weight: normal;
+        }
+
+        tbody th {
+            width: 35%;
+            min-width: 6rem;
+            font-weight: normal;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .academicsurvey-bar {
+        width: 45%;
+        min-width: 5rem;
+
+        div {
+            height: 1rem;
+            border-radius: 0 0.25rem 0.25rem 0;
+            background: var(--bs-primary, var(--primary, #0f6cbf));
+        }
+    }
+
+    .academicsurvey-figure,
+    .academicsurvey-share {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Bootstrap paints the cells of a table with its own colour. */
+    .table .academicsurvey-share {
+        background: color-mix(in srgb, var(--bs-primary, var(--primary, #0f6cbf)) var(--academicsurvey-tint), transparent);
+        box-shadow: none;
+        white-space: nowrap;
+    }
+
+    .academicsurvey-parts {
+        display: flex;
+        gap: 2px;
+        max-width: 48rem;
+        height: 0.5rem;
+
+        div {
+            min-width: 2px;
+            border-radius: 0.25rem;
+        }
+    }
+
+    .academicsurvey-key {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+    }
+
+    .academicsurvey-promoters {
+        background: var(--academicsurvey-good);
+    }
+
+    .academicsurvey-passives {
+        background: var(--academicsurvey-neutral);
+    }
+
+    .academicsurvey-detractors {
+        background: var(--academicsurvey-bad);
+    }
+
+    .academicsurvey-spot {
+        position: absolute;
+        width: 0.75rem;
+        height: 0.75rem;
+        transform: translate(-50%, -50%);
+        border: 2px solid #fff;
+        border-radius: 50%;
+        outline: 1px solid #1d2125;
+        background: var(--bs-primary, var(--primary, #0f6cbf));
+        opacity: 0.85;
+    }
+}
+
+[data-bs-theme="dark"] .academicsurvey-scope {
+    --academicsurvey-good: #338ced;
+    --academicsurvey-bad: #eb6263;
+}
+
 /* Moodle 4.5 has no .form-select. Without specificity, the rules of later versions win. */
 :where(.academicsurvey-scope .form-select) {
     display: block;

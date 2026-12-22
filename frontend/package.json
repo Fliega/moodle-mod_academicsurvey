@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "vite build && vite build --mode builder",
+    "build": "vite build && vite build --mode builder && vite build --mode report",
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

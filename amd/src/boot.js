@@ -76,6 +76,18 @@ const BUILDER_STRINGS = [
     'versionchanged', 'view', 'visibleif',
 ];
 
+// Names of the language strings the reports use, without the prefix "report:".
+const REPORT_STRINGS = [
+    'addtag', 'all', 'alltags', 'answer', 'answered', 'by', 'cohort', 'cohorts', 'comment', 'compare', 'detractors', 'duration',
+    'duration_value', 'empty', 'everybody', 'few', 'fewfiltered', 'fewresponses', 'filter', 'first', 'from', 'group', 'groups',
+    'hidden', 'hidden_note', 'loaderror', 'loading', 'max', 'mean', 'median', 'min', 'newtag', 'next', 'noanswer', 'noanswers',
+    'nocomments', 'nocompare', 'nogroup', 'onefilter', 'optiontext', 'othervalues', 'page', 'pages', 'passives', 'people',
+    'period', 'place', 'previous', 'promoters', 'quality', 'quality_flagged', 'quality_good', 'question', 'removed', 'reset',
+    'responses', 'samequestion', 'score', 'share', 'showcomments', 'showfiles', 'speeders', 'speeders_note', 'straightliners',
+    'straightliners_note', 'tab_comments', 'tab_compare', 'tab_overview', 'tagerror', 'tagfilter', 'taghint', 'turnout',
+    'turnout_note', 'until', 'variable', 'views',
+];
+
 /**
  * Load a script.
  *
@@ -90,17 +102,22 @@ const loadScript = url => new Promise((resolve, reject) => {
     document.head.append(script);
 });
 
+// The apps by the name under which their scripts start them, with the texts they need. Only those of the player lose their prefix.
+const withPrefix = (names, prefix) => names.map(name => [`${prefix}:${name}`, `${prefix}:${name}`]);
+const PLAYER_KEYS = STRINGS.map(name => [name, `player:${name}`]);
+const APPS = {
+    AcademicSurveyApp: PLAYER_KEYS,
+    AcademicSurveyBuilder: [...PLAYER_KEYS, ...withPrefix(BUILDER_STRINGS, 'builder')],
+    AcademicSurveyReport: withPrefix(REPORT_STRINGS, 'report'),
+};
+
 /**
- * Load the texts of the app.
+ * Load the texts of an app.
  *
- * @param {Boolean} isBuilder Whether to load those of the builder too. They keep their prefix.
+ * @param {Array} keys Name in the app and name of the language string, for each text.
  * @returns {Promise<Object>} Texts by name.
  */
-const loadStrings = async(isBuilder) => {
-    const keys = STRINGS.map(name => [name, `player:${name}`]);
-    if (isBuilder) {
-        keys.push(...BUILDER_STRINGS.map(name => [`builder:${name}`, `builder:${name}`]));
-    }
+const loadStrings = async(keys) => {
     const texts = await getStrings(keys.map(([, key]) => ({key, component: COMPONENT})));
     return Object.fromEntries(keys.map(([name], i) => [name, texts[i]]));
 };
@@ -129,24 +146,23 @@ const upload = async(cmid, fields, file) => {
  * Start an app in its element on the page.
  *
  * @param {String} url Address of the script.
- * @param {Boolean} isBuilder Whether it is the builder.
+ * @param {String} name Name of the app.
  * @param {Function} getOptions Gets the element and returns the options that only this app has.
  */
-const start = async(url, isBuilder, getOptions) => {
+const start = async(url, name, getOptions) => {
     const element = document.querySelector('[data-academicsurvey-region="app"]');
     if (!element) {
         return;
     }
     const pending = new Pending('mod_academicsurvey/boot');
     try {
-        const [strings] = await Promise.all([loadStrings(isBuilder), loadScript(url)]);
-        const app = isBuilder ? window.AcademicSurveyBuilder : window.AcademicSurveyApp;
+        const [strings] = await Promise.all([loadStrings(APPS[name]), loadScript(url)]);
         const cmid = Number(element.dataset.academicsurveyCmid);
-        app.mount(element, {
+        window[name].mount(element, {
             strings,
             cmid,
             // The app shows errors itself, next to the content.
-            call: (name, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${name}`, args}])[0]),
+            call: (service, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${service}`, args}])[0]),
             upload: (fields, file) => upload(cmid, fields, file),
             onContent: node => notifyFilterContentUpdated([node]),
             ...getOptions(element, `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}`),
@@ -163,7 +179,7 @@ const start = async(url, isBuilder, getOptions) => {
  * @param {String} url Address of the script.
  * @returns {Promise}
  */
-export const init = url => start(url, false, (element, viewUrl) => ({
+export const init = url => start(url, 'AcademicSurveyApp', (element, viewUrl) => ({
     editing: Boolean(element.dataset.academicsurveyEditing),
     userId: M.cfg.userId,
     doneUrl: `${viewUrl}&done=1`,
@@ -175,7 +191,15 @@ export const init = url => start(url, false, (element, viewUrl) => ({
  * @param {String} url Address of the script.
  * @returns {Promise}
  */
-export const build = url => start(url, true, (element, viewUrl) => ({
+export const build = url => start(url, 'AcademicSurveyBuilder', (element, viewUrl) => ({
     notice: element.dataset.academicsurveyNotice,
     viewUrl,
 }));
+
+/**
+ * Start the page with the results.
+ *
+ * @param {String} url Address of the script.
+ * @returns {Promise}
+ */
+export const report = url => start(url, 'AcademicSurveyReport', () => ({}));

@@ -28,6 +28,7 @@ require_once(__DIR__ . '/../survey_testcase.php');
 #[CoversClass(course_module_viewed::class)]
 #[CoversClass(course_module_instance_list_viewed::class)]
 #[CoversClass(response_submitted::class)]
+#[CoversClass(report_viewed::class)]
 #[CoversClass(version_published::class)]
 /**
  * Tests for the events.
@@ -39,6 +40,7 @@ require_once(__DIR__ . '/../survey_testcase.php');
  * @covers     \mod_academicsurvey\event\course_module_viewed
  * @covers     \mod_academicsurvey\event\course_module_instance_list_viewed
  * @covers     \mod_academicsurvey\event\response_submitted
+ * @covers     \mod_academicsurvey\event\report_viewed
  * @covers     \mod_academicsurvey\event\version_published
  */
 final class events_test extends survey_testcase {
@@ -98,6 +100,12 @@ final class events_test extends survey_testcase {
         $viewed = course_module_viewed::create(['context' => $survey->context, 'objectid' => $survey->id()]);
         $this->assertSame('r', $this->trigger($viewed)->crud);
         $this->assertSame('academicsurvey', course_module_viewed::get_objectid_mapping()['db']);
+        $report = $this->trigger(report_viewed::create(['context' => $survey->context, 'objectid' => $survey->id()]));
+        $this->assertSame('r', $report->crud);
+        $this->assertStringContainsString("'" . $survey->cm->id . "'", $report->get_description());
+        $this->assertStringContainsString('/mod/academicsurvey/report.php', $report->get_url()->out(false));
+        $this->assertNotEmpty(report_viewed::get_name());
+        $this->assertSame('academicsurvey', report_viewed::get_objectid_mapping()['restore']);
         $context = \context_course::instance($this->course->id);
         $list = $this->trigger(course_module_instance_list_viewed::create(['context' => $context]));
         $this->assertEquals($this->course->id, $list->courseid);

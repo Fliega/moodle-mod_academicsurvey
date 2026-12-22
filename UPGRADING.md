@@ -2,6 +2,17 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.6.0
+
+- No changes to the database.
+- New page `report.php` for people with `mod/academicsurvey:viewreports`. Its script is `dist/report.js`.
+- New services `get_analytics`, `get_crosstab`, `get_comments` and `tag_text_response`, all with the same capability. They never
+  return IDs of responses.
+- New file area `comment`, which delivers files of responses by a reference instead of the ID. It stores nothing.
+- New events `report_viewed` and `comment_tagged`.
+- Results are read only by the classes in `mod_academicsurvey\local\report`. Use `sample` and `small_groups` for anything that
+  shows results, because they keep small groups hidden.
+
 ## 0.5.0
 
 - No changes to the database tables.

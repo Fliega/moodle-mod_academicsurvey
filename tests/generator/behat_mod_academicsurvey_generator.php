@@ -33,6 +33,13 @@ class behat_mod_academicsurvey_generator extends behat_generator_base {
                 'required' => ['survey'],
                 'switchids' => ['survey' => 'surveyid'],
             ],
+            'responses' => [
+                'singular' => 'response',
+                'datagenerator' => 'survey_submission',
+                // The answers are JSON.
+                'required' => ['survey', 'user', 'answers'],
+                'switchids' => ['survey' => 'surveyid', 'user' => 'userid'],
+            ],
         ];
     }
 

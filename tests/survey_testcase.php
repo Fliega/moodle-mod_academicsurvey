@@ -151,6 +151,22 @@ abstract class survey_testcase extends \advanced_testcase {
     }
 
     /**
+     * Submit a response for each entry, each as a new student.
+     *
+     * @param survey $survey The survey.
+     * @param array[] $entries Answers by key.
+     * @return int[] The students.
+     */
+    protected function submit_all(survey $survey, array $entries): array {
+        $ids = [];
+        foreach ($entries as $answers) {
+            $ids[] = $id = (int) $this->getDataGenerator()->create_and_enrol($this->course, 'student')->id;
+            $this->generator->create_submission($survey, $id, $answers);
+        }
+        return $ids;
+    }
+
+    /**
      * Files that people have uploaded.
      *
      * @param survey $survey The survey.

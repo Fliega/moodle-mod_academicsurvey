@@ -155,7 +155,7 @@ final class respondent_services_test extends survey_testcase {
     public function test_strings(): void {
         $script = file_get_contents(__DIR__ . '/../../amd/src/boot.js');
         $existing = array_keys(get_string_manager()->load_component_strings('mod_academicsurvey', 'en'));
-        foreach (['STRINGS' => 'player:', 'BUILDER_STRINGS' => 'builder:'] as $list => $prefix) {
+        foreach (['STRINGS' => 'player:', 'BUILDER_STRINGS' => 'builder:', 'REPORT_STRINGS' => 'report:'] as $list => $prefix) {
             $this->assertSame(1, preg_match("/const $list = \\[(.*?)\\];/s", $script, $match));
             preg_match_all("/'([a-z_]+)'/", $match[1], $names);
             $texts = array_filter($existing, static fn(string $name): bool => str_starts_with($name, $prefix));

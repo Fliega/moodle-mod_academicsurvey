@@ -25,8 +25,10 @@
 
 use mod_academicsurvey\local\gradebook;
 use mod_academicsurvey\local\images;
+use mod_academicsurvey\local\report\comments;
 use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\settings;
+use mod_academicsurvey\local\survey;
 use mod_academicsurvey\local\uploads;
 
 /**
@@ -250,11 +252,22 @@ function academicsurvey_reset_userdata($data): array {
  */
 function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
     global $DB;
-    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, [images::AREA, uploads::STORED], true)) {
+    $areas = [images::AREA, uploads::STORED, comments::AREA];
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, $areas, true)) {
         return false;
     }
     require_login($course, false, $cm);
     $itemid = (int) array_shift($args);
+    if ($filearea === comments::AREA) {
+        if (count($args) !== 3 || !has_capability('mod/academicsurvey:viewreports', $context)) {
+            return false;
+        }
+        $file = (new comments(survey::from_cmid((int) $cm->id)))->file($args[0], $args[1]);
+        if (!$file) {
+            return false;
+        }
+        send_stored_file($file, null, 0, true, $options);
+    }
     if ($filearea === uploads::STORED) {
         $completed = ['id' => $itemid, 'academicsurveyid' => $cm->instance, 'status' => responses::COMPLETED];
         if (
@@ -276,7 +289,7 @@ function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $fo
 }
 
 /**
- * Add the page for editing questions to the navigation of the activity.
+ * Add the pages for editing questions and for results to the navigation of the activity.
  *
  * @param settings_navigation $settings Navigation.
  * @param navigation_node $node Node of the activity.
@@ -287,5 +300,10 @@ function academicsurvey_extend_settings_navigation(settings_navigation $settings
         $url = new moodle_url('/mod/academicsurvey/build.php', ['id' => $cm->id]);
         $text = get_string('questions', 'mod_academicsurvey');
         $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_build');
+    }
+    if ($cm && has_capability('mod/academicsurvey:viewreports', $cm->context)) {
+        $url = new moodle_url('/mod/academicsurvey/report.php', ['id' => $cm->id]);
+        $text = get_string('results', 'mod_academicsurvey');
+        $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_report');
     }
 }

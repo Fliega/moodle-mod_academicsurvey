@@ -6,7 +6,8 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** surveys can be created and answered, but there are no reports yet. Do not use it in real courses.
+**Early version (alpha):** surveys can be created, answered and evaluated, but not exported yet. Do not use it in real
+courses.
 
 ## What it does so far
 
@@ -27,6 +28,9 @@ A Moodle activity for surveys: course evaluations, feedback and research.
 - **Changing answers** after submitting, for as long as the teacher allows. Not in anonymous surveys.
 - **Quality flags** for responses that were given in a hurry or with the same answer in every row. They never block anybody.
 - **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
+- **Results:** a summary of every question, comparisons between groups, and texts with tags. Filters for quality, period, group
+  and cohort.
+- **Small groups stay hidden** in all results, together with enough others that nobody can work them out by subtracting.
 - **Completion and grades:** submitting a survey can complete the activity and give the full grade.
 - **Backup, restore, duplication and course reset.**
 - **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
@@ -35,7 +39,7 @@ A Moodle activity for surveys: course evaluations, feedback and research.
 
 ## Planned
 
-Reports with crosstabs, exports, quotas, reminders, webhooks and a template bank.
+Exports, quotas, reminders, webhooks and a template bank.
 
 ## Privacy
 
@@ -50,6 +54,11 @@ submitted and when.
 
 Anonymous surveys store only the day of a response, and not how long it took, because Moodle's log would otherwise lead from
 the time to the person.
+
+Results are shown only if enough people have answered. The smallest group is a setting of the survey. This also applies to texts
+and files, which appear without a date and in no particular order. Surveys without names allow only one filter or comparison at a
+time, because several of them together could single somebody out. Somebody who looks at the results again and again while answers
+come in can still see what has changed, so it is best to wait until the survey has closed.
 
 Uploaded files are stored without the person in surveys without names. The files themselves can still contain a name, for
 example in their properties, and anonymous surveys warn about that. Files that nobody submits are deleted after two days.
@@ -79,7 +88,7 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 Requires Moodle 4.5 LTS or later and PHP 8.2 or later. Uninstalling deletes all surveys and responses.
 
 The plugin makes no requests to other servers. The bundled libraries are listed in `thirdpartylibs.xml`, their licences are in
-`dist/licenses.md` and `dist/licenses-builder.md`.
+`dist/licenses.md`, `dist/licenses-builder.md` and `dist/licenses-report.md`.
 
 ## License
 
