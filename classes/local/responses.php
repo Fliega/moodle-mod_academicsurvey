@@ -68,6 +68,7 @@ final class responses {
             $DB->delete_records($table, ['academicsurveyid' => $surveyid]);
         }
         $DB->set_field('academicsurvey_quotas', 'current_count', 0, ['academicsurveyid' => $surveyid]);
+        uploads::delete_files($surveyid);
         $transaction->allow_commit();
     }
 
@@ -81,6 +82,8 @@ final class responses {
         global $DB;
         $transaction = $DB->start_delegated_transaction();
         [$where, $params] = self::owned_by($survey, $userid);
+        $ids = $DB->get_fieldset_select('academicsurvey_responses', 'id', $where, $params);
+        uploads::delete_files((int) $survey->id, $ids);
         $DB->delete_records_subquery(
             'academicsurvey_ans_items',
             'response_id',

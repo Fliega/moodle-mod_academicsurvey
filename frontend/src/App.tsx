@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {createClient, type Call, type SurveyData} from './runner/client';
+import {createClient, type Call, type SurveyData, type Upload} from './runner/client';
 import {Player} from './runner/Player';
 import {createTranslator, StringsContext, type Strings} from './strings';
 
@@ -15,13 +15,15 @@ export interface AppProps {
     doneUrl: string;
     /** Calls a service of the plugin. */
     call: Call;
+    /** Sends a file to the plugin. */
+    upload: Upload;
     /** Tells Moodle's filters about new content, for example for formulas. */
     onContent: (node: HTMLElement) => void;
 }
 
-export function App({strings, cmid, editing, userId, doneUrl, call, onContent}: AppProps) {
+export function App({strings, cmid, editing, userId, doneUrl, call, upload, onContent}: AppProps) {
     const [t] = useState(() => createTranslator(strings));
-    const [client] = useState(() => createClient(call, cmid, editing, window.location.search));
+    const [client] = useState(() => createClient(call, upload, cmid, editing, window.location.search));
     const [data, setData] = useState<SurveyData | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
     const [tries, setTries] = useState(0);

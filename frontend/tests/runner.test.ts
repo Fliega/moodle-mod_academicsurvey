@@ -1,17 +1,20 @@
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {evaluate} from '../src/engine/evaluate';
+import {evaluate, type Answers} from '../src/engine/evaluate';
 import {createClient, readParams, type SurveyData} from '../src/runner/client';
 import {BrowserDrafts, DraftSaver, type DraftStatus} from '../src/runner/drafts';
+import {checkFile, describeFiles} from '../src/runner/files';
 import {toggle} from '../src/runner/inputs/types';
 import {describeError, describeSelection} from '../src/runner/messages';
-import {findPage, firstError} from '../src/runner/pages';
+import {orderOptions} from '../src/runner/order';
 import {Player} from '../src/runner/Player';
+import {findStep, firstError, resume, stepsOf, type Mode, type Step} from '../src/runner/steps';
 import {Stopwatch} from '../src/runner/stopwatch';
 import {createTranslator} from '../src/strings';
 import type {Question, Survey} from '../src/types/schema';
 import fixture from '../../tests/fixtures/survey.json';
+import typesFixture from '../../tests/fixtures/types.json';
 
 const survey = fixture as unknown as Survey;
 const question = (more: Partial<Question>): Question => ({key: 'q', type: 'short_text', label: 'Q', ...more});
@@ -153,14 +156,18 @@ describe('client', () => {
     });
 
     it('returns errors by question', async() => {
+        const upload = vi.fn(async() => 'x/a.txt');
         const call = vi.fn(async() => ({submitted: false, errors: [{question: 'q', code: 'toolong', limit: '5', at: null}]}));
-        const client = createClient(call, 7, true, '');
+        const client = createClient(call, upload, 7, true, '');
         const progress = {versionId: 3, answers: {q: 'abcdef'}, duration: 4.4};
         expect(await client.submit(progress)).toEqual({q: {code: 'toolong', limit: '5', at: undefined}});
         expect(call).toHaveBeenCalledWith('submit_response',
             {cmid: 7, versionid: 3, answers: '{"q":"abcdef"}', duration: 4, params: [], editing: true});
         call.mockResolvedValueOnce({submitted: true, errors: []});
         expect(await client.submit(progress)).toBeNull();
+        const file = new File(['x'], 'a.txt');
+        expect(await client.upload(3, 'q', file)).toBe('x/a.txt');
+        expect(upload).toHaveBeenCalledWith({question: 'q', versionid: '3', editing: '1'}, file);
     });
 });
 
@@ -177,6 +184,18 @@ describe('messages', () => {
         expect(describeError({code: 'pattern'}, question({validation: {patternMessage: 'Two letters'}}), t)).toBe('Two letters');
     });
 
+    it('explains errors of tables, points and files', () => {
+        const tables = createTranslator({
+            error_cell: '{$a->row}/{$a->column}: {$a->reason}', error_number: 'No number', error_required: 'Missing',
+            error_toosmall: '{$a}', error_toofew_rows: '{$a} rows', error_toomany_points: '{$a} points', error_toofew: '{$a} options',
+        });
+        const table = question({type: 'repeating_table', columns: [{key: 'n', label: 'Hours', type: 'number'}]});
+        expect(describeError({code: 'number', at: '1.n'}, table, tables)).toBe('2/Hours: No number');
+        expect(describeError({code: 'toofew', limit: 2}, table, tables)).toBe('2 rows');
+        expect(describeError({code: 'toomany', limit: 3}, question({type: 'hotspot'}), tables)).toBe('3 points');
+        expect(describeError({code: 'toofew', limit: 2}, question({type: 'ranked_choice'}), tables)).toBe('2 options');
+    });
+
     it('explains how many options to choose', () => {
         const options = ['a', 'b', 'c'].map(key => ({key, label: key}));
         const describe = (minSelected?: number, maxSelected?: number) =>
@@ -185,20 +204,92 @@ describe('messages', () => {
     });
 });
 
-describe('pages', () => {
-    it('falls back to the page before a hidden one', () => {
-        const [first, second, third] = survey.pages as [never, never, never];
-        expect(findPage(survey, [first, second, third], 'page_3')).toBe(2);
-        expect(findPage(survey, [first, third], 'page_2')).toBe(0);
-        expect(findPage(survey, [first, second], '')).toBe(0);
-        expect(findPage(survey, [], 'page_1')).toBe(0);
+describe('steps', () => {
+    const types = typesFixture as unknown as Survey;
+    const answers = {q_files: ['x']};
+    const steps = (mode: Mode, given: Answers = answers) => stepsOf(types, evaluate(types, given), mode);
+    const keys = (list: Step[]) => list.map(({questions}) => questions.map(({key}) => key));
+
+    it('are pages or single questions', () => {
+        expect(keys(steps('classic'))).toEqual([['q_rank', 'q_jobs'], ['q_spot', 'q_files', 'q_why']]);
+        expect(keys(steps('conversational', {}))).toEqual([['q_rank'], ['q_jobs'], ['q_spot'], ['q_files']]);
     });
 
-    it('finds the first error of a page', () => {
-        const page = survey.pages[0]!;
-        expect(firstError(page, evaluate(survey, {}))).toBe('q_nps');
-        expect(firstError(page, evaluate(survey, {q_nps: 3}))).toBe('q_improve');
-        expect(firstError(page, evaluate(survey, {q_nps: 9}))).toBeNull();
+    it('fall back to the one before if the current one is hidden', () => {
+        const [first, second, third] = stepsOf(survey, {...evaluate(survey, {}), pages: ['page_1', 'page_2', 'page_3']}, 'classic') as [Step, Step, Step];
+        const at = (page: string) => ({page, question: null});
+        expect(findStep(survey, [first, second, third], at('page_3'))).toBe(2);
+        expect(findStep(survey, [first, third], at('page_2'))).toBe(0);
+        expect(findStep(survey, [first, second], at(''))).toBe(0);
+        expect(findStep(survey, [], at('page_1'))).toBe(0);
+        const place = {page: 'page_2', question: 'q_why'};
+        expect(findStep(types, steps('conversational'), place)).toBe(4);
+        expect(findStep(types, steps('conversational', {}), place)).toBe(3);
+        expect(findStep(types, steps('conversational'), at('page_2'))).toBe(2);
+    });
+
+    it('continue after the last answer on the page', () => {
+        const go = (given: Answers, page: string) => resume(steps('conversational', given), evaluate(types, given), page).question;
+        expect(go({}, 'page_1')).toBeNull();
+        expect(go({q_rank: ['labs', 'books']}, 'page_1')).toBe('q_jobs');
+        expect(go({q_jobs: [{place: 'x'}]}, 'page_1')).toBe('q_jobs');
+        expect(go(answers, 'page_2')).toBe('q_why');
+    });
+
+    it('know their first error', () => {
+        const error = (given: Answers) => {
+            const evaluation = evaluate(survey, given);
+            return firstError(stepsOf(survey, evaluation, 'classic')[0]!, evaluation);
+        };
+        expect(error({})).toBe('q_nps');
+        expect(error({q_nps: 3})).toBe('q_improve');
+        expect(error({q_nps: 9})).toBeNull();
+    });
+});
+
+describe('random order', () => {
+    const options = 'abcdefgh'.split('').map(key => ({key, label: key}));
+    const order = (seed: number, more: Partial<Question> = {}) =>
+        orderOptions(question({options, randomizeOptions: true, ...more}), seed).map(({key}) => key).join('');
+
+    it('is the same for the same person, and complete', () => {
+        expect(order(5)).toBe(order(5));
+        expect([...order(5)].sort().join('')).toBe('abcdefgh');
+        expect(new Set([1, 2, 3, 4, 5, 6].map(seed => order(seed))).size).toBeGreaterThan(4);
+        expect(order(5, {key: 'other'})).not.toBe(order(5));
+        expect(order(5, {randomizeOptions: false})).toBe('abcdefgh');
+    });
+
+    it('gives each option every place about equally often', () => {
+        const firsts = Array.from({length: 8000}, (_value, seed) => order(seed)[0]);
+        for (const {key} of options) {
+            const count = firsts.filter(first => first === key).length;
+            expect(count).toBeGreaterThan(850);
+            expect(count).toBeLessThan(1150);
+        }
+    });
+
+    it('leaves some options at the end', () => {
+        for (const seed of [1, 2, 3, 4]) {
+            expect(order(seed, {anchorLastOptions: ['c', 'a']}).slice(-2)).toBe('ac');
+        }
+    });
+});
+
+describe('files', () => {
+    const t = createTranslator({files_toolarge: '{$a->name} > {$a->max}', files_wrongtype: 'type {$a}', files_max: '{$a} files', files_size: '{$a} MB', files_types: '{$a}'});
+
+    it('are checked before they are sent', () => {
+        const config = {maxBytes: 1572864, types: ['.pdf']};
+        expect(checkFile({name: 'A.PDF', size: 1572864}, config, t)).toBeNull();
+        expect(checkFile({name: 'a.pdf', size: 1572865}, config, t)).toBe('a.pdf > 1.5');
+        expect(checkFile({name: 'a.pdf.exe', size: 1}, config, t)).toBe('type a.pdf.exe');
+        expect(checkFile({name: 'a', size: 1}, {}, t)).toBeNull();
+    });
+
+    it('have a description of what is possible', () => {
+        expect(describeFiles({maxFiles: 3, maxBytes: 1048576, types: ['.pdf', '.txt']}, t)).toBe('3 files\n1 MB\n.pdf, .txt');
+        expect(describeFiles({}, t)).toBe('');
     });
 });
 
@@ -212,8 +303,9 @@ it('Player shows the page of a draft with its answers', () => {
     const data: SurveyData = {
         versionId: 1, survey, context: {'course.fullname': 'Art & Design'}, hidden: {},
         answers: {q_nps: 3, q_improve: ['other'], 'q_improve:other': '<b>Rooms</b>'}, pageId: 'page_1', duration: 0, drafts: 'server',
+        anonymous: false, seed: 1,
     };
-    const client = createClient(async() => null, 1, false, '');
+    const client = createClient(async() => null, async() => '', 1, false, '');
     const render = (more: Partial<SurveyData>) => renderToStaticMarkup(createElement(Player, {
         data: {...data, ...more}, client, editing: false, draftKey: {cmid: 1, userId: 2}, onContent: () => {}, onDone: () => {},
     }));
@@ -223,4 +315,13 @@ it('Player shows the page of a draft with its answers', () => {
     expect(html).toContain('You chose Other. Why?');
     expect(html).not.toContain('Support');
     expect(render({pageId: 'page_2'})).toContain('type="range"');
+
+    const types = {survey: typesFixture as unknown as Survey, answers: {q_rank: ['labs']}, pageId: 'page_1'};
+    expect(render(types)).toContain('Where do you work?');
+    expect(render(types)).not.toContain('What matters most?');
+    const classic = {...typesFixture, settings: {renderMode: 'classic'}} as unknown as Survey;
+    const page = render({...types, survey: classic, pageId: 'page_2', anonymous: true});
+    expect(page).toContain('alt="Plan of the campus"');
+    expect(page).toContain('accept=".txt,.pdf"');
+    expect(page).toContain('files_anonymous');
 });

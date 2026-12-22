@@ -20,6 +20,7 @@ use mod_academicsurvey\event\response_submitted;
 use mod_academicsurvey\event\response_updated;
 use mod_academicsurvey\local\logic\evaluation;
 use mod_academicsurvey\local\schema\definition;
+use mod_academicsurvey\local\schema\question_type;
 
 /**
  * One person answering a survey: start or continue, save a draft, submit, and change a submitted response.
@@ -34,6 +35,9 @@ use mod_academicsurvey\local\schema\definition;
 final class attempt {
     /** @var int Seconds to wait for another request of the same person. */
     private const LOCK_TIMEOUT = 10;
+
+    /** @var int Most files a person can upload to a survey in one session. */
+    private const MAX_UPLOADS = 200;
 
     /** @var \stdClass|null The draft, or the response that is changed. Always null in anonymous surveys. */
     private readonly ?\stdClass $response;
@@ -103,7 +107,7 @@ final class attempt {
         $names = array_map('strval', array_keys($stored));
         $known = array_filter($names, fn(string $name): bool => isset($definition->questions[explode(':', $name)[0]]));
         $person = new person_context($this->survey, $this->userid);
-        $survey = browser_definition::export($definition, $this->survey->context);
+        $survey = browser_definition::export($definition, $this->survey);
         return [
             'versionid' => $versionid,
             'survey' => $survey,
@@ -113,7 +117,35 @@ final class attempt {
             'pageid' => $this->editing ? '' : (string) $this->response?->current_page_id,
             'duration' => $this->editing ? 0 : (int) $this->response?->duration_sec,
             'drafts' => $this->draft_mode($definition)->value,
+            'anonymous' => $this->survey->anonymity() === anonymity::STRICT,
+            'seed' => respondent::seed($this->userid, $this->survey->id()),
         ];
+    }
+
+    /**
+     * Take a file for a question.
+     *
+     * @param int $versionid Version that is answered.
+     * @param string $key Key of the question.
+     * @param string $path Where the file is now.
+     * @param string $name Name of the file.
+     * @return string The answer, see {@see uploads}.
+     * @throws \moodle_exception If the question takes no files, not this one, or no more of them.
+     */
+    public function upload(int $versionid, string $key, string $path, string $name): string {
+        global $SESSION;
+        $question = $this->definition($versionid)->questions[$key] ?? null;
+        if (($question['type'] ?? '') !== question_type::FILE_UPLOAD->value) {
+            throw new \invalid_parameter_exception('This question takes no files.');
+        }
+        // Counted in the session, because an anonymous survey must not store who has uploaded something.
+        $count = $SESSION->mod_academicsurvey_uploads[$this->survey->id()] ?? 0;
+        if ($count >= self::MAX_UPLOADS) {
+            throw new \moodle_exception('error:manyuploads', 'mod_academicsurvey');
+        }
+        $entry = (new uploads($this->survey))->receive($question, $path, $name, $this->userid);
+        $SESSION->mod_academicsurvey_uploads[$this->survey->id()] = $count + 1;
+        return $entry;
     }
 
     /**
@@ -138,12 +170,17 @@ final class attempt {
             'duration_sec' => $this->duration($input),
             'timemodified' => $this->now(),
         ];
+        $transaction = $DB->start_delegated_transaction();
         if ($this->response) {
-            $DB->update_record('academicsurvey_responses', ['id' => $this->response->id] + $record);
+            $id = (int) $this->response->id;
+            $DB->update_record('academicsurvey_responses', ['id' => $id] + $record);
         } else {
             $status = ['status' => responses::IN_PROGRESS, 'quality_flags' => quality_checker::NONE];
-            $DB->insert_record('academicsurvey_responses', $record + $status + $this->identity($input));
+            $id = (int) $DB->insert_record('academicsurvey_responses', $record + $status + $this->identity($input));
         }
+        // Files that only wait are deleted after some time, so they have to belong to the draft.
+        (new uploads($this->survey))->attach($definition, $evaluation->answers, $id, false);
+        $transaction->allow_commit();
     }
 
     /**
@@ -157,11 +194,15 @@ final class attempt {
         $definition = $this->definition($input->versionid);
         $hidden = $this->hidden($definition, $input);
         $evaluation = logic_evaluator::evaluate($definition, $input->answers, $hidden);
-        if ($evaluation->errors) {
-            return $evaluation->errors;
+        $uploads = new uploads($this->survey);
+        $errors = $evaluation->errors
+            ?: $uploads->check($definition, $evaluation->answers, (int) $this->response?->id);
+        if ($errors) {
+            return $errors;
         }
         $transaction = $DB->start_delegated_transaction();
         $response = $this->store($definition, $evaluation, $hidden, $input);
+        $uploads->attach($definition, $evaluation->answers, (int) $response->id, true);
         $this->index($response, answer_index::rows($definition, $evaluation, $hidden));
         if (!$this->editing) {
             responses::count_submission($this->survey->id(), $this->userid);
@@ -259,20 +300,9 @@ final class attempt {
             'respondent_hash' => $isknown ? respondent::hash($this->userid, $this->survey->id(), $record->panel_uuid) : null,
             // The day before would stand out in an anonymous survey, so whoever answers around midnight starts on the same day.
             'timecreated' => $mode === anonymity::STRICT
-                ? $this->store_time($this->now())
+                ? $this->survey->storable_time($this->now())
                 : $this->now() - $this->duration($input),
         ];
-    }
-
-    /**
-     * A time as it may be stored. Moodle's log knows when people have submitted, so anonymous surveys only store the day. It
-     * is the day in UTC, because midnight in the time zone of the person would say something about them.
-     *
-     * @param int $time Time.
-     * @return int
-     */
-    private function store_time(int $time): int {
-        return $this->survey->anonymity() === anonymity::STRICT ? $time - $time % DAYSECS : $time;
     }
 
     /**
@@ -288,7 +318,7 @@ final class attempt {
         global $DB;
         $isstrict = $this->survey->anonymity() === anonymity::STRICT;
         $duration = $this->editing ? (int) $this->response->duration_sec : $this->duration($input);
-        $now = $this->store_time($this->now());
+        $now = $this->survey->storable_time($this->now());
         $calculated = array_filter($evaluation->calculated, static fn(mixed $value): bool => $value !== null);
         $record = (object) [
             'version_id' => $input->versionid,

@@ -18,9 +18,11 @@ declare(strict_types=1);
 
 namespace mod_academicsurvey\backup;
 
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\survey;
+use mod_academicsurvey\local\uploads;
 use mod_academicsurvey\survey_testcase;
 use PHPUnit\Framework\Attributes\CoversClass;
 
@@ -153,6 +155,42 @@ final class restore_test extends survey_testcase {
         $this->assertSame('New', $answer->text_val);
         $this->assertEquals([$copy->id(), $copy->record->course], [$answer->academicsurveyid, $answer->course_id]);
         $this->assertSame(1, responses::submissions($copy->id(), (int) $this->students[1]->id));
+    }
+
+    /**
+     * Images are always copied, files of respondents only with them. Without names they belong to nobody in the copy as well.
+     */
+    public function test_files(): void {
+        global $DB;
+        $survey = $this->create_survey_with_types(['anonymity_mode' => 'pseudonymous']);
+        $entry = $this->upload($survey, 0);
+        $input = $this->answers($survey, ['q_rank' => ['labs', 'books'], 'q_files' => [$entry]]);
+        $this->assertSame([], $this->attempt($survey, 0, 'submit', [$input]));
+        $this->upload($survey, 1, 'waiting.txt');
+
+        $copy = $this->copy_course(true);
+        $image = array_values(images::names($this->published_questions($copy)))[0];
+        $this->assertTrue((new images($copy))->exists($image));
+        $id = $DB->get_field('academicsurvey_responses', 'id', ['academicsurveyid' => $copy->id()]);
+        [$token, $name] = explode('/', $entry);
+        $place = [$copy->context->id, 'mod_academicsurvey', uploads::STORED, $id, "/$token/", $name];
+        $file = get_file_storage()->get_file(...$place);
+        $this->assertSame('Notes', $file->get_content());
+        $this->assertNull($file->get_userid());
+        $this->assertSame([], $this->files($copy, uploads::WAITING));
+    }
+
+    /**
+     * Without users, only the images come along.
+     */
+    public function test_files_without_users(): void {
+        $survey = $this->create_survey_with_types();
+        $input = $this->answers($survey, ['q_rank' => ['labs', 'books'], 'q_files' => [$this->upload($survey, 0)]]);
+        $this->assertSame([], $this->attempt($survey, 0, 'submit', [$input]));
+        $copy = $this->copy_course(false);
+        $image = array_values(images::names($this->published_questions($copy)))[0];
+        $this->assertTrue((new images($copy))->exists($image));
+        $this->assertSame([], $this->files($copy, uploads::STORED));
     }
 
     /**

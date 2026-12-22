@@ -22,6 +22,7 @@ use core_external\external_single_structure;
 use core_external\external_value;
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\builder;
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\persona;
 use mod_academicsurvey\local\schema\context_field;
 
@@ -56,6 +57,7 @@ final class get_builder_data extends builder_service {
         $survey = self::open($args['cmid']);
         $data = (new builder($survey))->load();
         $mode = $survey->anonymity();
+        $images = new images($survey);
         $fields = [];
         foreach (context_field::cases() as $field) {
             if ($field->is_allowed($mode)) {
@@ -69,6 +71,8 @@ final class get_builder_data extends builder_service {
             'urlparams' => $mode !== anonymity::STRICT,
             'roles' => self::to_menu(persona::roles($survey)),
             'groups' => self::to_menu(persona::groups($survey)),
+            'imageurl' => $images->url(),
+            'maximagebytes' => $images->max_bytes(),
         ] + $data;
     }
 
@@ -89,6 +93,8 @@ final class get_builder_data extends builder_service {
             'urlparams' => new external_value(PARAM_BOOL, 'Whether hidden variables can come from the address'),
             'roles' => self::menu('Roles for testing'),
             'groups' => self::menu('Groups for testing'),
+            'imageurl' => new external_value(PARAM_URL, 'Address of the folder with the images of questions'),
+            'maximagebytes' => new external_value(PARAM_INT, 'Largest image that can be uploaded'),
             ...self::status_fields(),
         ]);
     }

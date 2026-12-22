@@ -73,7 +73,7 @@ final class provider_test extends survey_testcase {
     public function test_metadata(): void {
         global $DB;
         $items = provider::get_metadata(new collection('mod_academicsurvey'))->get_collection();
-        $this->assertCount(6, $items);
+        $this->assertCount(7, $items);
         foreach ($items as $item) {
             foreach ([$item->get_summary(), ...array_values($item->get_privacy_fields())] as $string) {
                 $this->assertTrue(get_string_manager()->string_exists($string, 'mod_academicsurvey'), $string);
@@ -123,6 +123,22 @@ final class provider_test extends survey_testcase {
         }
         provider::export_user_data(new approved_contextlist($this->teacher, 'mod_academicsurvey', [$survey->context->id]));
         $this->assertSame(1, writer::with_context($survey->context)->get_data([])->versions[0]['version']);
+    }
+
+    /**
+     * Files of a person are exported, those of others are not.
+     */
+    public function test_export_files(): void {
+        $survey = $this->create_survey_with_types();
+        foreach ([0, 1] as $student) {
+            $files = [$this->upload($survey, $student, "$student.txt")];
+            $input = $this->answers($survey, ['q_rank' => ['labs', 'books'], 'q_files' => $files]);
+            $this->assertSame([], $this->attempt($survey, $student, 'submit', [$input]));
+        }
+        $list = new approved_contextlist($this->students[0], 'mod_academicsurvey', [$survey->context->id]);
+        provider::export_user_data($list);
+        $files = writer::with_context($survey->context)->get_files([]);
+        $this->assertSame(['0.txt'], array_values(array_map(fn(\stored_file $file): string => $file->get_filename(), $files)));
     }
 
     /**

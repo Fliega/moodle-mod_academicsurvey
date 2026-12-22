@@ -14,3 +14,14 @@ export function htmlToText(html: string): string | null {
         .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
     return textToHtml(text) === html ? text : null;
 }
+
+/** Groups of file types that Moodle has. Anything else is an extension. */
+const GROUPS = [
+    'archive', 'audio', 'document', 'image', 'presentation', 'spreadsheet', 'video', 'web_audio', 'web_file', 'web_image', 'web_video',
+];
+
+/** Read file types as people write them: "pdf, .docx" are two extensions. */
+export function parseTypes(text: string): string[] {
+    const words = text.toLowerCase().split(/[\s,;]+/).map(word => word.replace(/^[*.]+/, '')).filter(word => word !== '');
+    return [...new Set(words.map(word => GROUPS.includes(word) ? word : `.${word}`))];
+}

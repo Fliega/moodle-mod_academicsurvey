@@ -27,6 +27,7 @@ use core_privacy\local\request\writer;
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\uploads;
 
 /**
  * Privacy API of the Academic Survey activity.
@@ -60,6 +61,7 @@ final class provider implements
             $texts = array_map(fn(string $field): string => "$prefix:$field", $fields);
             $collection->add_database_table($table, array_combine($fields, $texts), $prefix);
         }
+        $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
         $collection->add_subsystem_link('core_grades', [], 'privacy:metadata:core_grades');
         return $collection;
     }
@@ -174,13 +176,14 @@ final class provider implements
             }
             $data = helper::get_context_data($context, $user);
             $data->submissions = responses::submissions((int) $survey->id, (int) $user->id);
-            $data->responses = array_values(array_map(
-                self::describe(...),
-                responses::of_user($survey, (int) $user->id)
-            ));
+            $responses = responses::of_user($survey, (int) $user->id);
+            $data->responses = array_values(array_map(self::describe(...), $responses));
             $data->versions = self::versions_by((int) $survey->id, (int) $user->id);
             writer::with_context($context)->export_data([], $data);
             helper::export_context_files($context, $user);
+            foreach ($responses as $response) {
+                writer::with_context($context)->export_area_files([], 'mod_academicsurvey', uploads::STORED, $response->id);
+            }
         }
     }
 

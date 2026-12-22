@@ -6,8 +6,8 @@
 import type {Option, Question, Rule, Survey} from '../types/schema';
 import {namesInRule} from './edit';
 
-/** What kind of answer it is: one option, several options, or a value. */
-export type Kind = 'choice' | 'choices' | 'number' | 'date' | 'text';
+/** What kind of answer it is: one option, several options, or a value. Any other is only answered or not. */
+export type Kind = 'choice' | 'choices' | 'number' | 'date' | 'text' | 'any';
 
 export interface Name {
     name: string;
@@ -70,6 +70,10 @@ function namesOf(question: Question): Name[] {
         }
         case 'long_text':
             return [{name: key, label, kind: 'text'}];
+        case 'repeating_table':
+        case 'hotspot':
+        case 'file_upload':
+            return [{name: key, label, kind: 'any'}];
         default:
             return [];
     }

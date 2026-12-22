@@ -192,8 +192,14 @@ final class validator_test extends \basic_testcase {
         $this->assertSame(['pages' => 'toofew'], $this->problems($this->survey([['type' => 'section_info']])));
         $this->assertSame(['label' => 'blank'], $this->question_problems(['label' => ' ']));
         $this->assertSame(['options' => 'toofew'], $this->question_problems(['type' => 'single_choice']));
-        $this->assertSame(['config.image' => 'blank'], $this->question_problems(['type' => 'hotspot']));
+        $blank = ['config.image' => 'blank', 'config.imageAlt' => 'blank'];
+        $this->assertSame($blank, $this->question_problems(['type' => 'hotspot']));
         $this->assertSame(['columns' => 'toofew'], $this->question_problems(['type' => 'repeating_table']));
+        $types = ['.pdf', 'document', '.unknown', 'documnt', 'pdf'];
+        $this->assertSame(
+            ['config.types.3' => 'invalid', 'config.types.4' => 'invalid'],
+            $this->question_problems(['type' => 'file_upload', 'config' => ['types' => $types]])
+        );
         $this->assertSame(
             ['anchorLastOptions.0' => 'reference', 'validation.minSelected' => 'range'],
             $this->question_problems([

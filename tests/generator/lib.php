@@ -24,8 +24,10 @@
  */
 
 use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\survey;
 
 /**
  * Test data generator of the Academic Survey activity.
@@ -77,10 +79,33 @@ class mod_academicsurvey_generator extends testing_module_generator {
     /**
      * Create a published version for Behat.
      *
-     * @param array $data The ID of the survey as "surveyid".
+     * @param array $data The ID of the survey as "surveyid", and as "questions" the name of a file in tests/fixtures.
      */
     public function create_published_version(array $data): void {
-        $this->create_version((int) $data['surveyid']);
+        $id = (int) $data['surveyid'];
+        $this->create_version($id, 'published', $this->read_questions($id, $data['questions'] ?? 'survey'));
+    }
+
+    /**
+     * Read questions from a file, and store an image for those that need one.
+     *
+     * @param int $surveyid ID of the survey.
+     * @param string $name Name of the file in tests/fixtures.
+     * @return array
+     */
+    public function read_questions(int $surveyid, string $name): array {
+        global $CFG;
+        $definition = json_decode(file_get_contents(__DIR__ . "/../fixtures/$name.json"), true, 512, JSON_THROW_ON_ERROR);
+        $cm = get_coursemodule_from_instance('academicsurvey', $surveyid, 0, false, MUST_EXIST);
+        $images = new images(survey::from_cmid((int) $cm->id));
+        foreach ($definition['pages'] as &$page) {
+            foreach ($page['questions'] as &$question) {
+                if (isset($question['config']['image'])) {
+                    $question['config']['image'] = $images->receive("$CFG->dirroot/lib/tests/fixtures/gd-logo.png");
+                }
+            }
+        }
+        return $definition;
     }
 
     /**

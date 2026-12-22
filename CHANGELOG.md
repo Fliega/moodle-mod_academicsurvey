@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.0
+
+For testing only.
+
+- Four more types of questions, for answering and creating: ranking, table with rows, points on an image, and file upload.
+- One question at a time instead of whole pages. Surveys can let people switch between both.
+- Options can appear in a random order, which stays the same for a person. Single options can always be at the end.
+- Uploaded files are checked for type and size and scanned by the antivirus of the site. Only people who can see reports can
+  download them. Files that nobody submits are deleted after two days.
+- Files and images are part of backups, privacy exports and deletion.
+- Images need a description, so people who cannot see them can answer too.
+
 ## 0.4.0
 
 For testing only.

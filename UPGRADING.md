@@ -2,6 +2,18 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.5.0
+
+- No changes to the database tables.
+- New file areas: `image` (images of questions), `upload` (files that wait for the answers) and `answer` (files of responses,
+  the item is the ID of the response). Only `mod_academicsurvey\local\images` and `mod_academicsurvey\local\uploads` write
+  them.
+- `upload.php` takes files, with the session key and the same capabilities as the services.
+- New scheduled task `delete_abandoned_uploads`. Without cron, files that nobody submitted stay.
+- `get_bootstrap_data` and `preview_version` also return `anonymous` and `seed`, `get_builder_data` returns `imageurl` and
+  `maximagebytes`.
+- Questions with points on an image need a description of the image to be published.
+
 ## 0.4.0
 
 - No changes to the database.

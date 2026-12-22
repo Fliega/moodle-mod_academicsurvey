@@ -200,4 +200,32 @@ final class lib_test extends survey_testcase {
         $this->assertSame(get_string('activitydate:closed', 'course'), $dates[1]['label']);
         $this->assertSame([], \core\activity_dates::get_dates_for_module($this->create_survey()->cm, 0));
     }
+
+    /**
+     * Files of respondents are only for people who can see reports, and only from submitted responses.
+     */
+    public function test_pluginfile(): void {
+        global $DB;
+        $survey = $this->create_survey_with_types();
+        $entry = $this->upload($survey, 0);
+        $input = $this->answers($survey, ['q_rank' => ['labs', 'books'], 'q_files' => [$entry]]);
+        $this->attempt($survey, 0, 'save', [$input, 'page_1']);
+        $id = $DB->get_field('academicsurvey_responses', 'id', ['academicsurveyid' => $survey->id()]);
+        $serve = fn(string $area, int $item): bool => academicsurvey_pluginfile(
+            $this->course,
+            $survey->cm,
+            $survey->context,
+            $area,
+            [(string) $item, ...explode('/', $entry)],
+            false
+        );
+        $this->assertFalse($serve('answer', (int) $id));
+        $this->assertSame([], $this->attempt($survey, 0, 'submit', [$input]));
+        $this->setUser($this->students[0]);
+        $this->assertFalse($serve('answer', (int) $id));
+        $this->setUser($this->teacher);
+        $this->assertFalse($serve('answer', $id + 1));
+        $this->assertFalse($serve('upload', 0));
+        $this->assertFalse($serve('image', 0));
+    }
 }

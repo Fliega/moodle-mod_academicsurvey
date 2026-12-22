@@ -76,3 +76,50 @@ Feature: Answer a survey
     When I press "Submit"
     Then I should see "You have answered this survey. Thank you!"
     And I should not see "Change your answers"
+
+  @javascript @accessibility
+  Scenario: Answer one question at a time with a ranking, a table, a point and a file
+    Given the following "mod_academicsurvey > versions" exist:
+      | survey    | questions |
+      | My survey | types     |
+    When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
+    Then I should see "Step 1 of 4"
+    And I should not see "Where do you work?"
+    When I press "Labs"
+    And I press "Continue"
+    Then I should see "Choose at least 2."
+    When I press "Books"
+    And I press "Move Books up"
+    Then the page should meet accessibility standards
+    When I press "Continue"
+    Then I should see "Where do you work?"
+    When I set the field "Place (Required)" to "Library"
+    And I set the field "Hours" to "many"
+    And I press "Continue"
+    Then I should see "Row 1, Hours: Enter a number, with a point for decimals."
+    When I set the field "Hours" to "7.5"
+    And I press "Add a row"
+    Then I should not see "Row 1, Hours"
+    And the page should meet accessibility standards
+    When I press "Continue"
+    Then I should see "Where do you learn?"
+    When I press "Add a point in the middle"
+    Then I should see "Remove point 1"
+    And the page should meet accessibility standards
+    When I press "Continue"
+    And I choose the file "lib/tests/fixtures/gd-logo.png" in the survey field "Show us your notes"
+    Then I should see "Files like gd-logo.png are not possible here."
+    When I choose the file "mod/academicsurvey/tests/fixtures/notes.txt" in the survey field "Show us your notes"
+    Then I should see "Step 4 of 5"
+    And I should not see "are not possible here."
+    And the page should meet accessibility standards
+    When I press "Continue"
+    Then I should see "Why notes.txt?"
+    When I press "Show whole pages"
+    Then I should see "Page 2 of 2"
+    And I should see "Remove point 1"
+    When I press "Previous page"
+    Then the field "Place (Required)" matches value "Library"
+    When I press "Next page"
+    And I press "Submit"
+    Then I should see "You have answered this survey. Thank you!"

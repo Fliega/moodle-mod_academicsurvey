@@ -30,6 +30,10 @@ use mod_academicsurvey\local\schema\question_type;
  * | Matrix, one row for each option | Row, from 1 | Option | Code | |
  * | Number on a scale | 0 | | Number | |
  * | Text | 0 | | Number, if the text has to be one | Text |
+ * | Ranking, one row for each option | 0 | Option | Place, from 1 | Text of "Other" |
+ * | Table, one row for each cell | Row, from 1 | Column | Number, or code of the option | Text, or option |
+ * | Points on an image, two rows for each | Point, from 1 | x or y | Percent of the image | |
+ * | Files, one row for each | File, from 1 | | | Token and name, see {@see uploads} |
  * | Hidden variable, calculated field | 0 | | Number | Text |
  *
  * @package    mod_academicsurvey
@@ -63,7 +67,7 @@ final class answer_index {
     }
 
     /**
-     * Rows for a question. The remaining types follow together with their inputs.
+     * Rows for a question.
      *
      * @param array $question Question.
      * @param array $answers All answers by key.
@@ -82,7 +86,15 @@ final class answer_index {
                 text: $answer
             )],
             question_type::LONG_TEXT => [self::row($key, text: $answer)],
-            default => [],
+            question_type::RANKED_CHOICE => self::ranking($question, $answer, $answers),
+            question_type::REPEATING_TABLE => self::table($question, $answer),
+            question_type::HOTSPOT => self::points($key, $answer),
+            question_type::FILE_UPLOAD => array_map(
+                static fn(int $i, string $entry): array => self::row($key, $i + 1, text: $entry),
+                array_keys($answer),
+                $answer
+            ),
+            question_type::SECTION_INFO => [],
         };
     }
 
@@ -121,11 +133,70 @@ final class answer_index {
     }
 
     /**
+     * Rows for a ranking.
+     *
+     * @param array $question Question.
+     * @param string[] $ranked Keys of the options, best first.
+     * @param array $answers All answers by key.
+     * @return array[]
+     */
+    private static function ranking(array $question, array $ranked, array $answers): array {
+        $key = $question['key'];
+        $rows = [];
+        foreach ($ranked as $i => $option) {
+            $rows[] = self::row($key, 0, $option, $i + 1, $answers["$key:$option"] ?? null);
+        }
+        return $rows;
+    }
+
+    /**
+     * Rows for a table.
+     *
+     * @param array $question Question.
+     * @param array[] $answer Cells by key of the column, for each row.
+     * @return array[]
+     */
+    private static function table(array $question, array $answer): array {
+        $rows = [];
+        foreach ($answer as $i => $cells) {
+            foreach ($question['columns'] as $column) {
+                $cell = $cells[$column['key']] ?? null;
+                if ($cell === null) {
+                    continue;
+                }
+                $number = match ($column['type']) {
+                    'number' => values::number($cell),
+                    'choice' => array_column($column['options'], 'code', 'key')[$cell] ?? null,
+                    default => null,
+                };
+                $rows[] = self::row($question['key'], $i + 1, $column['key'], $number, $cell);
+            }
+        }
+        return $rows;
+    }
+
+    /**
+     * Rows for points on an image.
+     *
+     * @param string $key Key of the question.
+     * @param array[] $points Points.
+     * @return array[]
+     */
+    private static function points(string $key, array $points): array {
+        $rows = [];
+        foreach ($points as $i => $point) {
+            $rows[] = self::row($key, $i + 1, 'x', $point['x']);
+            $rows[] = self::row($key, $i + 1, 'y', $point['y']);
+        }
+        return $rows;
+    }
+
+    /**
      * A row.
      *
      * @param string $key Key of the question.
-     * @param int $index Number of the row in a matrix.
-     * @param string|null $option Key of the option.
+     * @param int $index Number of the row, point or file.
+     * @param string|null $option Key of the option or column.
      * @param int|float|bool|null $number Number.
      * @param string|null $text Text.
      * @return array

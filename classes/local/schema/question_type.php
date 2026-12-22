@@ -55,7 +55,7 @@ enum question_type: string {
     // Answer: list of points with x and y in percent of the image.
     case HOTSPOT = 'hotspot';
 
-    // Answer: list of file names.
+    // Answer: list of files, each as token and name, see uploads.
     case FILE_UPLOAD = 'file_upload';
 
     // No answer.

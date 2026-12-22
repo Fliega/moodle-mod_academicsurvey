@@ -2,6 +2,12 @@ import type {Answers} from '../../engine/evaluate';
 import type {Value} from '../../engine/values';
 import type {Question} from '../../types/schema';
 
+export interface UploadResult {
+    /** Files that have arrived, as the answer has to contain them. */
+    entries: string[];
+    failure: string | null;
+}
+
 export interface InputProps {
     /** ID of the question. Its text has the ID with "-label", a single input has "-input". */
     id: string;
@@ -16,6 +22,10 @@ export interface InputProps {
     fill: (text: string) => string;
     /** Change the answer, or another one that belongs to the question. Null takes it back. */
     onAnswer: (answer: unknown, name?: string) => void;
+    /** Cell of a table that is wrong, as number of the row and key of the column: 0.name. */
+    wrongCell: string | undefined;
+    /** Upload files one after the other. Stops at the first that fails and says why. */
+    onUpload: (files: File[]) => Promise<UploadResult>;
 }
 
 /** Attributes of a group of radio buttons or checkboxes. */

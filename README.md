@@ -18,7 +18,10 @@ A Moodle activity for surveys: course evaluations, feedback and research.
   the version they have started.
 - **Test** a survey as somebody with a certain role or group, without storing anything.
 - **Page for answering:** several pages with a progress bar, conditions that react at once, and checks while people answer.
-  Choices, matrix, 0 to 10 scale, slider, short and long text, and information blocks.
+  Choices, ranking, matrix, 0 to 10 scale, slider, short and long text, tables with rows, points on an image, file upload and
+  information blocks.
+- **One question at a time:** as an alternative to whole pages. Surveys can let people choose.
+- **Random order** of options, with some of them always at the end.
 - **Drafts** are saved while people answer, so they can continue on another device. In anonymous surveys the draft stays in the
   browser tab.
 - **Changing answers** after submitting, for as long as the teacher allows. Not in anonymous surveys.
@@ -32,7 +35,7 @@ A Moodle activity for surveys: course evaluations, feedback and research.
 
 ## Planned
 
-More question types, one question at a time, reports with crosstabs, exports, quotas, reminders, webhooks and a template bank.
+Reports with crosstabs, exports, quotas, reminders, webhooks and a template bank.
 
 ## Privacy
 
@@ -47,6 +50,9 @@ submitted and when.
 
 Anonymous surveys store only the day of a response, and not how long it took, because Moodle's log would otherwise lead from
 the time to the person.
+
+Uploaded files are stored without the person in surveys without names. The files themselves can still contain a name, for
+example in their properties, and anonymous surveys warn about that. Files that nobody submits are deleted after two days.
 
 "Anonymous" has limits: somebody with access to the database, the server logs or a backup with user data may be able to draw
 conclusions from the order and time of submissions. Whether this is enough for your study is for your ethics board to decide.

@@ -119,6 +119,72 @@
     }
 }
 
+.academicsurvey-scope {
+    .academicsurvey-table-head {
+        display: none;
+    }
+
+    .academicsurvey-table-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.5rem 0;
+        border-top: 1px solid var(--bs-border-color, #dee2e6);
+    }
+
+    .academicsurvey-table-label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-size: 0.875rem;
+    }
+
+    @container (min-width: 40rem) {
+        .academicsurvey-table > * {
+            display: grid;
+            grid-template-columns: repeat(var(--academicsurvey-columns), minmax(5rem, 1fr)) 2.25rem;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.25rem 0;
+            border: 0;
+        }
+
+        .academicsurvey-table > .academicsurvey-table-head {
+            align-items: end;
+            font-size: 0.875rem;
+            overflow-wrap: anywhere;
+        }
+
+        /* The heading shows the text already. */
+        .academicsurvey-table .academicsurvey-table-label {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    }
+
+    /* Two rings, so it can be seen on every image. */
+    .academicsurvey-point {
+        position: absolute;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.5rem;
+        height: 1.5rem;
+        transform: translate(-50%, -50%);
+        border: 2px solid #fff;
+        border-radius: 50%;
+        outline: 2px solid #1d2125;
+        background: var(--bs-primary, var(--primary, #0f6cbf));
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: bold;
+        pointer-events: none;
+    }
+}
+
 /* Moodle 4.5 has no .form-select. Without specificity, the rules of later versions win. */
 :where(.academicsurvey-scope .form-select) {
     display: block;

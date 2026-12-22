@@ -2,7 +2,7 @@
  * Typed access to the services for editing questions, see classes/external.
  */
 
-import {readSurveyData, type Call, type LoadResult, type SurveyData} from '../runner/client';
+import {readSurveyData, type Call, type LoadResult, type SurveyData, type Upload} from '../runner/client';
 import type {Survey} from '../types/schema';
 import type {Used} from './edit';
 import type {Problem} from './problems';
@@ -31,6 +31,9 @@ export interface BuilderData extends Status {
     urlparams: boolean;
     roles: MenuItem[];
     groups: MenuItem[];
+    /** Address of the folder with the images. */
+    imageurl: string;
+    maximagebytes: number;
 }
 
 export interface SaveResult extends Status {
@@ -49,9 +52,11 @@ export interface BuilderClient {
     load: () => Promise<BuilderData>;
     save: (survey: Survey, revision: string, publish: boolean) => Promise<SaveResult>;
     preview: (survey: Survey, persona: Persona) => Promise<SurveyData>;
+    /** Store an image. Returns its name for the settings of a question. */
+    uploadImage: (file: File) => Promise<string>;
 }
 
-export function createBuilderClient(call: Call, cmid: number): BuilderClient {
+export function createBuilderClient(call: Call, upload: Upload, cmid: number): BuilderClient {
     return {
         load: async() => {
             const result = await call('get_builder_data', {cmid}) as Omit<BuilderData, 'survey' | 'used'> & {survey: string; used: string};
@@ -61,6 +66,7 @@ export function createBuilderClient(call: Call, cmid: number): BuilderClient {
             await call('save_version', {cmid, survey: JSON.stringify(survey), revision, publish}) as SaveResult,
         preview: async(survey, persona) =>
             readSurveyData(await call('preview_version', {cmid, survey: JSON.stringify(survey), ...persona}) as LoadResult),
+        uploadImage: file => upload({}, file),
     };
 }
 

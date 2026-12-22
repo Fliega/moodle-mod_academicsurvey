@@ -8,6 +8,9 @@ import type {Survey} from '../types/schema';
 
 export type Call = (name: string, args: object) => Promise<unknown>;
 
+/** Sends a file to upload.php. Returns the name under which the server keeps it. */
+export type Upload = (fields: {[name: string]: string}, file: File) => Promise<string>;
+
 /** Where unfinished answers are kept, see classes/local/draft_mode.php. */
 export type DraftMode = 'server' | 'browser' | 'none';
 
@@ -23,6 +26,10 @@ export interface SurveyData {
     /** Seconds the person has spent before. */
     duration: number;
     drafts: DraftMode;
+    /** Whether nobody can find out whose answers these are. */
+    anonymous: boolean;
+    /** Number for the random order of options. */
+    seed: number;
 }
 
 export interface Progress {
@@ -36,6 +43,8 @@ export interface Client {
     saveDraft: (progress: Progress, pageId: string) => Promise<void>;
     /** Submit the answers. Returns why the server did not accept them, by question, or null if it did. */
     submit: (progress: Progress) => Promise<{[key: string]: AnswerError} | null>;
+    /** Send a file for a question. Returns what the answer has to contain for it. */
+    upload: (versionId: number, question: string, file: File) => Promise<string>;
 }
 
 export interface LoadResult {
@@ -47,6 +56,8 @@ export interface LoadResult {
     pageid: string;
     duration: number;
     drafts: DraftMode;
+    anonymous: boolean;
+    seed: number;
 }
 
 interface SubmitResult {
@@ -72,10 +83,12 @@ export function readSurveyData(result: LoadResult): SurveyData {
         pageId: result.pageid,
         duration: result.duration,
         drafts: result.drafts,
+        anonymous: result.anonymous,
+        seed: result.seed,
     };
 }
 
-export function createClient(call: Call, cmid: number, editing: boolean, search: string): Client {
+export function createClient(call: Call, upload: Upload, cmid: number, editing: boolean, search: string): Client {
     const params = readParams(search);
     const describe = ({versionId, answers, duration}: Progress) => ({
         cmid, versionid: versionId, answers: JSON.stringify(answers), duration: Math.round(duration), params,
@@ -92,5 +105,7 @@ export function createClient(call: Call, cmid: number, editing: boolean, search:
             return result.submitted ? null : Object.fromEntries(result.errors.map(({question, code, limit, at}) =>
                 [question, {code, limit: limit ?? undefined, at: at ?? undefined}]));
         },
+        upload: (versionId, question, file) =>
+            upload({question, versionid: String(versionId), editing: editing ? '1' : '0'}, file),
     };
 }

@@ -74,6 +74,17 @@ final class survey {
     }
 
     /**
+     * A time as it may be stored. Moodle's log knows when people have submitted, so anonymous surveys only store the day. It
+     * is the day in UTC, because midnight in the time zone of the person would say something about them.
+     *
+     * @param int $time Time.
+     * @return int
+     */
+    public function storable_time(int $time): int {
+        return $this->anonymity() === anonymity::STRICT ? $time - $time % DAYSECS : $time;
+    }
+
+    /**
      * What the survey offers a person right now.
      *
      * @param int $userid User.

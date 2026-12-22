@@ -124,7 +124,27 @@ final class builder {
                 }
             }
         }
-        return [...$problems, ...$this->template_lock()->check($definition)];
+        return [...$problems, ...$this->image_problems($definition), ...$this->template_lock()->check($definition)];
+    }
+
+    /**
+     * Find images that the survey does not have, for example because the questions come from another one.
+     *
+     * @param definition $definition Questions.
+     * @return problem[]
+     */
+    private function image_problems(definition $definition): array {
+        $names = images::names($definition);
+        $images = new images($this->survey);
+        $problems = [];
+        foreach ($definition->pages() as $p => $page) {
+            foreach ($page['questions'] as $q => $question) {
+                if (isset($names[$question['key']]) && !$images->exists($names[$question['key']])) {
+                    $problems[] = new problem("pages.$p.questions.$q.config.image", 'noimage');
+                }
+            }
+        }
+        return $problems;
     }
 
     /**
@@ -191,7 +211,7 @@ final class builder {
     /**
      * Keys that were published, so they must not get another meaning.
      *
-     * @return array[] By key of the question: its type, and the keys of its options and rows as parts.
+     * @return array[] By key of the question: its type, and the keys of its options, rows and columns as parts.
      */
     private function used(): array {
         global $DB;
@@ -200,7 +220,9 @@ final class builder {
         $params = [$this->survey->id(), 'draft'];
         foreach ($DB->get_fieldset_select('academicsurvey_versions', 'schema_json', $select, $params) as $json) {
             foreach (definition::from_json($json)->questions as $key => $question) {
-                $parts = array_column([...$question['options'] ?? [], ...$question['rows'] ?? []], 'key');
+                $columns = $question['columns'] ?? [];
+                $lists = [$question['options'] ?? [], $question['rows'] ?? [], $columns, ...array_column($columns, 'options')];
+                $parts = array_column(array_merge(...$lists), 'key');
                 $used[$key] ??= ['type' => $question['type'], 'parts' => []];
                 $used[$key]['parts'] = array_values(array_unique([...$used[$key]['parts'], ...$parts]));
             }
@@ -261,6 +283,7 @@ final class builder {
         $DB->update_record('academicsurvey_versions', ['id' => $draft->id] + $published);
         $DB->set_field('academicsurvey', 'active_version_id', $draft->id, ['id' => $this->survey->id()]);
         $transaction->allow_commit();
+        (new images($this->survey))->delete_unused();
         version_published::create([
             'context' => $this->survey->context,
             'objectid' => $draft->id,

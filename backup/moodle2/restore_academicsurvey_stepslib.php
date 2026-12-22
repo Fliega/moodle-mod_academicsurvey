@@ -23,7 +23,10 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\respondent;
+use mod_academicsurvey\local\uploads;
 
 /**
  * Reads a survey from academicsurvey.xml.
@@ -138,7 +141,7 @@ class restore_academicsurvey_activity_structure_step extends restore_activity_st
                 return;
             }
         }
-        $this->set_mapping('academicsurvey_response', $oldid, $DB->insert_record('academicsurvey_responses', $data));
+        $this->set_mapping('academicsurvey_response', $oldid, $DB->insert_record('academicsurvey_responses', $data), true);
     }
 
     /**
@@ -185,10 +188,25 @@ class restore_academicsurvey_activity_structure_step extends restore_activity_st
     protected function after_execute() {
         global $DB;
         $this->add_related_files('mod_academicsurvey', 'intro', null);
+        $this->add_related_files('mod_academicsurvey', images::AREA, null);
+        $this->restore_uploads();
         $id = $this->get_new_parentid('academicsurvey');
         $active = $this->get_mappingid('academicsurvey_version', $this->old->active_version_id, 0);
         $DB->set_field('academicsurvey', 'active_version_id', $active, ['id' => $id]);
         $this->renew_keys((int) $id);
+    }
+
+    /**
+     * Files of the responses that were restored. Moodle says that files without a user belong to whoever restores them, but
+     * in a survey without names nobody owns them.
+     */
+    private function restore_uploads(): void {
+        global $DB;
+        $this->add_related_files('mod_academicsurvey', uploads::STORED, 'academicsurvey_response');
+        if ($this->old->anonymity_mode !== anonymity::IDENTIFIED->value) {
+            $area = ['component' => 'mod_academicsurvey', 'filearea' => uploads::STORED];
+            $DB->set_field('files', 'userid', null, ['contextid' => $this->task->get_contextid()] + $area);
+        }
     }
 
     /**

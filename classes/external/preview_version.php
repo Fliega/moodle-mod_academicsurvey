@@ -19,6 +19,7 @@ namespace mod_academicsurvey\external;
 use core_external\external_function_parameters;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\browser_definition;
 use mod_academicsurvey\local\draft_mode;
 use mod_academicsurvey\local\person_context;
@@ -79,7 +80,7 @@ final class preview_version extends builder_service {
         $definition = definition::from_json($args['survey']);
         $persona = persona::create($activity, $args['roleid'], $args['groupid']);
         $person = new person_context($activity, (int) $USER->id, $persona);
-        $data = browser_definition::export($definition, $activity->context);
+        $data = browser_definition::export($definition, $activity);
         return get_bootstrap_data::encode([
             'versionid' => 0,
             'survey' => $data,
@@ -89,6 +90,8 @@ final class preview_version extends builder_service {
             'pageid' => '',
             'duration' => 0,
             'drafts' => draft_mode::NONE->value,
+            'anonymous' => $activity->anonymity() === anonymity::STRICT,
+            'seed' => random_int(0, 0xfffffff),
         ]);
     }
 

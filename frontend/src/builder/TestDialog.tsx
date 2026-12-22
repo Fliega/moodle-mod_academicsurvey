@@ -1,8 +1,9 @@
 import {useEffect, useRef, useState} from 'react';
 import {evaluate, type Answers} from '../engine/evaluate';
-import {format} from '../engine/values';
+import {format, own, type Value} from '../engine/values';
 import type {Client, SurveyData} from '../runner/client';
 import {Player} from '../runner/Player';
+import type {Question} from '../types/schema';
 import {messageOf, type BuilderClient} from './client';
 import {useBuilder, useTexts} from './context';
 import {SelectField, TextField} from './fields';
@@ -59,6 +60,7 @@ export function TestDialog({client, onContent, onClose}: TestDialogProps) {
             setAnswers(progress.answers);
             return Promise.resolve(null);
         },
+        upload: (_versionId, _question, file) => Promise.resolve(`${'0'.repeat(32)}/${file.name}`),
     }));
 
     return (
@@ -99,6 +101,21 @@ export function TestDialog({client, onContent, onClose}: TestDialogProps) {
     );
 }
 
+/** Rows of a table or points on an image, one on each line. Null for other answers. */
+function describeEntries({type, columns = []}: Question, value: Value | undefined): string | null {
+    if (type !== 'repeating_table' && type !== 'hotspot') {
+        return null;
+    }
+    const entries = (Array.isArray(value) ? value : []) as {[key: string]: string | number}[];
+    if (type === 'hotspot') {
+        return entries.map(({x, y}) => `${format(Number(x))} % / ${format(Number(y))} %`).join('\n');
+    }
+    return entries.map(cells => columns.map(({key, options}) => {
+        const cell = String(own(cells, key) ?? '');
+        return options?.find(option => option.key === cell)?.label ?? cell;
+    }).join(' | ')).join('\n');
+}
+
 /** What a response with these answers would contain. */
 function Result({data, answers}: {data: SurveyData; answers: Answers}) {
     const t = useTexts();
@@ -109,9 +126,12 @@ function Result({data, answers}: {data: SurveyData; answers: Answers}) {
         .filter(({key, type}) => type !== 'section_info' && evaluation.questions.includes(key));
     const describe = (value: unknown): string => typeof value === 'number' ? format(value) : String(value ?? '');
     const rows = [
-        ...asked.flatMap(({key, label, type, rows: parts}) => type === 'likert_matrix'
-            ? (parts ?? []).map(row => [`${key}.${row.key}`, `${label}: ${row.label}`, evaluation.fill(`{{${key}.${row.key}}}`)])
-            : [[key, evaluation.fill(label, data.context), evaluation.fill(`{{${key}}}`)]]),
+        ...asked.flatMap(question => {
+            const {key, label, type, rows: parts} = question;
+            return type === 'likert_matrix'
+                ? (parts ?? []).map(row => [`${key}.${row.key}`, `${label}: ${row.label}`, evaluation.fill(`{{${key}.${row.key}}}`)])
+                : [[key, evaluation.fill(label, data.context), describeEntries(question, evaluation.answers[key]) ?? evaluation.fill(`{{${key}}}`)]];
+        }),
         ...Object.entries(evaluation.calculated).map(([key, value]) => [key, key, describe(value)]),
         ...Object.entries(data.hidden).map(([key, value]) => [key, key, value]),
     ];

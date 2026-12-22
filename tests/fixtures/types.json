@@ -1,0 +1,140 @@
+{
+    "schemaVersion": 1,
+    "settings": {
+        "renderMode": "conversational",
+        "allowModeSwitch": true
+    },
+    "pages": [
+        {
+            "id": "page_1",
+            "title": "Your week",
+            "questions": [
+                {
+                    "key": "q_rank",
+                    "type": "ranked_choice",
+                    "label": "What matters most?",
+                    "required": true,
+                    "randomizeOptions": true,
+                    "anchorLastOptions": [
+                        "other"
+                    ],
+                    "options": [
+                        {
+                            "key": "labs",
+                            "label": "Labs",
+                            "code": 1
+                        },
+                        {
+                            "key": "talks",
+                            "label": "Talks",
+                            "code": 2
+                        },
+                        {
+                            "key": "books",
+                            "label": "Books",
+                            "code": 3
+                        },
+                        {
+                            "key": "other",
+                            "label": "Other",
+                            "hasTextInput": true
+                        }
+                    ],
+                    "validation": {
+                        "minSelected": 2,
+                        "maxSelected": 3
+                    }
+                },
+                {
+                    "key": "q_jobs",
+                    "type": "repeating_table",
+                    "label": "Where do you work?",
+                    "validation": {
+                        "maxRows": 3
+                    },
+                    "columns": [
+                        {
+                            "key": "place",
+                            "label": "Place",
+                            "type": "text",
+                            "required": true
+                        },
+                        {
+                            "key": "hours",
+                            "label": "Hours",
+                            "type": "number"
+                        },
+                        {
+                            "key": "start",
+                            "label": "Since",
+                            "type": "date"
+                        },
+                        {
+                            "key": "kind",
+                            "label": "Kind",
+                            "type": "choice",
+                            "options": [
+                                {
+                                    "key": "paid",
+                                    "label": "Paid",
+                                    "code": 1
+                                },
+                                {
+                                    "key": "unpaid",
+                                    "label": "Unpaid",
+                                    "code": 2
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "page_2",
+            "title": "Your place",
+            "questions": [
+                {
+                    "key": "q_spot",
+                    "type": "hotspot",
+                    "label": "Where do you learn?",
+                    "config": {
+                        "image": "campus.png",
+                        "imageAlt": "Plan of the campus"
+                    },
+                    "validation": {
+                        "maxPoints": 2
+                    }
+                },
+                {
+                    "key": "q_files",
+                    "type": "file_upload",
+                    "label": "Show us your notes",
+                    "config": {
+                        "maxFiles": 2,
+                        "maxBytes": 1000,
+                        "types": [
+                            ".txt",
+                            ".pdf"
+                        ]
+                    }
+                },
+                {
+                    "key": "q_why",
+                    "type": "long_text",
+                    "label": "Why {{q_files}}?",
+                    "logic": {
+                        "visibleIf": {
+                            "!=": [
+                                {
+                                    "var": "q_files"
+                                },
+                                null
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -10,6 +10,7 @@ import {RuleEditor} from './RuleEditor';
 
 const ICONS: {[type in typeof TYPES[number]]: string} = {
     single_choice: 'fa-circle-dot fa-dot-circle-o', multi_choice: 'fa-square-check fa-check-square-o', likert_matrix: 'fa-table',
+    ranked_choice: 'fa-list-ol', repeating_table: 'fa-table-list fa-th-list', hotspot: 'fa-location-dot fa-map-marker', file_upload: 'fa-paperclip',
     nps: 'fa-gauge fa-tachometer', slider: 'fa-sliders', short_text: 'fa-font', long_text: 'fa-align-left', section_info: 'fa-circle-info fa-info-circle',
 };
 

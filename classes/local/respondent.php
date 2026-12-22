@@ -57,4 +57,16 @@ final class respondent {
         $scope = $panel ? "panel:$panel" : "survey:$surveyid";
         return hash_hmac('sha256', "$scope:$userid", $secret);
     }
+
+    /**
+     * Number from which the random order of options is worked out. It stays the same for a person, on every device, without
+     * being stored. The key of the person cannot be read from it.
+     *
+     * @param int $userid User.
+     * @param int $surveyid ID of the survey.
+     * @return int
+     */
+    public static function seed(int $userid, int $surveyid): int {
+        return (int) hexdec(substr(hash('sha256', 'order:' . self::hash($userid, $surveyid, null)), 0, 7));
+    }
 }

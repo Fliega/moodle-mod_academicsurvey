@@ -10,6 +10,7 @@ import {RuleEditor} from './RuleEditor';
 
 const TABS = ['general', 'logic', 'codes'] as const;
 type Tab = typeof TABS[number];
+const MEGABYTE = 1024 * 1024;
 
 /** Details of a question that most surveys do not need. */
 export function Inspector({question}: {question: Question}) {
@@ -74,7 +75,7 @@ function General({question}: {question: Question}) {
         change(old => updateQuestion(old, question.key, part), elementId(question.key, name));
     const placeholders = [
         ...data.fields,
-        ...namesBefore(survey, {question: question.key}).map(({name, label}) => ({id: name, name: label})),
+        ...namesBefore(survey, {question: question.key}).filter(({kind}) => kind !== 'any').map(({name, label}) => ({id: name, name: label})),
     ];
     return (
         <>
@@ -106,7 +107,11 @@ function Limits({question, onChange}: LimitsProps) {
     const settings = question.validation ?? {};
     const update = (part: Partial<Validation>): void =>
         onChange({validation: {...settings, ...part}}, `validation-${Object.keys(part)[0]}`);
-    const range = (min: 'minSelected' | 'minLength' | 'minWords', max: 'maxSelected' | 'maxLength' | 'maxWords', limit: number) => (
+    const range = (
+        min: 'minSelected' | 'minLength' | 'minWords' | 'minRows' | 'minPoints',
+        max: 'maxSelected' | 'maxLength' | 'maxWords' | 'maxRows' | 'maxPoints',
+        limit: number,
+    ) => (
         <div className="as:flex as:flex-wrap as:gap-3">
             <NumberField label={t(min.toLowerCase())} isWhole min={0} max={limit} value={settings[min]} onChange={value => update({[min]: value})} />
             <NumberField label={t(max.toLowerCase())} isWhole min={1} max={limit} value={settings[max]} onChange={value => update({[max]: value})} />
@@ -114,7 +119,21 @@ function Limits({question, onChange}: LimitsProps) {
     );
     switch (question.type) {
         case 'multi_choice':
+        case 'ranked_choice':
             return range('minSelected', 'maxSelected', 200);
+        case 'repeating_table':
+            return range('minRows', 'maxRows', 100);
+        case 'hotspot':
+            return range('minPoints', 'maxPoints', 20);
+        case 'file_upload': {
+            const {maxBytes} = question.config ?? {};
+            return (
+                <NumberField
+                    label={t('maxsize')} min={0.1} value={maxBytes && Math.round(maxBytes / MEGABYTE * 10) / 10}
+                    onChange={size => onChange({config: {...question.config, maxBytes: size && Math.round(size * MEGABYTE)}}, 'maxsize')}
+                />
+            );
+        }
         case 'long_text':
             return <>{range('minLength', 'maxLength', 50000)}{range('minWords', 'maxWords', 10000)}</>;
         case 'single_choice':

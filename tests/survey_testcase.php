@@ -18,7 +18,11 @@ declare(strict_types=1);
 
 namespace mod_academicsurvey;
 
+use mod_academicsurvey\local\answer_input;
+use mod_academicsurvey\local\attempt;
+use mod_academicsurvey\local\schema\definition;
 use mod_academicsurvey\local\survey;
+use mod_academicsurvey\local\uploads;
 
 /**
  * Base for tests that need a survey in a course.
@@ -69,6 +73,93 @@ abstract class survey_testcase extends \advanced_testcase {
             $this->generator->create_version((int) $record->id);
         }
         return survey::from_cmid((int) $record->cmid);
+    }
+
+    /**
+     * Create a survey with rankings, tables, points and files, see tests/fixtures/types.json.
+     *
+     * @param array $settings Settings.
+     * @return survey
+     */
+    protected function create_survey_with_types(array $settings = []): survey {
+        $survey = $this->create_survey($settings, false);
+        $this->generator->create_version($survey->id(), 'published', $this->generator->read_questions($survey->id(), 'types'));
+        return survey::from_cmid((int) $survey->cm->id);
+    }
+
+    /**
+     * Published questions of a survey.
+     *
+     * @param survey $survey The survey.
+     * @return definition
+     */
+    protected function published_questions(survey $survey): definition {
+        global $DB;
+        $id = $survey->record->active_version_id;
+        return definition::from_json($DB->get_field('academicsurvey_versions', 'schema_json', ['id' => $id], MUST_EXIST));
+    }
+
+    /**
+     * Do something as a student who answers.
+     *
+     * @param survey $survey The survey.
+     * @param int $student Index of the student.
+     * @param string $method Method of the attempt: data, save, submit or upload.
+     * @param array $args Arguments.
+     * @param bool $editing Whether to change the submitted response.
+     * @return mixed
+     */
+    protected function attempt(survey $survey, int $student, string $method, array $args = [], bool $editing = false): mixed {
+        $action = static fn(attempt $attempt): mixed => $attempt->$method(...$args);
+        return attempt::run($survey, (int) $this->students[$student]->id, $editing, $action);
+    }
+
+    /**
+     * Upload a file as a student.
+     *
+     * @param survey $survey The survey.
+     * @param int $student Index of the student.
+     * @param string $name Name of the file.
+     * @param string $content Content.
+     * @param string $question Key of the question.
+     * @param bool $editing Whether to change the submitted response.
+     * @return string The answer.
+     */
+    protected function upload(
+        survey $survey,
+        int $student,
+        string $name = 'notes.txt',
+        string $content = 'Notes',
+        string $question = 'q_files',
+        bool $editing = false
+    ): string {
+        $path = make_request_directory() . '/file';
+        file_put_contents($path, $content);
+        $args = [(int) $survey->record->active_version_id, $question, $path, $name];
+        return $this->attempt($survey, $student, 'upload', $args, $editing);
+    }
+
+    /**
+     * Answers as the browser sends them.
+     *
+     * @param survey $survey The survey.
+     * @param array $answers Answers by key.
+     * @return answer_input
+     */
+    protected function answers(survey $survey, array $answers): answer_input {
+        return new answer_input((int) $survey->record->active_version_id, json_encode($answers), 100, []);
+    }
+
+    /**
+     * Files that people have uploaded.
+     *
+     * @param survey $survey The survey.
+     * @param string $area Area, see {@see uploads}.
+     * @return string[] Names by ID, each with the ID of the response in front.
+     */
+    protected function files(survey $survey, string $area): array {
+        $files = get_file_storage()->get_area_files($survey->context->id, 'mod_academicsurvey', $area, false, 'id', false);
+        return array_values(array_map(fn(\stored_file $file): string => $file->get_itemid() . '/' . $file->get_filename(), $files));
     }
 
     /**

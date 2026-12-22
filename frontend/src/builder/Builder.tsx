@@ -4,7 +4,7 @@ import {DraftSaver, type DraftStatus} from '../runner/drafts';
 import type {Survey} from '../types/schema';
 import {isConflict, messageOf, type BuilderClient, type BuilderData, type SaveResult} from './client';
 import {BuilderContext, elementId, useTexts, type BuilderContextValue} from './context';
-import {addPage, moveQuestion, questionsOf, type Used} from './edit';
+import {addPage, moveQuestion, partsOf, questionsOf, type Used} from './edit';
 import {IconButton} from './fields';
 import {record, redo, startHistory, undo, type History} from './history';
 import {Inspector} from './Inspector';
@@ -150,10 +150,11 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
 
     const context = useMemo((): BuilderContextValue => ({
         survey, data, problems, isAdvanced, change,
-        defaults: {option: number => t('option', number), row: number => t('row', number)},
+        defaults: {option: number => t('option', number), row: number => t('row', number), column: number => t('column', number)},
+        uploadImage: client.uploadImage,
         focus: id => setTarget({id}),
     // The functions only use setters and the saver, which never change.
-    }), [survey, data, problems, isAdvanced]);
+    }), [survey, data, problems, isAdvanced, client]);
 
     const isChanged = data.haschanges || history.past.length > 0 && survey !== initial.survey && status !== 'idle';
     const question = questionsOf(survey).find(({key}) => key === selected);
@@ -280,9 +281,10 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
 /** Add the questions that were just published. */
 function addUsed(used: Used, survey: Survey): Used {
     const result = {...used};
-    for (const {key, type, options = [], rows = []} of questionsOf(survey)) {
+    for (const question of questionsOf(survey)) {
+        const {key, type} = question;
         const parts = Object.hasOwn(used, key) ? used[key]!.parts : [];
-        result[key] = {type, parts: [...new Set([...parts, ...[...options, ...rows].map(part => part.key)])]};
+        result[key] = {type, parts: [...new Set([...parts, ...partsOf(question)])]};
     }
     return result;
 }

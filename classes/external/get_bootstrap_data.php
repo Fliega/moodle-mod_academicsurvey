@@ -87,6 +87,8 @@ final class get_bootstrap_data extends respondent_parameters {
             'pageid' => new external_value(PARAM_ALPHANUMEXT, 'Page to continue on, or empty'),
             'duration' => new external_value(PARAM_INT, 'Seconds the person has spent so far'),
             'drafts' => new external_value(PARAM_ALPHA, 'Where drafts are kept: server, browser or none'),
+            'anonymous' => new external_value(PARAM_BOOL, 'Whether nobody can find out whose response it is'),
+            'seed' => new external_value(PARAM_INT, 'Number for the random order of options'),
         ]);
     }
 }

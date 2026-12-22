@@ -49,7 +49,7 @@ function Dropdown(props: InputProps) {
 }
 
 /** Text that belongs to an option such as "Other". */
-function OptionText({question, answers, fill, onAnswer, option}: InputProps & {option: Option}) {
+export function OptionText({question, answers, fill, onAnswer, option}: InputProps & {option: Option}) {
     const t = useStrings();
     const name = `${question.key}:${option.key}`;
     const text = answers[name];

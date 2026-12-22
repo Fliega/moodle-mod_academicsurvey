@@ -24,8 +24,10 @@
  */
 
 use mod_academicsurvey\local\gradebook;
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\settings;
+use mod_academicsurvey\local\uploads;
 
 /**
  * Features the activity supports.
@@ -232,6 +234,45 @@ function academicsurvey_reset_userdata($data): array {
         $status[] = ['component' => $component, 'item' => get_string('date'), 'error' => !$shifted];
     }
     return $status;
+}
+
+/**
+ * Send a file: an image of a question, or a file from a submitted response.
+ *
+ * @param stdClass $course Course.
+ * @param stdClass|cm_info $cm Course module.
+ * @param context $context Context.
+ * @param string $filearea Area.
+ * @param string[] $args ID of the item, folders and name.
+ * @param bool $forcedownload Whether to download the file instead of showing it.
+ * @param array $options More options for sending the file.
+ * @return bool False if there is no such file for this person.
+ */
+function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
+    global $DB;
+    if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, [images::AREA, uploads::STORED], true)) {
+        return false;
+    }
+    require_login($course, false, $cm);
+    $itemid = (int) array_shift($args);
+    if ($filearea === uploads::STORED) {
+        $completed = ['id' => $itemid, 'academicsurveyid' => $cm->instance, 'status' => responses::COMPLETED];
+        if (
+            !has_capability('mod/academicsurvey:viewreports', $context)
+            || !$DB->record_exists('academicsurvey_responses', $completed)
+        ) {
+            return false;
+        }
+        // People can upload anything, so browsers must not run it as a part of the site.
+        $forcedownload = true;
+    }
+    $name = array_pop($args);
+    $path = $args ? '/' . implode('/', $args) . '/' : '/';
+    $file = get_file_storage()->get_file($context->id, 'mod_academicsurvey', $filearea, $itemid, $path, $name);
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+    send_stored_file($file, null, 0, $forcedownload, $options);
 }
 
 /**

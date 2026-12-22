@@ -2,7 +2,7 @@
  * Changes to the questions of a survey. All functions return a new survey and leave the old one as it is.
  */
 
-import type {Option, Page, Question, QuestionType, Row, Rule, Survey} from '../types/schema';
+import type {Column, Option, Page, Question, QuestionType, Row, Rule, Survey} from '../types/schema';
 
 /** Published questions by key. Their keys must not get another meaning, because reports put all versions together. */
 export type Used = {[key: string]: {type: QuestionType; parts: string[]}};
@@ -11,17 +11,24 @@ export type Used = {[key: string]: {type: QuestionType; parts: string[]}};
 export interface Defaults {
     option: (number: number) => string;
     row: (number: number) => string;
+    column: (number: number) => string;
 }
 
 /** Types that the builder can create and edit, in the order of the menu. */
 export const TYPES = [
-    'single_choice', 'multi_choice', 'likert_matrix', 'nps', 'slider', 'short_text', 'long_text', 'section_info',
+    'single_choice', 'multi_choice', 'ranked_choice', 'likert_matrix', 'nps', 'slider', 'short_text', 'long_text',
+    'repeating_table', 'hotspot', 'file_upload', 'section_info',
 ] as const satisfies readonly QuestionType[];
 
-const WITH_OPTIONS: QuestionType[] = ['single_choice', 'multi_choice', 'likert_matrix'];
+const WITH_OPTIONS: QuestionType[] = ['single_choice', 'multi_choice', 'ranked_choice', 'likert_matrix'];
 
 export function questionsOf(survey: Survey): Question[] {
     return survey.pages.flatMap(page => page.questions);
+}
+
+/** Keys of the options, rows and columns of a question. */
+export function partsOf({options = [], rows = [], columns = []}: Question): string[] {
+    return [...options, ...rows, ...columns, ...columns.flatMap(column => column.options ?? [])].map(({key}) => key);
 }
 
 /** First key like q_1 that is free. */
@@ -43,7 +50,7 @@ export function takenKeys(survey: Survey, used: Used): string[] {
     ];
 }
 
-/** Key for a new option or row. Keys of removed ones that were published stay reserved. */
+/** Key for a new option, row or column. Keys of removed ones that were published stay reserved. */
 export function nextPartKey(prefix: string, parts: {key: string}[], published: string[]): string {
     return nextKey(prefix, [...parts.map(({key}) => key), ...published]);
 }
@@ -85,16 +92,34 @@ export function moveItem<T>(list: T[], from: number, by: number): T[] {
     return result;
 }
 
+export function createOptions(count: number, defaults: Defaults): Option[] {
+    return Array.from({length: count}, (_value, i) => ({key: `option_${i + 1}`, label: defaults.option(i + 1)}));
+}
+
+/** Change the options of a question. Those that are gone cannot stay at the end of a random order. */
+export function withOptions(question: Question, options: Option[]): Partial<Question> {
+    const anchored = question.anchorLastOptions?.filter(key => options.some(option => option.key === key));
+    return {options, ...(anchored && {anchorLastOptions: anchored.length ? anchored : undefined})};
+}
+
+/** Change the type of a column. One that was published gets a new key, so reports do not mix dates and numbers. */
+export function switchColumn(columns: Column[], index: number, type: Column['type'], published: string[], defaults: Defaults): Column[] {
+    const {options, ...column} = columns[index]!;
+    const key = published.includes(column.key) ? nextPartKey('column', columns, published) : column.key;
+    return columns.with(index, {...column, key, type, ...(type === 'choice' && {options: options ?? createOptions(2, defaults)})});
+}
+
 export function createQuestion(type: QuestionType, key: string, defaults: Defaults): Question {
-    const options = (count: number): Option[] =>
-        Array.from({length: count}, (_value, i) => ({key: `option_${i + 1}`, label: defaults.option(i + 1)}));
     const base: Question = {key, type, label: ''};
     switch (type) {
         case 'single_choice':
         case 'multi_choice':
-            return {...base, options: options(2)};
+        case 'ranked_choice':
+            return {...base, options: createOptions(type === 'ranked_choice' ? 3 : 2, defaults)};
         case 'likert_matrix':
-            return {...base, options: options(5), rows: createRows(defaults)};
+            return {...base, options: createOptions(5, defaults), rows: createRows(defaults)};
+        case 'repeating_table':
+            return {...base, columns: [1, 2].map(number => ({key: `column_${number}`, label: defaults.column(number), type: 'text'}))};
         case 'slider':
             return {...base, config: {min: 0, max: 10, step: 1}};
         default:
@@ -173,7 +198,13 @@ export function switchType(survey: Survey, key: string, type: QuestionType, fres
         next.required = true;
     }
     if (WITH_OPTIONS.includes(old.type) && WITH_OPTIONS.includes(type) && old.options?.length) {
-        next.options = type === 'likert_matrix' ? old.options.map(({hasTextInput: _text, ...option}) => option) : old.options;
+        if (type === 'likert_matrix') {
+            next.options = old.options.map(({hasTextInput: _text, ...option}) => option);
+        } else {
+            next.options = old.options;
+            next.randomizeOptions = old.randomizeOptions;
+            next.anchorLastOptions = old.anchorLastOptions;
+        }
     }
     const result = {
         ...survey,
@@ -202,7 +233,9 @@ export function renameKey(survey: Survey, from: string, to: string): Survey {
         ...(old.logic?.visibleIf !== undefined && {logic: {visibleIf: rule(old.logic.visibleIf)}}),
         ...(old.options && {options: labels(old.options)}),
         ...(old.rows && {rows: labels(old.rows)}),
-        ...(old.columns && {columns: labels(old.columns)}),
+        ...(old.columns && {
+            columns: labels(old.columns).map(column => ({...column, ...(column.options && {options: labels(column.options)})})),
+        }),
     });
     return {
         ...survey,

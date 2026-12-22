@@ -348,7 +348,7 @@ final class answer_reader {
     }
 
     /**
-     * Names of files.
+     * Files as token and name. Whether they exist is checked when the answers are submitted.
      *
      * @param mixed $answer Answer.
      * @param array $config Settings of the question.

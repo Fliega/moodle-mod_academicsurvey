@@ -29,6 +29,7 @@ class behat_mod_academicsurvey_generator extends behat_generator_base {
             'versions' => [
                 'singular' => 'version',
                 'datagenerator' => 'published_version',
+                // As "questions", the name of a file in tests/fixtures is possible.
                 'required' => ['survey'],
                 'switchids' => ['survey' => 'surveyid'],
             ],

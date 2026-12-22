@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import type {Call} from '../runner/client';
+import type {Call, Upload} from '../runner/client';
 import {createTranslator, StringsContext, type Strings} from '../strings';
 import {Builder} from './Builder';
 import {createBuilderClient, messageOf, type BuilderData} from './client';
@@ -14,13 +14,15 @@ export interface BuilderAppProps {
     viewUrl: string;
     /** Calls a service of the plugin. */
     call: Call;
+    /** Sends a file to the plugin. */
+    upload: Upload;
     /** Tells Moodle's filters about new content. */
     onContent: (node: HTMLElement) => void;
 }
 
-export function BuilderApp({strings, cmid, notice, viewUrl, call, onContent}: BuilderAppProps) {
+export function BuilderApp({strings, cmid, notice, viewUrl, call, upload, onContent}: BuilderAppProps) {
     const [t] = useState(() => createTranslator(strings));
-    const [client] = useState(() => createBuilderClient(call, cmid));
+    const [client] = useState(() => createBuilderClient(call, upload, cmid));
     const [data, setData] = useState<BuilderData | null>(null);
     const [failure, setFailure] = useState<string | null>(null);
     useEffect(() => {

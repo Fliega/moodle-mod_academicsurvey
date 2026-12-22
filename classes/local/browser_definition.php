@@ -17,6 +17,7 @@
 namespace mod_academicsurvey\local;
 
 use mod_academicsurvey\local\schema\definition;
+use mod_academicsurvey\local\schema\question_type;
 
 /**
  * Questions as respondents get them.
@@ -28,23 +29,51 @@ use mod_academicsurvey\local\schema\definition;
  */
 final class browser_definition {
     /**
-     * Leave out what respondents should not see, and clean the HTML.
+     * Leave out what respondents should not see, clean the HTML, and add what only the server knows about files.
      *
      * @param definition $definition Questions.
-     * @param \context $context Context of the survey.
+     * @param survey $survey The survey.
      * @return array
      */
-    public static function export(definition $definition, \context $context): array {
+    public static function export(definition $definition, survey $survey): array {
         $data = $definition->data;
         // These say who gets a message about which answers.
         unset($data['actions']);
         foreach ($data['pages'] as &$page) {
             foreach ($page['questions'] as &$question) {
-                if (isset($question['content'])) {
-                    $question['content'] = format_text($question['content'], FORMAT_HTML, ['context' => $context]);
-                }
+                $question = self::prepare($question, $survey);
             }
         }
         return $data;
+    }
+
+    /**
+     * Prepare a question.
+     *
+     * @param array $question Question.
+     * @param survey $survey The survey.
+     * @return array
+     */
+    private static function prepare(array $question, survey $survey): array {
+        switch (question_type::from($question['type'])) {
+            case question_type::SECTION_INFO:
+                if (isset($question['content'])) {
+                    $question['content'] = format_text($question['content'], FORMAT_HTML, ['context' => $survey->context]);
+                }
+                break;
+            case question_type::HOTSPOT:
+                $image = $question['config']['image'] ?? '';
+                if ($image !== '') {
+                    $question['config']['image'] = (new images($survey))->url($image);
+                }
+                break;
+            case question_type::FILE_UPLOAD:
+                $question['config']['maxBytes'] = (new uploads($survey))->max_bytes($question);
+                $types = (new \core_form\filetypes_util())->expand($question['config']['types'] ?? []);
+                // Browsers know extensions, but not Moodle's groups of types.
+                $question['config']['types'] = $types === ['*'] ? [] : array_values($types);
+                break;
+        }
+        return $question;
     }
 }

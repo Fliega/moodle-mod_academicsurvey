@@ -144,4 +144,33 @@ final class analysis_test extends survey_testcase {
         $empty = logic_evaluator::evaluate($definition, []);
         $this->assertSame([], answer_index::rows($definition, $empty, []));
     }
+
+    /**
+     * Rankings, tables, points and files have several rows.
+     */
+    public function test_rows_of_lists(): void {
+        $definition = definition::from_json(file_get_contents(__DIR__ . '/../fixtures/types.json'));
+        $file = str_repeat('a', 32) . '/notes.txt';
+        $evaluation = logic_evaluator::evaluate($definition, [
+            'q_rank' => ['other', 'labs'], 'q_rank:other' => 'Friends',
+            'q_jobs' => [['hours' => '7.5', 'place' => 'Lab', 'kind' => 'unpaid'], [], ['place' => 'Bar', 'start' => '2026-01-31']],
+            'q_spot' => [['x' => 12.5, 'y' => 0], ['x' => 1, 'y' => 2]],
+            'q_files' => [$file],
+        ]);
+        $this->assertSame([], $evaluation->errors);
+        $this->assertEquals([
+            ['q_rank', 0, 'other', 1, 'Friends'],
+            ['q_rank', 0, 'labs', 2, null],
+            ['q_jobs', 1, 'place', null, 'Lab'],
+            ['q_jobs', 1, 'hours', 7.5, '7.5'],
+            ['q_jobs', 1, 'kind', 2, 'unpaid'],
+            ['q_jobs', 2, 'place', null, 'Bar'],
+            ['q_jobs', 2, 'start', null, '2026-01-31'],
+            ['q_spot', 1, 'x', 12.5, null],
+            ['q_spot', 1, 'y', 0, null],
+            ['q_spot', 2, 'x', 1, null],
+            ['q_spot', 2, 'y', 2, null],
+            ['q_files', 1, null, null, $file],
+        ], array_map('array_values', answer_index::rows($definition, $evaluation, [])));
+    }
 }

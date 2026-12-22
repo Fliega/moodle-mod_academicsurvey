@@ -14,6 +14,8 @@ export interface BuilderContextValue {
     isAdvanced: boolean;
     /** Change the survey. Quick changes with the same tag can be undone in one step. */
     change: (edit: (survey: Survey) => Survey, tag?: string) => void;
+    /** Store an image. Returns its name for the settings of a question. */
+    uploadImage: (file: File) => Promise<string>;
     /** Move the focus to an element once the page shows the change. */
     focus: (id: string) => void;
 }

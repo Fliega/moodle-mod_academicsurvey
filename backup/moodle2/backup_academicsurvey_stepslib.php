@@ -23,7 +23,9 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\uploads;
 
 /**
  * Writes a survey to academicsurvey.xml.
@@ -95,6 +97,7 @@ class backup_academicsurvey_activity_structure_step extends backup_activity_stru
                 [backup::VAR_PARENTID, backup_helper::is_sqlparam(responses::COMPLETED)]
             );
             $response->annotate_ids('user', 'userid');
+            $response->annotate_files('mod_academicsurvey', uploads::STORED, 'id');
             $answer->set_source_table('academicsurvey_ans_items', ['response_id' => backup::VAR_PARENTID], 'id');
             $participant->set_source_table('academicsurvey_participants', ['academicsurveyid' => backup::VAR_PARENTID], 'userid');
             $participant->annotate_ids('user', 'userid');
@@ -108,6 +111,7 @@ class backup_academicsurvey_activity_structure_step extends backup_activity_stru
 
         $survey->annotate_ids('scale', 'grade');
         $survey->annotate_files('mod_academicsurvey', 'intro', null);
+        $survey->annotate_files('mod_academicsurvey', images::AREA, null);
 
         return $this->prepare_activity_structure($survey);
     }

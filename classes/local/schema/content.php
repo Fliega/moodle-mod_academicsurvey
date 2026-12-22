@@ -16,6 +16,7 @@
 
 namespace mod_academicsurvey\local\schema;
 
+use core_form\filetypes_util;
 use mod_academicsurvey\local\logic\pattern;
 use mod_academicsurvey\local\logic\values;
 
@@ -157,7 +158,8 @@ final class content {
             question_type::SLIDER => $this->check_slider($question['config'], "$path.config"),
             question_type::SHORT_TEXT => $this->check_format($question['validation'] ?? [], "$path.validation"),
             question_type::REPEATING_TABLE => $this->check_columns($question['columns'] ?? [], "$path.columns"),
-            question_type::HOTSPOT => $this->require(($question['config']['image'] ?? '') !== '', "$path.config.image", 'blank'),
+            question_type::HOTSPOT => $this->check_image($question['config'] ?? [], "$path.config"),
+            question_type::FILE_UPLOAD => $this->check_types($question['config']['types'] ?? [], "$path.config.types"),
             default => null,
         };
     }
@@ -257,6 +259,30 @@ final class content {
             if ($column['type'] === 'choice') {
                 $this->check_labels($column['options'] ?? [], "$path.$i.options", 2);
             }
+        }
+    }
+
+    /**
+     * Check the image people mark points on. Its description is for everybody who cannot see it.
+     *
+     * @param array $config Settings.
+     * @param string $path Where they are.
+     */
+    private function check_image(array $config, string $path): void {
+        foreach (['image', 'imageAlt'] as $name) {
+            $this->require(values::trim($config[$name] ?? '') !== '', "$path.$name", 'blank');
+        }
+    }
+
+    /**
+     * Check which files people can upload: extensions like .pdf, or groups of types that Moodle knows.
+     *
+     * @param string[] $types Types.
+     * @param string $path Where they are.
+     */
+    private function check_types(array $types, string $path): void {
+        foreach ($types as $i => $type) {
+            $this->require((new filetypes_util())->normalize_file_types([$type]) === [$type], "$path.$i", 'invalid');
         }
     }
 

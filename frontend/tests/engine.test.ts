@@ -5,6 +5,7 @@ import numbers from '../../tests/fixtures/engine/numbers.json';
 import patterns from '../../tests/fixtures/engine/patterns.json';
 import rules from '../../tests/fixtures/engine/rules.json';
 import survey from '../../tests/fixtures/survey.json';
+import types from '../../tests/fixtures/types.json';
 import {readAnswer} from '../src/engine/answers';
 import {evaluate} from '../src/engine/evaluate';
 import {evaluate as evaluateRule} from '../src/engine/expression';
@@ -37,8 +38,8 @@ describe('shared cases', () => {
         expect(misses.filter(text => matches(pattern, text))).toEqual([]);
     });
 
-    it.each(evaluations)('$name', ({answers: given, hidden, expected, fill}) => {
-        const {fill: fillText, ...result} = evaluate(survey as unknown as Survey, given, hidden as {[key: string]: string});
+    it.each(evaluations)('$name', ({survey: name, answers: given, hidden, expected, fill}) => {
+        const {fill: fillText, ...result} = evaluate((name === 'types' ? types : survey) as unknown as Survey, given, hidden as {[key: string]: string});
         expect(result).toStrictEqual(expected);
         for (const {text, html, expected: filled} of fill) {
             expect(fillText(text, {'course.fullname': 'Biology & more'}, html)).toBe(filled);

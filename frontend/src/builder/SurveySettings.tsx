@@ -17,6 +17,12 @@ export function SurveySettings() {
             <summary className="as:font-bold">{t('settings')}</summary>
             <div className="as:mt-3">
                 <Section title={t('answering')}>
+                    <SelectField<NonNullable<Settings['renderMode']>>
+                        label={t('mode')} value={settings.renderMode ?? 'classic'}
+                        items={(['classic', 'conversational'] as const).map(id => ({id, name: t(`mode_${id}`)}))}
+                        onChange={renderMode => update({renderMode})}
+                    />
+                    <Check label={t('modeswitch')} checked={settings.allowModeSwitch === true} onChange={allowModeSwitch => update({allowModeSwitch})} />
                     <Check label={t('showprogress')} checked={settings.showProgressBar !== false} onChange={showProgressBar => update({showProgressBar})} />
                     <Check label={t('savedrafts')} checked={settings.autoSaveDrafts !== false} onChange={autoSaveDrafts => update({autoSaveDrafts})} />
                 </Section>

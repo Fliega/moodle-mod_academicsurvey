@@ -31,6 +31,7 @@ export const OPERATORS: {[kind in Kind]: Operator[]} = {
     number: ORDER,
     date: ORDER,
     text: TEXT,
+    any: ['answered', 'unanswered'],
 };
 
 const SYMBOLS: {[symbol: string]: Operator} = {

@@ -7,8 +7,9 @@ import {
     duplicateQuestion, nextKey, removeQuestion, shiftQuestion, switchType, takenKeys, TYPES, updateQuestion,
 } from './edit';
 import {Check, IconButton, NumberField, SelectField, TextField} from './fields';
+import {FilesEditor, ImageEditor} from './FileEditors';
 import {Inspector} from './Inspector';
-import {PartsEditor} from './OptionsEditor';
+import {ColumnsEditor, PartsEditor} from './OptionsEditor';
 
 interface QuestionEditorProps {
     question: Question;
@@ -28,12 +29,10 @@ export function QuestionEditor({question, number, isFirst, isLast, isSelected, h
     const {setNodeRef, setActivatorNodeRef, listeners, isDragging} = useDraggable({id: question.key});
     const {key} = question;
     const isLocked = data.locked.includes(key);
-    const isEditable = (TYPES as readonly string[]).includes(question.type);
     const own = problems.filter(problem => problem.question === key);
     const update = (part: Partial<Question>, name: string): void =>
         change(old => updateQuestion(old, key, part), elementId(key, name));
     const freshKey = nextKey('q', takenKeys(survey, data.used));
-    const types = [...TYPES, ...(isEditable ? [] : [question.type])];
     const shift = (by: 1 | -1): void => {
         change(old => shiftQuestion(old, key, by));
         focus(elementId(key, by > 0 ? 'down' : 'up'));
@@ -54,7 +53,7 @@ export function QuestionEditor({question, number, isFirst, isLast, isSelected, h
                 <span className="as:me-1 as:text-muted">{number}.</span>
                 <fieldset disabled={isLocked} className="as:min-w-0">
                     <SelectField<QuestionType>
-                        label={t('type')} hidesLabel value={question.type} items={types.map(type => ({id: type, name: t(`type_${type}`)}))}
+                        label={t('type')} hidesLabel value={question.type} items={TYPES.map(type => ({id: type, name: t(`type_${type}`)}))}
                         onChange={type => {
                             const isRenamed = Object.hasOwn(data.used, key) && data.used[key]!.type !== type;
                             change(old => switchType(old, key, type, freshKey, data.used, defaults));
@@ -93,7 +92,7 @@ export function QuestionEditor({question, number, isFirst, isLast, isSelected, h
                     className="as:font-bold" onChange={label => update({label}, 'label')}
                 />
                 <div className="as:mt-2">
-                    {isEditable ? <Body question={question} onChange={update} /> : <p className="as:mb-0 as:text-muted">{t('noteditable')}</p>}
+                    <Body question={question} onChange={update} />
                 </div>
                 <div className="as:mt-2 as:flex as:flex-wrap as:items-center as:gap-4">
                     {question.type !== 'section_info' && (
@@ -109,7 +108,7 @@ export function QuestionEditor({question, number, isFirst, isLast, isSelected, h
                     {own.map(({path, code, text}, i) => <li key={`${path}-${code}-${i}`}>{text}</li>)}
                 </ul>
             )}
-            {hasInspector && isEditable && <div className="as:mt-3 as:border-t as:border-line as:pt-2"><Inspector question={question} /></div>}
+            {hasInspector && <div className="as:mt-3 as:border-t as:border-line as:pt-2"><Inspector question={question} /></div>}
         </section>
     );
 }
@@ -134,6 +133,7 @@ function Body({question, onChange}: BodyProps) {
     switch (question.type) {
         case 'single_choice':
         case 'multi_choice':
+        case 'ranked_choice':
             return <PartsEditor question={question} list="options" />;
         case 'likert_matrix':
             return (
@@ -142,6 +142,12 @@ function Body({question, onChange}: BodyProps) {
                     <div><div className="as:mb-1 as:text-sm as:font-medium">{t('columns')}</div><PartsEditor question={question} list="options" /></div>
                 </div>
             );
+        case 'repeating_table':
+            return <ColumnsEditor question={question} />;
+        case 'hotspot':
+            return <ImageEditor question={question} onChange={setConfig} />;
+        case 'file_upload':
+            return <FilesEditor question={question} onChange={setConfig} />;
         case 'nps':
             return scale;
         case 'slider':

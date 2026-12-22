@@ -103,7 +103,7 @@ export function evaluate(survey: Survey, given: Answers, hidden: {[key: string]:
         const labels = new Map((all.get(key)?.options ?? []).map(option => [option.key, option.label]));
         return (Array.isArray(value) ? value : [value]).map(item => {
             if (typeof item === 'string') {
-                return labels.get(item) ?? item;
+                return labels.get(item) ?? (all.get(key)?.type === 'file_upload' ? fileName(item) : item);
             }
             return typeof item === 'number' ? format(item) : '';
         }).filter(text => text !== '').join(', ');
@@ -113,6 +113,11 @@ export function evaluate(survey: Survey, given: Answers, hidden: {[key: string]:
         pages, questions, answers, calculated, errors,
         fill: (text, context = {}, html = false) => fill(text, name => own(context, name) ?? describe(name), html),
     };
+}
+
+/** Name of an uploaded file, without the token in front of it. */
+export function fileName(entry: string): string {
+    return entry.replace(/^[0-9a-f]{32}\//, '');
 }
 
 function rowOf(value: Value | undefined, row: string): Value {

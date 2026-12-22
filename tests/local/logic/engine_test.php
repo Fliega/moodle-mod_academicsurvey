@@ -123,8 +123,9 @@ final class engine_test extends \basic_testcase {
      * A survey shows the same as in the browser.
      */
     public function test_evaluations(): void {
-        $definition = definition::from_json(file_get_contents(__DIR__ . '/../../fixtures/survey.json'));
         foreach (self::cases('evaluations') as $case) {
+            $name = $case['survey'] ?? 'survey';
+            $definition = definition::from_json(file_get_contents(__DIR__ . "/../../fixtures/$name.json"));
             $result = logic_evaluator::evaluate($definition, $case['answers'], $case['hidden']);
             $actual = [
                 'pages' => $result->pages,

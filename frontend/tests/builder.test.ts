@@ -1,10 +1,11 @@
 import {readFileSync} from 'node:fs';
 import {describe, expect, it, vi} from 'vitest';
 import {createBuilderClient, isConflict} from '../src/builder/client';
-import {htmlToText, textToHtml} from '../src/builder/content';
+import {htmlToText, parseTypes, textToHtml} from '../src/builder/content';
 import {
     addPage, createQuestion, duplicateQuestion, insertQuestion, movePage, moveQuestion, namesInRule, nextKey, nextPartKey,
-    questionsOf, removePage, removeQuestion, renameKey, shiftQuestion, switchType, takenKeys, TYPES, updateQuestion, type Used,
+    partsOf, questionsOf, removePage, removeQuestion, renameKey, shiftQuestion, switchColumn, switchType, takenKeys, TYPES,
+    updateQuestion, withOptions, type Used,
 } from '../src/builder/edit';
 import {readFormula, writeFormula} from '../src/builder/formulas';
 import {record, redo, startHistory, undo} from '../src/builder/history';
@@ -17,7 +18,9 @@ import type {Value} from '../src/engine/values';
 import type {Question, Rule, Survey} from '../src/types/schema';
 
 const fixture = JSON.parse(readFileSync(new URL('../../tests/fixtures/survey.json', import.meta.url), 'utf8')) as Survey;
-const defaults = {option: (number: number) => `Option ${number}`, row: (number: number) => `Row ${number}`};
+const defaults = {
+    option: (number: number) => `Option ${number}`,
+    row: (number: number) => `Row ${number}`, column: (number: number) => `Column ${number}`};
 const text = (key: string): Question => ({key, type: 'long_text', label: key});
 const survey: Survey = {
     schemaVersion: 1,
@@ -205,6 +208,41 @@ describe('content', () => {
     });
 });
 
+describe('new types', () => {
+    it('keeps a random order for types that have one', () => {
+        const options = ['x', 'y'].map(key => ({key, label: key}));
+        const random = {options, randomizeOptions: true, anchorLastOptions: ['y']};
+        const old: Survey = {...survey, pages: [{id: 'p', questions: [{key: 'a', type: 'single_choice', label: '', ...random}]}]};
+        const next = (type: Question['type']) => questionsOf(switchType(old, 'a', type, 'q_1', {}, defaults))[0]!;
+        expect(next('ranked_choice')).toMatchObject(random);
+        expect(next('likert_matrix').randomizeOptions).toBeUndefined();
+        expect(withOptions(next('ranked_choice'), [options[0]!])).toEqual({options: [options[0]], anchorLastOptions: undefined});
+        expect(withOptions(createQuestion('single_choice', 'q', defaults), [])).toEqual({options: []});
+    });
+
+    it('gives a published column another key when its type changes', () => {
+        const {columns = []} = createQuestion('repeating_table', 'q', defaults);
+        expect(switchColumn(columns, 0, 'date', [], defaults)[0]).toEqual({key: 'column_1', label: 'Column 1', type: 'date'});
+        const [first] = switchColumn(columns, 0, 'choice', ['column_1', 'column_3'], defaults);
+        expect(first).toMatchObject({key: 'column_4', type: 'choice', options: [{key: 'option_1'}, {key: 'option_2'}]});
+        expect(switchColumn([first!], 0, 'text', [], defaults)[0]).not.toHaveProperty('options');
+        expect(partsOf({key: 'q', type: 'repeating_table', label: '', columns: [first!]})).toEqual(['column_4', 'option_1', 'option_2']);
+    });
+
+    it('reads file types', () => {
+        expect(parseTypes('PDF, .docx;*.txt  document,,pdf')).toEqual(['.pdf', '.docx', '.txt', 'document']);
+        expect(parseTypes(' , ')).toEqual([]);
+    });
+
+    it('offers tables, points and files for conditions', () => {
+        const all: Survey = {...survey, pages: [{id: 'p', questions: [createQuestion('hotspot', 'spot', defaults)]}]};
+        expect(namesBefore(all, 'end')).toEqual([{name: 'spot', label: 'spot', kind: 'any'}]);
+        const rule = toRule({match: 'and', list: [{name: 'spot', operator: 'answered', value: ''}]});
+        expect(evaluateRule(rule!, () => [{x: 1, y: 2}])).toBe(true);
+        expect(evaluateRule(rule!, () => null)).toBe(false);
+    });
+});
+
 describe('server', () => {
     it('finds the question of a problem', () => {
         const problem = (path: string) => ({path, code: 'blank', text: '', blocksdraft: false});
@@ -215,7 +253,7 @@ describe('server', () => {
 
     it('sends and reads JSON', async() => {
         const call = vi.fn().mockResolvedValue({survey: JSON.stringify(survey), used: '{}', version: 2});
-        const client = createBuilderClient(call, 7);
+        const client = createBuilderClient(call, vi.fn(), 7);
         expect(await client.load()).toEqual({survey, used: {}, version: 2});
         await client.save(survey, 'abc', true);
         expect(call).toHaveBeenLastCalledWith('save_version', {cmid: 7, survey: JSON.stringify(survey), revision: 'abc', publish: true});
@@ -225,6 +263,6 @@ describe('server', () => {
 
     it('gives new questions a structure that works', () => {
         const all: Survey = {...survey, pages: [{id: 'p', questions: TYPES.map((type, i) => createQuestion(type, `q_${i}`, defaults))}]};
-        expect(evaluate(all, {q_0: 'option_2', q_4: 7}).errors).toEqual({});
+        expect(evaluate(all, {q_0: 'option_2', q_2: ['option_3', 'option_1'], q_5: 7, q_8: [{column_1: 'x'}]}).errors).toEqual({});
     });
 });

@@ -17,6 +17,7 @@
 namespace mod_academicsurvey\local\logic;
 
 use mod_academicsurvey\local\schema\definition;
+use mod_academicsurvey\local\schema\question_type;
 
 /**
  * What a survey looks like with certain answers.
@@ -81,10 +82,11 @@ final class evaluation {
             $value = $this->answers[$key][$row] ?? null;
         }
         $labels = array_column($this->definition->questions[$key]['options'] ?? [], 'label', 'key');
+        $isfile = ($this->definition->questions[$key]['type'] ?? '') === question_type::FILE_UPLOAD->value;
         $texts = [];
         foreach (is_array($value) && array_is_list($value) ? $value : [$value] as $item) {
             $texts[] = match (true) {
-                is_string($item) => $labels[$item] ?? $item,
+                is_string($item) => $labels[$item] ?? ($isfile ? preg_replace('~^[0-9a-f]{32}/~', '', $item) : $item),
                 is_int($item), is_float($item) => values::format($item),
                 default => '',
             };

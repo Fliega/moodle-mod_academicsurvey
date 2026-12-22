@@ -35,37 +35,45 @@ const COMPONENT = 'mod_academicsurvey';
 // Names of the language strings the app uses, without the prefix "player:".
 const STRINGS = [
     'back', 'characters', 'charactersof', 'choose', 'clear', 'draft_browser', 'draft_error', 'draft_saved', 'draft_saving',
-    'empty', 'error_date', 'error_email', 'error_fewwords', 'error_invalid', 'error_manywords', 'error_mask', 'error_number',
-    'error_pattern', 'error_required', 'error_rows', 'error_toofew', 'error_toolarge', 'error_toolong', 'error_toomany',
-    'error_tooshort', 'error_toosmall', 'loaderror', 'loading', 'mask', 'next', 'notanswered', 'optiontext', 'outdated', 'page',
-    'problems', 'progress', 'required', 'retry', 'selectmax', 'selectmin', 'selectrange', 'submit', 'submiterror', 'submitting',
-    'unsupported', 'update', 'words', 'wordsof',
+    'empty', 'error_cell', 'error_date', 'error_email', 'error_fewwords', 'error_invalid', 'error_manywords', 'error_mask',
+    'error_nofile', 'error_number', 'error_pattern', 'error_required', 'error_rows', 'error_toofew', 'error_toofew_points',
+    'error_toofew_rows', 'error_toolarge', 'error_toolong', 'error_toomany', 'error_toomany_files', 'error_toomany_points',
+    'error_toomany_rows', 'error_tooshort', 'error_toosmall', 'files_anonymous', 'files_error', 'files_max', 'files_remove',
+    'files_removename', 'files_size', 'files_toolarge', 'files_types', 'files_uploading', 'files_wrongtype', 'loaderror',
+    'loading', 'mask', 'mode_classic', 'mode_conversational', 'next', 'notanswered', 'optiontext', 'outdated', 'page', 'point',
+    'point_add', 'point_many', 'point_one', 'point_range', 'point_remove', 'point_x', 'point_y', 'problems', 'progress',
+    'rank_down', 'rank_hint', 'rank_place', 'rank_remove', 'rank_removed', 'rank_up', 'required', 'retry', 'row', 'row_add',
+    'row_remove', 'selectmax', 'selectmin', 'selectrange', 'step', 'step_back', 'step_next', 'submit', 'submiterror',
+    'submitting', 'update', 'words', 'wordsof',
 ];
 
 // Names of the language strings the builder uses as well, without the prefix "builder:".
 const BUILDER_STRINGS = [
-    'addpage', 'addquestion', 'advanced', 'answering', 'blocked', 'calculated', 'calculated_hint', 'calculated_nonumbers',
-    'calculatedadd', 'choose', 'close', 'code', 'codes_hint', 'codesfill', 'columns', 'conditional', 'conflict', 'content',
-    'content_hint', 'contenthtml', 'date_hint', 'delete', 'drag', 'dropdown', 'duplicate', 'entrydelete', 'format',
-    'format_date', 'format_email', 'format_number', 'format_text', 'formulajson', 'hastext', 'heading', 'helptext',
-    'highlabel', 'inputplaceholder', 'inspector', 'jsonerror', 'key', 'key_hint', 'keypublished', 'keyrename', 'keytaken',
-    'keywrong', 'loaderror', 'locked', 'longtext_hint', 'lowlabel', 'mask', 'mask_hint', 'max', 'maxlength', 'maxselected',
-    'maxwords', 'min', 'minlength', 'minselected', 'minwords', 'movedown', 'moveup', 'multiple', 'noselection', 'noteditable',
-    'notice', 'operands', 'operation', 'operation_average', 'operation_difference', 'operation_max', 'operation_min',
-    'operation_sum', 'operator_answered', 'operator_atleast', 'operator_atmost', 'operator_contains', 'operator_containsnot',
-    'operator_is', 'operator_isnot', 'operator_less', 'operator_more', 'operator_unanswered', 'option', 'optionadd',
-    'options', 'page', 'pagedelete', 'pagedown', 'pagetitle', 'pagetitle_placeholder', 'pageup', 'pagevisibleif',
-    'partdelete', 'partdown', 'partup', 'pattern', 'pattern_hint', 'patternmessage', 'placeholder', 'placeholder_hint',
-    'problems', 'publish', 'published', 'publisherror', 'publishing', 'question', 'questionnumber', 'redo', 'reload',
-    'required', 'row', 'rowadd', 'rows', 'ruleadd', 'rulealways', 'rulecondition', 'ruledelete', 'rulejson', 'rulejson_hint',
-    'rulematch', 'rulematch_and', 'rulematch_or', 'rulenonames', 'ruleoperator', 'rulequestion', 'ruleremove', 'rulevalue',
-    'saved', 'savedraft', 'savedrafts', 'saveerror', 'saving', 'settings', 'showhtml', 'showprogress', 'step', 'tab_codes',
-    'tab_general', 'tab_logic', 'test', 'test_answer', 'test_done', 'test_group', 'test_hint', 'test_loading',
-    'test_noanswer', 'test_nogroup', 'test_param', 'test_restart', 'test_result', 'test_role', 'testopen', 'type',
-    'type_file_upload', 'type_hotspot', 'type_likert_matrix', 'type_long_text', 'type_multi_choice', 'type_nps',
-    'type_ranked_choice', 'type_repeating_table', 'type_section_info', 'type_short_text', 'type_single_choice', 'type_slider',
-    'undo', 'unpublished', 'variable_default', 'variable_name', 'variable_param', 'variable_source', 'variableadd',
-    'variables', 'variables_hint', 'version', 'versionchanged', 'view', 'visibleif',
+    'addpage', 'addquestion', 'advanced', 'anchored', 'answering', 'blocked', 'calculated', 'calculated_hint',
+    'calculated_nonumbers', 'calculatedadd', 'choose', 'close', 'code', 'codes_hint', 'codesfill', 'column', 'columnadd',
+    'columns', 'conditional', 'conflict', 'content', 'content_hint', 'contenthtml', 'date_hint', 'delete', 'drag', 'dropdown',
+    'duplicate', 'entrydelete', 'filetypes', 'filetypes_hint', 'format', 'format_choice', 'format_date', 'format_email',
+    'format_number', 'format_text', 'formulajson', 'hastext', 'heading', 'helptext', 'highlabel', 'image', 'image_error',
+    'image_replace', 'image_toolarge', 'image_uploading', 'imagealt', 'imagealt_hint', 'inputplaceholder', 'inspector',
+    'jsonerror', 'key', 'key_hint', 'keypublished', 'keyrename', 'keytaken', 'keywrong', 'loaderror', 'locked', 'longtext_hint',
+    'lowlabel', 'mask', 'mask_hint', 'max', 'maxfiles', 'maxlength', 'maxpoints', 'maxrows', 'maxselected', 'maxsize',
+    'maxwords', 'min', 'minlength', 'minpoints', 'minrows', 'minselected', 'minwords', 'mode', 'mode_classic',
+    'mode_conversational', 'modeswitch', 'movedown', 'moveup', 'multiple', 'noselection', 'notice', 'operands', 'operation',
+    'operation_average', 'operation_difference', 'operation_max', 'operation_min', 'operation_sum', 'operator_answered',
+    'operator_atleast', 'operator_atmost', 'operator_contains', 'operator_containsnot', 'operator_is', 'operator_isnot',
+    'operator_less', 'operator_more', 'operator_unanswered', 'option', 'optionadd', 'options', 'page', 'pagedelete', 'pagedown',
+    'pagetitle', 'pagetitle_placeholder', 'pageup', 'pagevisibleif', 'partdelete', 'partdown', 'partup', 'pattern',
+    'pattern_hint', 'patternmessage', 'placeholder', 'placeholder_hint', 'problems', 'publish', 'published', 'publisherror',
+    'publishing', 'question', 'questionnumber', 'random', 'random_hint', 'redo', 'reload', 'required', 'row', 'rowadd', 'rows',
+    'ruleadd', 'rulealways', 'rulecondition', 'ruledelete', 'rulejson', 'rulejson_hint', 'rulematch', 'rulematch_and',
+    'rulematch_or', 'rulenonames', 'ruleoperator', 'rulequestion', 'ruleremove', 'rulevalue', 'saved', 'savedraft',
+    'savedrafts', 'saveerror', 'saving', 'settings', 'showhtml', 'showprogress', 'step', 'tab_codes', 'tab_general',
+    'tab_logic', 'test', 'test_answer', 'test_done', 'test_group', 'test_hint', 'test_loading', 'test_noanswer', 'test_nogroup',
+    'test_param', 'test_restart', 'test_result', 'test_role', 'testopen', 'type', 'type_file_upload', 'type_hotspot',
+    'type_likert_matrix', 'type_long_text', 'type_multi_choice', 'type_nps', 'type_ranked_choice', 'type_repeating_table',
+    'type_section_info', 'type_short_text', 'type_single_choice', 'type_slider', 'undo', 'unpublished', 'variable_default',
+    'variable_name', 'variable_param', 'variable_source', 'variableadd', 'variables', 'variables_hint', 'version',
+    'versionchanged', 'view', 'visibleif',
 ];
 
 /**
@@ -98,6 +106,26 @@ const loadStrings = async(isBuilder) => {
 };
 
 /**
+ * Send a file to the plugin.
+ *
+ * @param {Number} cmid ID of the course module.
+ * @param {Object} fields What the file is for. Without a question it is an image for one.
+ * @param {File} file File.
+ * @returns {Promise<String>} Name under which the server keeps the file.
+ */
+const upload = async(cmid, fields, file) => {
+    const body = new FormData();
+    Object.entries({...fields, id: cmid, sesskey: M.cfg.sesskey}).forEach(([name, value]) => body.append(name, value));
+    body.append('file', file);
+    const response = await fetch(`${M.cfg.wwwroot}/mod/academicsurvey/upload.php`, {method: 'POST', body});
+    const result = await response.json();
+    if (result.error) {
+        throw new Error(result.error);
+    }
+    return result.name;
+};
+
+/**
  * Start an app in its element on the page.
  *
  * @param {String} url Address of the script.
@@ -119,6 +147,7 @@ const start = async(url, isBuilder, getOptions) => {
             cmid,
             // The app shows errors itself, next to the content.
             call: (name, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${name}`, args}])[0]),
+            upload: (fields, file) => upload(cmid, fields, file),
             onContent: node => notifyFilterContentUpdated([node]),
             ...getOptions(element, `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}`),
         });
