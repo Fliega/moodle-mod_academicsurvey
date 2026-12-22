@@ -61,7 +61,7 @@ class mod_smartsurvey_generator extends testing_module_generator {
             'smartsurveyid' => $surveyid,
             'version_num' => $number,
             'status' => $status,
-            'schema_json' => json_encode(['schemaVersion' => 1, 'pages' => []]),
+            'schema_json' => file_get_contents(__DIR__ . '/../fixtures/survey.json'),
             'created_by' => $USER->id,
             'timecreated' => time(),
         ]);
@@ -69,6 +69,15 @@ class mod_smartsurvey_generator extends testing_module_generator {
             $DB->set_field('smartsurvey', 'active_version_id', $id, ['id' => $surveyid]);
         }
         return $DB->get_record('smartsurvey_versions', ['id' => $id], '*', MUST_EXIST);
+    }
+
+    /**
+     * Create a published version for Behat.
+     *
+     * @param array $data The ID of the survey as "surveyid".
+     */
+    public function create_published_version(array $data): void {
+        $this->create_version((int) $data['surveyid']);
     }
 
     /**

@@ -173,10 +173,40 @@ jobs:
         if: ${{ cancelled() }}
         run: exit 1
 
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Check types
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Check that dist/ is up to date
+        run: |
+          npm run build
+          if [ -n "$(git status --porcelain ../dist)" ]; then
+            git status --short ../dist
+            echo "dist/ does not match frontend/. Run npm run build and commit the result." >&2
+            exit 1
+          fi
+
   ci-result:
     name: ci-result
     if: always()
-    needs: [matrix, test]
+    needs: [matrix, test, frontend]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -184,8 +214,9 @@ jobs:
         env:
           MATRIX: ${{ needs.matrix.result }}
           RESULT: ${{ needs.test.result }}
+          FRONTEND: ${{ needs.frontend.result }}
         run: |
-          if [ "$MATRIX" != "success" ] || [ "$RESULT" != "success" ]; then
-            echo "CI result: matrix=$MATRIX test=$RESULT" >&2
+          if [ "$MATRIX" != "success" ] || [ "$RESULT" != "success" ] || [ "$FRONTEND" != "success" ]; then
+            echo "CI result: matrix=$MATRIX test=$RESULT frontend=$FRONTEND" >&2
             exit 1
           fi

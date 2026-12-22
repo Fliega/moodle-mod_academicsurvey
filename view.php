@@ -24,6 +24,7 @@
  */
 
 use mod_smartsurvey\local\survey;
+use mod_smartsurvey\output\frontend;
 use mod_smartsurvey\output\view_page;
 
 require(__DIR__ . '/../../config.php');
@@ -48,6 +49,12 @@ $event->trigger();
 (new completion_info($course))->set_module_viewed($survey->cm);
 
 $page = new view_page($survey, (int) $USER->id);
+// The script and the stylesheet have to be known before the header, when $OUTPUT is not a real renderer yet.
+$data = $page->export_for_template($PAGE->get_renderer('core'));
+if ($data['ready']) {
+    $PAGE->requires->css(frontend::url('smartsurvey.css'));
+    $PAGE->requires->js_call_amd('mod_smartsurvey/boot', 'init', [frontend::url('smartsurvey.js')->out(false)]);
+}
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('mod_smartsurvey/view', $page->export_for_template($OUTPUT));
+echo $OUTPUT->render_from_template('mod_smartsurvey/view', $data);
 echo $OUTPUT->footer();

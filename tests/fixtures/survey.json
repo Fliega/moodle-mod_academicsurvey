@@ -1,0 +1,222 @@
+{
+    "schemaVersion": 1,
+    "settings": {
+        "renderMode": "classic",
+        "allowModeSwitch": true,
+        "showProgressBar": true,
+        "autoSaveDrafts": true,
+        "sendReceipt": false
+    },
+    "hiddenVariables": [
+        {
+            "key": "source",
+            "source": "url_param",
+            "param": "src",
+            "default": "moodle"
+        },
+        {
+            "key": "cohort_name",
+            "source": "moodle_context",
+            "field": "user.cohort"
+        }
+    ],
+    "calculatedFields": [
+        {
+            "key": "satisfaction_index",
+            "formula": {
+                "+": [
+                    {
+                        "var": "q_content"
+                    },
+                    {
+                        "var": "q_support"
+                    }
+                ]
+            }
+        },
+        {
+            "key": "level",
+            "formula": {
+                "if": [
+                    {
+                        ">=": [
+                            {
+                                "var": "satisfaction_index"
+                            },
+                            15
+                        ]
+                    },
+                    "high",
+                    "low"
+                ]
+            }
+        }
+    ],
+    "pages": [
+        {
+            "id": "page_1",
+            "title": "Course Feedback",
+            "visibleIf": null,
+            "questions": [
+                {
+                    "key": "q_nps",
+                    "type": "nps",
+                    "label": "How likely are you to recommend {{course.fullname}}?",
+                    "helpText": "0 = Not at all likely, 10 = Extremely likely",
+                    "required": true,
+                    "config": {
+                        "min": 0,
+                        "max": 10
+                    }
+                },
+                {
+                    "key": "q_improve",
+                    "type": "multi_choice",
+                    "label": "What should we improve first?",
+                    "required": true,
+                    "randomizeOptions": true,
+                    "anchorLastOptions": [
+                        "other"
+                    ],
+                    "validation": {
+                        "minSelected": 1,
+                        "maxSelected": 2
+                    },
+                    "logic": {
+                        "visibleIf": {
+                            "<=": [
+                                {
+                                    "var": "q_nps"
+                                },
+                                6
+                            ]
+                        }
+                    },
+                    "options": [
+                        {
+                            "key": "pacing",
+                            "label": "Weekly pacing",
+                            "code": 1
+                        },
+                        {
+                            "key": "grading",
+                            "label": "Assignment feedback speed",
+                            "code": 2
+                        },
+                        {
+                            "key": "other",
+                            "label": "Other",
+                            "code": 99,
+                            "hasTextInput": true
+                        }
+                    ]
+                },
+                {
+                    "key": "q_why",
+                    "type": "long_text",
+                    "label": "You chose {{q_improve}}. Why?",
+                    "logic": {
+                        "visibleIf": {
+                            "!!": {
+                                "var": "q_improve"
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "page_2",
+            "visibleIf": {
+                "!=": [
+                    {
+                        "var": "q_nps"
+                    },
+                    null
+                ]
+            },
+            "questions": [
+                {
+                    "key": "q_content",
+                    "type": "slider",
+                    "label": "Content",
+                    "config": {
+                        "min": 0,
+                        "max": 10
+                    }
+                },
+                {
+                    "key": "q_support",
+                    "type": "slider",
+                    "label": "Support",
+                    "config": {
+                        "min": 0,
+                        "max": 10,
+                        "step": 0.5
+                    }
+                },
+                {
+                    "key": "q_grid",
+                    "type": "likert_matrix",
+                    "label": "Rate",
+                    "rows": [
+                        {
+                            "key": "room",
+                            "label": "Room"
+                        },
+                        {
+                            "key": "time",
+                            "label": "Time"
+                        }
+                    ],
+                    "options": [
+                        {
+                            "key": "good",
+                            "label": "Good"
+                        },
+                        {
+                            "key": "bad",
+                            "label": "Bad"
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "page_3",
+            "visibleIf": {
+                "==": [
+                    {
+                        "var": "level"
+                    },
+                    "high"
+                ]
+            },
+            "questions": [
+                {
+                    "key": "q_thanks",
+                    "type": "section_info",
+                    "label": "",
+                    "content": "<p>Thank you</p>"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "id": "act_low_nps",
+            "triggerIf": {
+                "<=": [
+                    {
+                        "var": "q_nps"
+                    },
+                    5
+                ]
+            },
+            "type": "moodle_message",
+            "targetRole": "editingteacher",
+            "subject": "Low course feedback alert in {{course.shortname}}",
+            "body": "A student submitted an NPS score of {{q_nps}}."
+        }
+    ]
+}

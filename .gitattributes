@@ -4,6 +4,11 @@
 *.png binary
 *.zip binary
 
+# Built files.
+amd/build/* linguist-generated -diff
+dist/* linguist-generated -diff
+frontend/package-lock.json linguist-generated -diff
+
 # Repository-only files stay out of release archives.
 .github/ export-ignore
 .gitattributes export-ignore

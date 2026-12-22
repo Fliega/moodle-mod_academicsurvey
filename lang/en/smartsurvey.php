@@ -58,6 +58,7 @@ $string['modulename_help'] = 'Ask students and staff for feedback, run course ev
 Submitting a survey can count towards activity completion and give a grade.';
 $string['modulename_summary'] = 'Run surveys, questionnaires and course evaluations, with names or anonymously.';
 $string['modulenameplural'] = 'SmartSurveys';
+$string['noplayer'] = 'This early version cannot show the questions yet.';
 $string['nosurveys'] = 'There are no surveys in this course.';
 $string['panel'] = 'Compare with other surveys';
 $string['panel:new'] = 'Yes, start a new group of surveys';

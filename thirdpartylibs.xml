@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<libraries>
+    <library>
+        <location>dist</location>
+        <name>React, React DOM and Scheduler</name>
+        <description>User interface library, part of the script that is built from frontend/.</description>
+        <version>19.3.1</version>
+        <license>MIT</license>
+        <repository>https://github.com/facebook/react</repository>
+        <copyrights>
+            <copyright>Meta Platforms, Inc. and affiliates</copyright>
+        </copyrights>
+    </library>
+    <library>
+        <location>dist/smartsurvey.css</location>
+        <name>Tailwind CSS</name>
+        <description>Generated utility classes, part of the stylesheet that is built from frontend/.</description>
+        <version>4.3.5</version>
+        <license>MIT</license>
+        <repository>https://github.com/tailwindlabs/tailwindcss</repository>
+        <copyrights>
+            <copyright>Tailwind Labs, Inc.</copyright>
+        </copyrights>
+    </library>
+</libraries>

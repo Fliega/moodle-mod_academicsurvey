@@ -6,8 +6,8 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** the foundation is there, but questions cannot be created or answered yet. Do not use it in real
-courses.
+**Early version (alpha):** the foundation and the logic are there, but questions cannot be created or answered yet. Do
+not use it in real courses.
 
 ## What it does so far
 
@@ -17,6 +17,9 @@ courses.
 - **Completion and grades:** submitting a survey can complete the activity and give the full grade.
 - **Backup, restore, duplication and course reset.**
 - **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
+
+- **Logic for questions:** twelve question types, conditions, calculated fields and placeholders. The server checks
+  everything the browser works out.
 
 ## Planned
 
@@ -57,6 +60,9 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 2. Visit *Site administration > Notifications*.
 
 Requires Moodle 4.5 LTS or later and PHP 8.2 or later. Uninstalling deletes all surveys and responses.
+
+The plugin makes no requests to other servers. The bundled libraries are listed in `thirdpartylibs.xml`, their licences are in
+`dist/licenses.md`.
 
 ## License
 

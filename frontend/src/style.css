@@ -1,0 +1,21 @@
+/*
+ * Tailwind without its global reset. All classes start with "ss:" and only work inside .smartsurvey-scope, so nothing else
+ * on the page changes. They are not in a cascade layer, because Bootstrap would win over them there.
+ */
+@layer theme;
+@import "tailwindcss/theme.css" layer(theme) prefix(ss);
+
+/* Colours follow the theme of the site, including its dark mode. */
+@theme inline {
+    --color-*: initial;
+    --color-surface: var(--bs-body-bg);
+    --color-raised: var(--bs-tertiary-bg);
+    --color-ink: var(--bs-body-color);
+    --color-muted: var(--bs-secondary-color);
+    --color-line: var(--bs-border-color);
+    --color-accent: var(--bs-primary);
+}
+
+.smartsurvey-scope {
+    @tailwind utilities;
+}

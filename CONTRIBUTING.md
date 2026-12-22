@@ -15,8 +15,9 @@ make a big difference.
    `lang/en/smartsurvey.php`, in alphabetical order.
 4. Add or update PHPUnit or Behat tests for what you changed.
 5. If you change `amd/src`, rebuild `amd/build` from your Moodle root with `npx grunt amd --root=mod/smartsurvey`.
-6. Update `CHANGELOG.md`, and `UPGRADING.md` if you change an API or the database.
-7. Open one pull request per change against `main`, with a descriptive title, and describe what it changes and how you
+6. If you change `frontend/`, rebuild `dist/` (see below) and commit it with your change.
+7. Update `CHANGELOG.md`, and `UPGRADING.md` if you change an API or the database.
+8. Open one pull request per change against `main`, with a descriptive title, and describe what it changes and how you
    tested it.
 
 Only the repository owner merges pull requests (squash), once CI passes.
@@ -33,6 +34,26 @@ From your Moodle root, after setting up PHPUnit and Behat as described on moodle
 vendor/bin/phpunit --testsuite mod_smartsurvey_testsuite
 php admin/tool/behat/cli/run.php --tags=@mod_smartsurvey
 ```
+
+## Working on the app
+
+The page for answering is a React app in `frontend/`. You need Node.js 22 or later.
+
+```
+cd frontend
+npm ci
+npm run typecheck
+npm test
+npm run build
+```
+
+`npm run dev` builds again after every change. `version.php` has to change for browsers to load a new build.
+
+Conditions, calculated fields and answers are worked out twice: in the browser (`frontend/src/engine`) and on the server
+(`classes/local/logic`). Both have to give the same results, so change both, and add a case to `tests/fixtures/engine`, which
+the tests of both use.
+
+If you update a bundled library, change its version in `thirdpartylibs.xml` too.
 
 ## Code of conduct
 

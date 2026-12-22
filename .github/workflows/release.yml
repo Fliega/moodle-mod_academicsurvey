@@ -48,8 +48,8 @@ jobs:
           PLUGIN: ${{ steps.version.outputs.plugin }}
           ZIPNAME: ${{ steps.version.outputs.component }}-v${{ steps.version.outputs.release }}.zip
         run: |
-          mkdir -p dist
-          git archive --format=zip --prefix="$PLUGIN/" -o "dist/$ZIPNAME" HEAD
+          mkdir -p release
+          git archive --format=zip --prefix="$PLUGIN/" -o "release/$ZIPNAME" HEAD
 
       - name: Extract release notes
         if: steps.version.outputs.exists == 'false'
@@ -60,9 +60,9 @@ jobs:
             $0 == "## " ver { found = 1; next }
             found && /^## / { exit }
             found { print }
-          ' CHANGELOG.md > dist/notes.md
-          if [ ! -s dist/notes.md ]; then
-            echo "Release $RELEASE." > dist/notes.md
+          ' CHANGELOG.md > release/notes.md
+          if [ ! -s release/notes.md ]; then
+            echo "Release $RELEASE." > release/notes.md
           fi
 
       - name: Tag and publish release
@@ -81,7 +81,7 @@ jobs:
           tag="v$RELEASE"
           git tag -a "$tag" -m "Release $RELEASE"
           git push origin "$tag"
-          gh release create "$tag" "dist/$ZIPNAME" --title "$tag" --notes-file dist/notes.md $prerelease
+          gh release create "$tag" "release/$ZIPNAME" --title "$tag" --notes-file release/notes.md $prerelease
 
   cleanup-branches:
     runs-on: ubuntu-24.04
