@@ -44,16 +44,21 @@ final class small_groups {
      * Which groups can be shown, if everybody is in exactly one of them. Empty groups can always be.
      *
      * @param int[] $sizes Number of people by key of the group.
-     * @param int $limit Smallest group to show.
+     * @param int|int[] $limit Smallest group to show, for all or by key of the group.
      * @return bool[] By key of the group.
      */
-    public static function visible(array $sizes, int $limit): array {
-        $hidden = array_filter($sizes, static fn(int $size): bool => $size > 0 && $size < $limit);
+    public static function visible(array $sizes, int|array $limit): array {
+        $limits = is_array($limit) ? $limit : array_fill_keys(array_keys($sizes), $limit);
+        $hidden = array_filter(
+            $sizes,
+            static fn(int $size, int|string $key): bool => $size > 0 && $size < $limits[$key],
+            ARRAY_FILTER_USE_BOTH
+        );
         if ($hidden) {
             $others = array_filter(array_diff_key($sizes, $hidden));
             asort($others);
             foreach ($others as $key => $size) {
-                if (count($hidden) > 1 && array_sum($hidden) >= $limit) {
+                if (self::is_enough($hidden, $limits)) {
                     break;
                 }
                 $hidden[$key] = $size;
@@ -64,6 +69,30 @@ final class small_groups {
             $visible[$key] = !isset($hidden[$key]);
         }
         return $visible;
+    }
+
+    /**
+     * Whether the total of all groups can be shown next to the visible ones. If not even all groups together are enough to hide
+     * the small ones, the total would show them.
+     *
+     * @param int[] $sizes Number of people by key of the group.
+     * @param int[] $limits Smallest group to show by key of the group.
+     * @return bool
+     */
+    public static function is_total_visible(array $sizes, array $limits): bool {
+        $hidden = array_diff_key($sizes, array_filter(self::visible($sizes, $limits)));
+        return !$hidden || self::is_enough($hidden, $limits);
+    }
+
+    /**
+     * Whether hidden groups protect each other.
+     *
+     * @param int[] $hidden Number of people by key of the group.
+     * @param int[] $limits Smallest group to show by key of the group.
+     * @return bool
+     */
+    private static function is_enough(array $hidden, array $limits): bool {
+        return count($hidden) > 1 && array_sum($hidden) >= max(array_intersect_key($limits, $hidden));
     }
 
     /**

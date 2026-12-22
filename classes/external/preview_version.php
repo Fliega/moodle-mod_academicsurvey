@@ -21,11 +21,13 @@ use core_external\external_single_structure;
 use core_external\external_value;
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\browser_definition;
+use mod_academicsurvey\local\builder;
 use mod_academicsurvey\local\draft_mode;
 use mod_academicsurvey\local\person_context;
 use mod_academicsurvey\local\persona;
 use mod_academicsurvey\local\schema\definition;
 use mod_academicsurvey\local\schema\validator;
+use mod_academicsurvey\local\translations;
 
 /**
  * Service that prepares questions for a test, as somebody with a certain role and group would get them. Stores nothing.
@@ -80,7 +82,9 @@ final class preview_version extends builder_service {
         $definition = definition::from_json($args['survey']);
         $persona = persona::create($activity, $args['roleid'], $args['groupid']);
         $person = new person_context($activity, (int) $USER->id, $persona);
-        $data = browser_definition::export($definition, $activity);
+        // As far as the translations fit the unsaved questions.
+        $version = (int) (new builder($activity))->version()?->id;
+        $data = browser_definition::export(translations::localize($definition, $version), $activity);
         return get_bootstrap_data::encode([
             'versionid' => 0,
             'survey' => $data,

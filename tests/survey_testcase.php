@@ -23,6 +23,7 @@ use mod_academicsurvey\local\answer_input;
 use mod_academicsurvey\local\attempt;
 use mod_academicsurvey\local\schema\definition;
 use mod_academicsurvey\local\survey;
+use mod_academicsurvey\local\template_bank;
 use mod_academicsurvey\local\uploads;
 
 /**
@@ -192,6 +193,34 @@ abstract class survey_testcase extends \advanced_testcase {
      */
     protected function answers(survey $survey, array $answers): answer_input {
         return new answer_input((int) $survey->record->active_version_id, json_encode($answers), 100, []);
+    }
+
+    /**
+     * Create a template.
+     *
+     * @param array $data Title, category and is_locked.
+     * @param array|null $definition Questions, or null for those in tests/fixtures/survey.json.
+     * @return \stdClass Record.
+     */
+    protected function create_template(array $data = [], ?array $definition = null): \stdClass {
+        global $USER;
+        $survey = $this->create_survey(['name' => 'Source'], false);
+        $this->generator->create_version($survey->id(), 'draft', $definition);
+        $data = (object) ($data + ['title' => 'Evaluation', 'category' => 'Courses', 'is_locked' => 0]);
+        return template_bank::get(['id' => template_bank::create($survey, $data, (int) $USER->id)]);
+    }
+
+    /**
+     * Add an empty language to the site.
+     *
+     * @param string $code Code of the language.
+     */
+    protected function install_language(string $code): void {
+        global $CFG;
+        check_dir_exists("$CFG->langotherroot/$code");
+        $content = '<?php $string[\'thislanguage\'] = \'' . $code . '\';';
+        file_put_contents("$CFG->langotherroot/$code/langconfig.php", $content);
+        get_string_manager()->reset_caches();
     }
 
     /**

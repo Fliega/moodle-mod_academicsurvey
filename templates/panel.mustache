@@ -1,0 +1,131 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_academicsurvey/panel
+
+    What has changed between two surveys that the same people have answered.
+
+    Context variables required for this template:
+    * cmid - ID of the course module.
+    * single - Whether there is no other survey to compare.
+    * from, to - Surveys to choose from, each with value, name and selected.
+    * fromname, toname - Names of the chosen surveys.
+    * same - Whether the same survey was chosen twice.
+    * limit - Smallest group.
+    * few - Whether too few people have answered both.
+    * people - Number of people who have answered both.
+    * noitems - Whether the surveys have no questions in common.
+    * items - Results of the questions.
+
+    Example context (json):
+    {
+        "cmid": 5,
+        "single": false,
+        "from": [{"value": "5", "name": "Before", "selected": true}, {"value": "6", "name": "After", "selected": false}],
+        "to": [{"value": "5", "name": "Before", "selected": false}, {"value": "6", "name": "After", "selected": true}],
+        "fromname": "Before",
+        "toname": "After",
+        "same": false,
+        "limit": 5,
+        "few": false,
+        "people": 20,
+        "noitems": false,
+        "items": [{
+            "label": "How confident are you?",
+            "question": "q_1",
+            "hidden": false,
+            "people": 20,
+            "number": {
+                "before": "4.0",
+                "after": "6.5",
+                "change": "+2.5",
+                "directions": [{"name": "Higher", "size": 15}, {"name": "The same", "size": 5}]
+            }
+        }, {
+            "label": "Do you like maths?",
+            "question": "q_2",
+            "hidden": false,
+            "people": 20,
+            "options": [{"label": "Yes", "before": "50 %", "after": "75 %"}]
+        }]
+    }
+}}
+<div class="academicsurvey-scope">
+    {{#single}}<div class="alert alert-info">{{#str}}panel:single, mod_academicsurvey{{/str}}</div>{{/single}}
+    {{^single}}
+        <p>{{#str}}panel:intro, mod_academicsurvey{{/str}}</p>
+        <form method="get" action="{{config.wwwroot}}/mod/academicsurvey/panel.php" class="mb-4">
+            <input type="hidden" name="id" value="{{cmid}}">
+            <label class="form-label" for="academicsurvey-from">{{#str}}panel:from, mod_academicsurvey{{/str}}</label>
+            <select class="form-select mb-2" id="academicsurvey-from" name="from">
+                {{#from}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/from}}
+            </select>
+            <label class="form-label" for="academicsurvey-to">{{#str}}panel:to, mod_academicsurvey{{/str}}</label>
+            <select class="form-select mb-2" id="academicsurvey-to" name="to">
+                {{#to}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/to}}
+            </select>
+            <button type="submit" class="btn btn-secondary">{{#str}}panel:compare, mod_academicsurvey{{/str}}</button>
+        </form>
+        {{#same}}<div class="alert alert-info">{{#str}}panel:same_survey, mod_academicsurvey{{/str}}</div>{{/same}}
+        {{#few}}<div class="alert alert-info">{{#str}}panel:few, mod_academicsurvey, {{limit}}{{/str}}</div>{{/few}}
+        {{#people}}<p>{{#str}}panel:people, mod_academicsurvey, {{people}}{{/str}}</p>{{/people}}
+        {{#noitems}}<div class="alert alert-info">{{#str}}panel:noitems, mod_academicsurvey{{/str}}</div>{{/noitems}}
+        {{#items}}
+            <section class="mb-4" data-academicsurvey-panel="{{question}}">
+                <h4>{{label}}</h4>
+                {{#hidden}}<p>{{#str}}panel:hidden, mod_academicsurvey{{/str}}</p>{{/hidden}}
+                {{^hidden}}
+                    <p class="mb-2">{{#str}}benchmark:answered, mod_academicsurvey, {{people}}{{/str}}</p>
+                    <div class="table-responsive" tabindex="0" role="region" aria-label="{{label}}">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">{{#str}}report:answer, mod_academicsurvey{{/str}}</th>
+                                    <th scope="col">{{fromname}}</th>
+                                    <th scope="col">{{toname}}</th>
+                                    {{#number}}<th scope="col">{{#str}}panel:change, mod_academicsurvey{{/str}}</th>{{/number}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{#number}}
+                                    <tr>
+                                        <th scope="row">{{#str}}report:mean, mod_academicsurvey{{/str}}</th>
+                                        <td>{{before}}</td>
+                                        <td>{{after}}</td>
+                                        <td>{{change}}</td>
+                                    </tr>
+                                {{/number}}
+                                {{#options}}
+                                    <tr>
+                                        <th scope="row">{{label}}</th>
+                                        <td>{{before}}</td>
+                                        <td>{{after}}</td>
+                                    </tr>
+                                {{/options}}
+                            </tbody>
+                        </table>
+                    </div>
+                    {{#number}}
+                        <ul class="list-unstyled mb-0">
+                            {{#directions}}<li>{{name}}: {{size}}</li>{{/directions}}
+                        </ul>
+                    {{/number}}
+                {{/hidden}}
+            </section>
+        {{/items}}
+    {{/single}}
+</div>

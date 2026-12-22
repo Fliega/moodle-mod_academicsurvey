@@ -1,0 +1,134 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_academicsurvey/translate
+
+    Page for translating the texts of a survey.
+
+    Context variables required for this template:
+    * cmid - ID of the course module.
+    * notexts - Whether the survey has no questions yet.
+    * isdraft - Whether the translations belong to a draft.
+    * list - Languages with translations and other languages of the site, if no language is chosen.
+    * editor - Texts with their translations, if a language is chosen.
+
+    Example context (json):
+    {
+        "cmid": 5,
+        "notexts": false,
+        "isdraft": true,
+        "list": {
+            "languages": [{"name": "Deutsch (de)", "url": "https://example.com/mod/academicsurvey/translate.php?id=5&lang=de", "done": "3 of 9 texts"}],
+            "empty": false,
+            "others": [{"value": "fr", "name": "Français (fr)", "selected": false}],
+            "hasothers": true
+        },
+        "editor": {
+            "lang": "de",
+            "htmllang": "de",
+            "langname": "Deutsch (de)",
+            "sesskey": "abc",
+            "haserrors": false,
+            "groups": [{
+                "name": "q_1",
+                "locked": false,
+                "texts": [{
+                    "id": "0123456789abcdef",
+                    "source": "How was it?",
+                    "value": "",
+                    "old": "Wie ist es?",
+                    "error": "",
+                    "long": false,
+                    "limit": 2000,
+                    "locked": false
+                }]
+            }]
+        }
+    }
+}}
+<div class="academicsurvey-scope">
+    {{#notexts}}<div class="alert alert-info">{{#str}}translation:notexts, mod_academicsurvey{{/str}}</div>{{/notexts}}
+    {{^notexts}}
+        <p>{{#str}}translation:intro, mod_academicsurvey{{/str}}</p>
+        <p>
+            {{#isdraft}}{{#str}}translation:draft, mod_academicsurvey{{/str}}{{/isdraft}}
+            {{^isdraft}}{{#str}}translation:live, mod_academicsurvey{{/str}}{{/isdraft}}
+        </p>
+        {{#list}}
+            {{#empty}}<p>{{#str}}translation:none, mod_academicsurvey{{/str}}</p>{{/empty}}
+            <ul class="list-unstyled">
+                {{#languages}}
+                    <li class="mb-2">
+                        {{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}: {{done}}
+                    </li>
+                {{/languages}}
+            </ul>
+            {{#hasothers}}
+                <form method="get" action="{{config.wwwroot}}/mod/academicsurvey/translate.php">
+                    <input type="hidden" name="id" value="{{cmid}}">
+                    <label class="form-label" for="academicsurvey-lang">{{#str}}translation:add, mod_academicsurvey{{/str}}</label>
+                    <select class="form-select mb-2" id="academicsurvey-lang" name="lang">
+                        {{#others}}<option value="{{value}}">{{name}}</option>{{/others}}
+                    </select>
+                    <button type="submit" class="btn btn-secondary">{{#str}}translation:start, mod_academicsurvey{{/str}}</button>
+                </form>
+            {{/hasothers}}
+        {{/list}}
+        {{#editor}}
+            <h4>{{langname}}</h4>
+            {{#haserrors}}
+                <div class="alert alert-danger" role="alert">{{#str}}translation:errors, mod_academicsurvey{{/str}}</div>
+            {{/haserrors}}
+            <form method="post" action="{{config.wwwroot}}/mod/academicsurvey/translate.php" autocomplete="off">
+                <input type="hidden" name="id" value="{{cmid}}">
+                <input type="hidden" name="lang" value="{{lang}}">
+                <input type="hidden" name="save" value="1">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                {{#groups}}
+                    <fieldset class="card card-body mb-3">
+                        <legend class="h5">{{name}}</legend>
+                        {{#locked}}<p>{{#str}}translation:locked, mod_academicsurvey{{/str}}</p>{{/locked}}
+                        {{#texts}}
+                            <div class="mb-3">
+                                <label class="form-label text-break" for="academicsurvey-{{id}}">{{source}}</label>
+                                {{#long}}
+                                    <textarea class="form-control {{#error}}is-invalid{{/error}}" id="academicsurvey-{{id}}"
+                                        name="texts[{{id}}]" rows="4" lang="{{htmllang}}" dir="auto" maxlength="{{limit}}"
+                                        {{#error}}aria-invalid="true"{{/error}} aria-describedby="academicsurvey-{{id}}-help"
+                                        {{#locked}}disabled{{/locked}}>{{value}}</textarea>
+                                {{/long}}
+                                {{^long}}
+                                    <input type="text" class="form-control {{#error}}is-invalid{{/error}}" id="academicsurvey-{{id}}"
+                                        name="texts[{{id}}]" value="{{value}}" lang="{{htmllang}}" dir="auto" maxlength="{{limit}}"
+                                        {{#error}}aria-invalid="true"{{/error}} aria-describedby="academicsurvey-{{id}}-help"
+                                        {{#locked}}disabled{{/locked}}>
+                                {{/long}}
+                                <div id="academicsurvey-{{id}}-help">
+                                    {{#error}}<span class="text-danger">{{error}}</span>{{/error}}
+                                    {{#old}}{{#str}}translation:old, mod_academicsurvey{{/str}} <span lang="{{htmllang}}">{{old}}</span>{{/old}}
+                                </div>
+                            </div>
+                        {{/texts}}
+                    </fieldset>
+                {{/groups}}
+                <input type="hidden" name="complete" value="1">
+                <button type="submit" class="btn btn-primary">{{#str}}savechanges{{/str}}</button>
+                <a class="btn btn-secondary" href="{{config.wwwroot}}/mod/academicsurvey/translate.php?id={{cmid}}">{{#str}}cancel{{/str}}</a>
+            </form>
+        {{/editor}}
+    {{/notexts}}
+</div>

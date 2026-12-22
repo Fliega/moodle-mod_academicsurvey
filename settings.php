@@ -25,6 +25,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$ADMIN->add('courses', new admin_externalpage(
+    'mod_academicsurvey_templates',
+    new lang_string('templates:site', 'mod_academicsurvey'),
+    new moodle_url('/mod/academicsurvey/templates.php'),
+    'mod/academicsurvey:managetemplates'
+));
+
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configcheckbox(
         'mod_academicsurvey/webhooks',

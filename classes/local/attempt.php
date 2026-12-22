@@ -109,7 +109,7 @@ final class attempt {
         $names = array_map('strval', array_keys($stored));
         $known = array_filter($names, fn(string $name): bool => isset($definition->questions[explode(':', $name)[0]]));
         $person = new person_context($this->survey, $this->userid);
-        $survey = browser_definition::export($definition, $this->survey);
+        $survey = browser_definition::export(translations::localize($definition, $versionid), $this->survey);
         return [
             'versionid' => $versionid,
             'survey' => $survey,

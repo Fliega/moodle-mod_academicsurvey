@@ -154,6 +154,51 @@ final class images {
     }
 
     /**
+     * Copy the images of questions to a template.
+     *
+     * @param definition $definition Questions.
+     * @param int $templateid ID of the template.
+     */
+    public function copy_to_template(definition $definition, int $templateid): void {
+        $from = [$this->survey->context->id, self::AREA, 0];
+        self::copy($definition, $from, [SYSCONTEXTID, template_bank::AREA, $templateid]);
+    }
+
+    /**
+     * Copy the images of a template to the survey.
+     *
+     * @param definition $definition Questions of the template.
+     * @param int $templateid ID of the template.
+     */
+    public function copy_from_template(definition $definition, int $templateid): void {
+        $to = [$this->survey->context->id, self::AREA, 0];
+        self::copy($definition, [SYSCONTEXTID, template_bank::AREA, $templateid], $to);
+    }
+
+    /**
+     * Copy images from one area to another.
+     *
+     * @param definition $definition Questions with the images.
+     * @param array $from Context, area and item.
+     * @param array $to Context, area and item.
+     * @throws \moodle_exception If an image is missing.
+     */
+    private static function copy(definition $definition, array $from, array $to): void {
+        $storage = get_file_storage();
+        $time = \core\di::get(\core\clock::class)->time();
+        foreach (array_unique(self::names($definition)) as $name) {
+            $file = $storage->get_file($from[0], self::COMPONENT, $from[1], $from[2], '/', clean_param($name, PARAM_FILE));
+            if (!$file) {
+                throw new \moodle_exception('error:templateproblems', 'mod_academicsurvey');
+            }
+            if (!$storage->file_exists($to[0], self::COMPONENT, $to[1], $to[2], '/', $name)) {
+                $target = ['contextid' => $to[0], 'filearea' => $to[1], 'itemid' => $to[2]];
+                $storage->create_file_from_storedfile($target + ['timecreated' => $time, 'timemodified' => $time], $file);
+            }
+        }
+    }
+
+    /**
      * Images that questions use.
      *
      * @param definition $definition Questions.

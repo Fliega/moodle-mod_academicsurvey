@@ -32,6 +32,12 @@ require_once(__DIR__ . '/../survey_testcase.php');
 #[CoversClass(response_submitted::class)]
 #[CoversClass(report_exported::class)]
 #[CoversClass(report_viewed::class)]
+#[CoversClass(template_created::class)]
+#[CoversClass(template_deleted::class)]
+#[CoversClass(template_event::class)]
+#[CoversClass(template_report_viewed::class)]
+#[CoversClass(template_updated::class)]
+#[CoversClass(translation_updated::class)]
 #[CoversClass(version_published::class)]
 /**
  * Tests for the events.
@@ -45,6 +51,12 @@ require_once(__DIR__ . '/../survey_testcase.php');
  * @covers     \mod_academicsurvey\event\response_submitted
  * @covers     \mod_academicsurvey\event\report_exported
  * @covers     \mod_academicsurvey\event\report_viewed
+ * @covers     \mod_academicsurvey\event\template_created
+ * @covers     \mod_academicsurvey\event\template_deleted
+ * @covers     \mod_academicsurvey\event\template_event
+ * @covers     \mod_academicsurvey\event\template_report_viewed
+ * @covers     \mod_academicsurvey\event\template_updated
+ * @covers     \mod_academicsurvey\event\translation_updated
  * @covers     \mod_academicsurvey\event\version_published
  */
 final class events_test extends survey_testcase {
@@ -129,5 +141,32 @@ final class events_test extends survey_testcase {
         $context = \context_course::instance($this->course->id);
         $list = $this->trigger(course_module_instance_list_viewed::create(['context' => $context]));
         $this->assertEquals($this->course->id, $list->courseid);
+    }
+
+    /**
+     * Changes of templates are logged, and who looks at results of all courses.
+     */
+    public function test_templates(): void {
+        $data = ['context' => \context_system::instance(), 'objectid' => 7];
+        $classes = [template_created::class, template_updated::class, template_deleted::class, template_report_viewed::class];
+        foreach ($classes as $class) {
+            $event = $this->trigger($class::create($data));
+            $this->assertNotEmpty($class::get_name());
+            $this->assertStringContainsString("'7'", $event->get_description());
+            $this->assertStringContainsString('/mod/academicsurvey/template', $event->get_url()->out(false));
+        }
+        $this->assertSame('r', $event->crud);
+    }
+
+    /**
+     * Changes of translations name the language.
+     */
+    public function test_translation_updated(): void {
+        $data = ['context' => $this->create_survey()->context, 'objectid' => 7, 'other' => ['lang' => 'de']];
+        $event = $this->trigger(translation_updated::create($data));
+        $this->assertNotEmpty(translation_updated::get_name());
+        $this->assertStringContainsString("'de'", $event->get_description());
+        $this->assertStringContainsString('/mod/academicsurvey/translate.php', $event->get_url()->out(false));
+        $this->assertFalse(translation_updated::get_other_mapping());
     }
 }

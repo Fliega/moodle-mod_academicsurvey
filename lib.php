@@ -353,12 +353,13 @@ function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $fo
 }
 
 /**
- * Add the pages for editing questions and for results to the navigation of the activity.
+ * Add the pages for questions, results, translations and templates to the navigation of the activity.
  *
  * @param settings_navigation $settings Navigation.
  * @param navigation_node $node Node of the activity.
  */
 function academicsurvey_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
+    global $DB;
     $cm = $settings->get_page()->cm;
     if ($cm && has_capability('mod/academicsurvey:build', $cm->context)) {
         $url = new moodle_url('/mod/academicsurvey/build.php', ['id' => $cm->id]);
@@ -369,5 +370,33 @@ function academicsurvey_extend_settings_navigation(settings_navigation $settings
         $url = new moodle_url('/mod/academicsurvey/report.php', ['id' => $cm->id]);
         $text = get_string('results', 'mod_academicsurvey');
         $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_report');
+        if ($DB->record_exists_select('academicsurvey', 'id = ? AND panel_uuid IS NOT NULL', [$cm->instance])) {
+            $url = new moodle_url('/mod/academicsurvey/panel.php', ['id' => $cm->id]);
+            $text = get_string('panel:title', 'mod_academicsurvey');
+            $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_panel');
+        }
+    }
+    if ($cm && has_capability('mod/academicsurvey:build', $cm->context)) {
+        foreach (['translations' => 'translate.php', 'templates' => 'surveytemplate.php'] as $name => $file) {
+            $url = new moodle_url("/mod/academicsurvey/$file", ['id' => $cm->id]);
+            $text = get_string($name, 'mod_academicsurvey');
+            $node->add($text, $url, navigation_node::TYPE_SETTING, null, "mod_academicsurvey_$name");
+        }
+    }
+}
+
+/**
+ * Add the templates of the site to the navigation of course categories, where managers without access to the administration of
+ * the site can find them.
+ *
+ * @param navigation_node $node Node of the category.
+ * @param context $context Context of the category.
+ */
+function academicsurvey_extend_navigation_category_settings(navigation_node $node, context $context): void {
+    $capabilities = ['mod/academicsurvey:managetemplates', 'mod/academicsurvey:viewglobalreports'];
+    if (has_any_capability($capabilities, context_system::instance())) {
+        $url = new moodle_url('/mod/academicsurvey/templates.php');
+        $text = get_string('templates:site', 'mod_academicsurvey');
+        $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_templates');
     }
 }

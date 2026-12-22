@@ -61,4 +61,9 @@ foreach (get_all_instances_in_course('academicsurvey', $course) as $survey) {
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('modulenameplural', 'mod_academicsurvey'));
 echo $table->data ? html_writer::table($table) : $OUTPUT->notification(get_string('nosurveys', 'mod_academicsurvey'), 'info');
+$capabilities = ['mod/academicsurvey:managetemplates', 'mod/academicsurvey:viewglobalreports'];
+if (has_any_capability($capabilities, context_system::instance())) {
+    $url = new moodle_url('/mod/academicsurvey/templates.php');
+    echo html_writer::tag('p', html_writer::link($url, get_string('templates:site', 'mod_academicsurvey')));
+}
 echo $OUTPUT->footer();

@@ -2,6 +2,19 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.9.0
+
+- New field `translations_json` in `academicsurvey_templates`.
+- `academicsurvey_translations` holds an object for each language: paths of texts, each with the original as `source` and the
+  translation as `text`. Only `mod_academicsurvey\local\translations` writes it. New drafts copy the translations of the
+  published version.
+- New file area `template` in the context of the site for images of templates. Nobody can download from it.
+- New pages `templates.php`, `edittemplate.php`, `deploy.php`, `templatereport.php`, `surveytemplate.php`, `translate.php` and
+  `panel.php`.
+- New service `bulk_deploy` and ad hoc task `deploy_template`, one for each course.
+- New events `template_created`, `template_updated`, `template_deleted`, `template_report_viewed` and `translation_updated`.
+- `small_groups::visible()` also accepts a limit for each group.
+
 ## 0.8.0
 
 - New fields: `remindbefore` and `timereminded` in `academicsurvey`, `page_id` in `academicsurvey_quotas`, `counted_quotas` and

@@ -64,6 +64,19 @@ final class small_groups_test extends \basic_testcase {
     }
 
     /**
+     * Groups can have limits of their own. The total stays hidden if it shows a small group.
+     */
+    public function test_limits(): void {
+        $sizes = ['a' => 3, 'b' => 9, 'c' => 4];
+        $visible = small_groups::visible($sizes, ['a' => 5, 'b' => 2, 'c' => 2]);
+        $this->assertSame(['a' => false, 'b' => true, 'c' => false], $visible);
+        $this->assertTrue(small_groups::is_total_visible($sizes, ['a' => 5, 'b' => 2, 'c' => 2]));
+        $this->assertFalse(small_groups::is_total_visible(['a' => 3], ['a' => 5]));
+        $this->assertFalse(small_groups::is_total_visible(['a' => 1, 'b' => 2], ['a' => 5, 'b' => 1]));
+        $this->assertTrue(small_groups::is_total_visible(['a' => 6], ['a' => 5]));
+    }
+
+    /**
      * Whatever is hidden together is always large enough, so subtracting never leads to fewer people.
      */
     public function test_differences(): void {

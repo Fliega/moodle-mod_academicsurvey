@@ -85,5 +85,15 @@ function xmldb_academicsurvey_upgrade($oldversion): bool {
         upgrade_mod_savepoint(true, 2026122207, 'academicsurvey');
     }
 
+    if ($oldversion < 2026122208) {
+        $table = new xmldb_table('academicsurvey_templates');
+        $field = new xmldb_field('translations_json', XMLDB_TYPE_TEXT, null, null, null, null, null, 'schema_json');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+
+        upgrade_mod_savepoint(true, 2026122208, 'academicsurvey');
+    }
+
     return true;
 }

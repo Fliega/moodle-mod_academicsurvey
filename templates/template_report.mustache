@@ -1,0 +1,148 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template mod_academicsurvey/template_report
+
+    Results of a template across courses.
+
+    Context variables required for this template:
+    * id - ID of the template.
+    * title - Title of the template.
+    * surveys - Number of surveys.
+    * published - Number of surveys with published questions.
+    * choices - Questions to choose from, each with value, name and selected.
+    * questions - Results of all questions, if none is chosen.
+    * comparison - Results of each survey for the chosen question.
+    * drafts - Surveys without published questions, each with course, survey and surveyurl.
+
+    Example context (json):
+    {
+        "id": 3,
+        "title": "End of term",
+        "surveys": 2,
+        "published": 1,
+        "choices": [{"value": "", "name": "All questions", "selected": true}, {"value": "q_1", "name": "Pace?", "selected": false}],
+        "questions": [{
+            "label": "Pace?",
+            "url": "https://example.com/mod/academicsurvey/templatereport.php?id=3&item=q_1",
+            "hidden": false,
+            "answered": 40,
+            "value": "",
+            "options": [{"label": "Too fast", "share": "25", "width": 25}]
+        }],
+        "comparison": {
+            "label": "Pace?",
+            "columns": ["Too fast"],
+            "total": {"hidden": false, "answered": 40, "values": ["25 %"]},
+            "rows": [{
+                "course": "Biology",
+                "survey": "Evaluation",
+                "surveyurl": "https://example.com/mod/academicsurvey/view.php?id=7",
+                "hidden": true,
+                "span": 2
+            }],
+            "empty": false,
+            "leftout": 1
+        },
+        "drafts": [{"course": "Physics", "survey": "Evaluation", "surveyurl": "https://example.com/mod/academicsurvey/view.php?id=8"}]
+    }
+}}
+<div class="academicsurvey-scope">
+    <p>{{#str}}benchmark:surveys, mod_academicsurvey, { "surveys": {{surveys}}, "published": {{published}} }{{/str}}</p>
+    <form method="get" action="{{config.wwwroot}}/mod/academicsurvey/templatereport.php" class="mb-4">
+        <input type="hidden" name="id" value="{{id}}">
+        <label class="form-label" for="academicsurvey-item">{{#str}}benchmark:choose, mod_academicsurvey{{/str}}</label>
+        <select class="form-select mb-2" id="academicsurvey-item" name="item">
+            {{#choices}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{name}}</option>{{/choices}}
+        </select>
+        <button type="submit" class="btn btn-secondary">{{#str}}show{{/str}}</button>
+    </form>
+    {{#questions}}
+        <section class="mb-4" data-academicsurvey-benchmark="{{label}}">
+            <h4>{{label}}</h4>
+            {{#hidden}}<p>{{#str}}benchmark:hidden, mod_academicsurvey{{/str}}</p>{{/hidden}}
+            {{^hidden}}
+                <p class="mb-2">{{#str}}benchmark:answered, mod_academicsurvey, {{answered}}{{/str}} {{value}}</p>
+                {{#options.0}}
+                    <table class="academicsurvey-chart mb-2">
+                        <caption class="visually-hidden sr-only">{{label}}</caption>
+                        <thead class="visually-hidden sr-only">
+                            <tr>
+                                <th scope="col">{{#str}}report:answer, mod_academicsurvey{{/str}}</th>
+                                <th scope="col" colspan="2">{{#str}}report:share, mod_academicsurvey{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                {{/options.0}}
+                {{#options}}
+                            <tr>
+                                <th scope="row">{{label}}</th>
+                                <td class="academicsurvey-bar"><div style="width: {{width}}%"></div></td>
+                                <td class="academicsurvey-figure">{{share}} %</td>
+                            </tr>
+                {{/options}}
+                {{#options.0}}
+                        </tbody>
+                    </table>
+                {{/options.0}}
+                <a href="{{url}}">{{#str}}benchmark:compare, mod_academicsurvey{{/str}}<span
+                    class="visually-hidden sr-only">: {{label}}</span></a>
+            {{/hidden}}
+        </section>
+    {{/questions}}
+    {{#comparison}}
+        <h4>{{label}}</h4>
+        {{#empty}}<p>{{#str}}benchmark:noanswers, mod_academicsurvey{{/str}}</p>{{/empty}}
+        {{^empty}}
+            <div class="table-responsive" tabindex="0" role="region" aria-label="{{label}}">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}}course{{/str}}</th>
+                            <th scope="col">{{#str}}report:people, mod_academicsurvey{{/str}}</th>
+                            {{#columns}}<th scope="col">{{.}}</th>{{/columns}}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#total}}
+                            <tr>
+                                <th scope="row">{{#str}}benchmark:total, mod_academicsurvey{{/str}}</th>
+                                {{#hidden}}<td colspan="{{span}}">{{#str}}report:hidden, mod_academicsurvey{{/str}}</td>{{/hidden}}
+                                {{^hidden}}<td>{{answered}}</td>{{#values}}<td>{{.}}</td>{{/values}}{{/hidden}}
+                            </tr>
+                        {{/total}}
+                        {{#rows}}
+                            <tr>
+                                <th scope="row">{{course}}: <a href="{{surveyurl}}">{{survey}}</a></th>
+                                {{#hidden}}<td colspan="{{span}}">{{#str}}report:hidden, mod_academicsurvey{{/str}}</td>{{/hidden}}
+                                {{^hidden}}<td>{{answered}}</td>{{#values}}<td>{{.}}</td>{{/values}}{{/hidden}}
+                            </tr>
+                        {{/rows}}
+                    </tbody>
+                </table>
+            </div>
+            <p>{{#str}}benchmark:note, mod_academicsurvey{{/str}}</p>
+        {{/empty}}
+        {{#leftout}}<p>{{#str}}benchmark:leftout, mod_academicsurvey, {{leftout}}{{/str}}</p>{{/leftout}}
+    {{/comparison}}
+    {{#drafts.0}}
+        <h4>{{#str}}benchmark:drafts, mod_academicsurvey{{/str}}</h4>
+    {{/drafts.0}}
+    {{#drafts}}
+        <p class="mb-1">{{course}}: <a href="{{surveyurl}}">{{survey}}</a></p>
+    {{/drafts}}
+</div>

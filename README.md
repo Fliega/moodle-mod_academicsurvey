@@ -34,7 +34,14 @@ not use it in real courses.
 - **Confirmations** for people who have submitted, and a **reminder** before the survey closes for those who have not.
 - **Calendar:** opening and closing dates appear in the calendar and the timeline, and can be moved there.
 - **Quality flags** for responses that were given in a hurry or with the same answer in every row. They never block anybody.
-- **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
+- **Linked surveys:** surveys can be grouped to see how the answers of the same people have changed, for example between the
+  start and the end of a term.
+- **Templates:** make a template from a survey, and start other surveys from it. Locked templates let teachers add questions of
+  their own, but not change those of the template.
+- **Surveys for many courses:** add a template to chosen courses or to all courses of a category in one step, and compare the
+  results across courses.
+- **Translations** into the languages of the site. If a question changes, people see the new original until somebody has
+  translated it again.
 - **Results:** a summary of every question, comparisons between groups, and texts with tags. Filters for quality, period, group
   and cohort.
 - **Export** as an Excel workbook, CSV or a PDF summary. Tables can have texts, numbers for statistics software, or both.
@@ -44,10 +51,6 @@ not use it in real courses.
 - **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
 - **Logic for questions:** twelve question types, conditions, calculated fields and placeholders. The server checks
   everything the browser works out.
-
-## Planned
-
-A template bank, reports across courses and translations.
 
 ## Privacy
 
@@ -84,6 +87,10 @@ answers. In all others, new responses are collected. Once a day, if there are at
 how many of them meet the condition, or only that some do if the number is too small. Conditions that fit only one person can
 still say something about them, so keep them simple.
 
+Reports across courses contain no texts, files or names. Each survey keeps its own smallest group there, and a total appears only
+if it does not show a small group. The page "Changes over time" matches people by user or pseudonym and shows results only if
+enough people have answered both surveys, without saying who they are. It is not possible for anonymous surveys.
+
 When a limit is reached, people who start the survey notice it. Limits with a condition need at least three responses in surveys
 without names.
 
@@ -97,8 +104,8 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 | `mod/academicsurvey:build` | Teacher, Manager | Edit and publish questions |
 | `mod/academicsurvey:submit` | Student, Non-editing teacher, Teacher | Answer a survey |
 | `mod/academicsurvey:viewreports` | Non-editing teacher, Teacher, Manager | View reports of a survey |
-| `mod/academicsurvey:viewglobalreports` | Manager | View reports across courses |
-| `mod/academicsurvey:managetemplates` | Manager | Manage templates of the site |
+| `mod/academicsurvey:viewglobalreports` | Manager | Compare the results of a template across courses |
+| `mod/academicsurvey:managetemplates` | Manager | Make, change and delete templates, and add them to courses |
 
 ## Installation
 
@@ -130,9 +137,20 @@ The plugin sends a POST request with JSON:
 Surveys without names send `"digest": {"matches": 7, "total": 20}` instead of `response`. `matches` is `null` if the number could
 lead to single people. If the other server does not answer with a status from 200 to 299, Moodle tries again later.
 
+## Templates
+
+Templates are made on the page *Templates* of a survey with finished questions. Managers find the list of all templates in the
+navigation of course categories, on the page with the surveys of a course, and administrators also under *Site administration >
+Courses*. The questions of a template never change, because reports compare the surveys that use it. For other questions, make a
+new template.
+
+To add a template to courses, a manager also needs the right to add activities there. Other systems can use the web service
+`mod_academicsurvey_bulk_deploy`.
+
 ## Cron
 
-Messages, webhooks, confirmations and reminders are sent by Moodle's cron, which has to run regularly.
+Messages, webhooks, confirmations and reminders are sent by Moodle's cron, which has to run regularly. It also adds the surveys
+from templates to courses.
 
 ## License
 

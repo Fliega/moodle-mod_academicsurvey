@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.0
+
+For testing only.
+
+- Templates for the whole site, made from a survey with its images and translations. Locked templates protect their questions.
+- Add a survey from a template to many courses or a category at once. The surveys can be published and linked right away.
+- Compare the results of a template across courses. Only questions that are still the same as in the template count.
+- See how the answers of the same people have changed between two linked surveys, without seeing who they are.
+- Translate surveys into the languages of the site. Outdated translations are not shown to people.
+
 ## 0.8.0
 
 For testing only.

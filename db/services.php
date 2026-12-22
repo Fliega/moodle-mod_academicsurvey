@@ -96,4 +96,11 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'mod/academicsurvey:viewreports',
     ],
+    'mod_academicsurvey_bulk_deploy' => [
+        'classname' => 'mod_academicsurvey\external\bulk_deploy',
+        'description' => 'Makes surveys from a template in several courses.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:managetemplates',
+    ],
 ];

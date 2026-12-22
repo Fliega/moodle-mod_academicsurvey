@@ -35,6 +35,8 @@ require_once($CFG->libdir . '/gradelib.php');
 #[CoversFunction('academicsurvey_update_instance')]
 #[CoversFunction('academicsurvey_delete_instance')]
 #[CoversFunction('academicsurvey_reset_userdata')]
+#[CoversFunction('academicsurvey_extend_settings_navigation')]
+#[CoversFunction('academicsurvey_extend_navigation_category_settings')]
 /**
  * Tests for the callbacks, grades and dates.
  *
@@ -46,6 +48,8 @@ require_once($CFG->libdir . '/gradelib.php');
  * @covers     ::academicsurvey_update_instance
  * @covers     ::academicsurvey_delete_instance
  * @covers     ::academicsurvey_reset_userdata
+ * @covers     ::academicsurvey_extend_settings_navigation
+ * @covers     ::academicsurvey_extend_navigation_category_settings
  * @covers     \mod_academicsurvey\local\gradebook
  * @covers     \mod_academicsurvey\dates
  */
@@ -227,5 +231,32 @@ final class lib_test extends survey_testcase {
         $this->assertFalse($serve('answer', $id + 1));
         $this->assertFalse($serve('upload', 0));
         $this->assertFalse($serve('image', 0));
+    }
+
+    /**
+     * Managers find the templates in course categories, and teachers the pages of a survey.
+     */
+    public function test_navigation(): void {
+        global $PAGE;
+        $node = \navigation_node::create('Category');
+        $context = \context_coursecat::instance($this->course->category);
+        academicsurvey_extend_navigation_category_settings($node, $context);
+        $this->assertFalse($node->get('mod_academicsurvey_templates'));
+        $this->setAdminUser();
+        academicsurvey_extend_navigation_category_settings($node, $context);
+        $this->assertNotFalse($node->get('mod_academicsurvey_templates'));
+
+        foreach (['new' => true, '' => false] as $panel => $expected) {
+            $survey = $this->create_survey(['panel_uuid' => $panel]);
+            $PAGE = new \moodle_page();
+            $PAGE->set_cm($survey->cm);
+            $PAGE->set_url('/mod/academicsurvey/view.php', ['id' => $survey->cm->id]);
+            $node = \navigation_node::create('Survey');
+            academicsurvey_extend_settings_navigation($PAGE->settingsnav, $node);
+            $names = array_map('strval', $node->get_children_key_list());
+            $this->assertContains('mod_academicsurvey_translations', $names);
+            $this->assertContains('mod_academicsurvey_templates', $names);
+            $this->assertSame($expected, in_array('mod_academicsurvey_panel', $names, true));
+        }
     }
 }
