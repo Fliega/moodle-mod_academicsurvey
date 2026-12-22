@@ -18,6 +18,8 @@
 // No MOODLE_INTERNAL check here, because Behat loads this file before Moodle.
 require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 
+use Behat\Mink\Exception\ExpectationException;
+
 /**
  * Steps for the pages of a survey.
  *
@@ -66,5 +68,26 @@ class behat_mod_academicsurvey extends behat_base {
             }
         JS;
         $this->execute_js_on_node($this->find('css', '[data-academicsurvey-region="app"]'), $script);
+    }
+
+    /**
+     * Download the export that is chosen on the page of results, and look for a text in it.
+     *
+     * Moodle 5.0 can only download from links in its own steps, not from the button of a form.
+     *
+     * @Then the export of the survey should contain :text
+     * @param string $text The text.
+     */
+    public function the_export_of_the_survey_should_contain(string $text): void {
+        $form = $this->find_button('Download')->find('xpath', '/ancestor::form[1]');
+        $params = [];
+        foreach ($form->findAll('css', 'input[type="hidden"]') as $input) {
+            $params[$input->getAttribute('name')] = $input->getAttribute('value');
+        }
+        $headers = ['Cookie' => 'MoodleSession=' . $this->getSession()->getCookie('MoodleSession')];
+        $content = download_file_content($form->getAttribute('action'), $headers, $params);
+        if (!is_string($content) || !str_contains($content, $text)) {
+            throw new ExpectationException("The export does not contain '$text'.", $this->getSession());
+        }
     }
 }

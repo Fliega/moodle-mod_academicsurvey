@@ -52,8 +52,7 @@ Feature: Run a course evaluation from start to end
     And I should see "+100" in the "[data-academicsurvey-result='q_1']" "css_element"
     When I press "Export"
     And I set the field "File" to "Table as text (CSV)"
-    Then following "Download" "button" should download a file that:
-      | Contains text | How was the course? |
+    Then the export of the survey should contain "How was the course?"
     # The promise to the people who have answered cannot be changed any more.
     When I navigate to "Settings" in current page administration
     Then I should see "Anonymous" in the "Privacy" "fieldset"
