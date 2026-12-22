@@ -29,7 +29,7 @@ export function Bars({caption, heading, rows, total, extra = []}: BarsProps) {
     return (
         <Scroller label={caption}>
             <table className="academicsurvey-chart">
-                <caption className="visually-hidden sr-only">{caption}</caption>
+                <caption className="visually-hidden">{caption}</caption>
                 <thead>
                     <tr>
                         <th scope="col">{heading}</th>
@@ -74,7 +74,7 @@ export function Matrix({caption, items}: {caption: string; items: Item[]}) {
     return (
         <Scroller label={caption}>
             <table className="table table-sm as:mb-0">
-                <caption className="visually-hidden sr-only">{caption}</caption>
+                <caption className="visually-hidden">{caption}</caption>
                 <thead>
                     <tr>
                         <td />

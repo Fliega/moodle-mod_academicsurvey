@@ -51,4 +51,20 @@ class behat_mod_academicsurvey extends behat_base {
         $this->execute_js_on_node($this->find_field($label), $script);
         $this->wait_for_pending_js();
     }
+
+    /**
+     * Scroll to the top, so that the bar of the page does not cover anything.
+     *
+     * Accessibility checks report buttons that are partly below the bar as too small.
+     *
+     * @When I scroll to the top of the survey page
+     */
+    public function i_scroll_to_the_top_of_the_survey_page(): void {
+        $script = <<<JS
+            for (let element = {{ELEMENT}}; element; element = element.parentElement) {
+                element.scrollTop = 0;
+            }
+        JS;
+        $this->execute_js_on_node($this->find('css', '[data-academicsurvey-region="app"]'), $script);
+    }
 }

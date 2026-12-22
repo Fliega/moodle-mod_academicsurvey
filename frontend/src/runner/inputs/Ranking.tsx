@@ -80,7 +80,7 @@ export function Ranking(props: InputProps) {
                     </button>
                 ))}
             </div>
-            <div role="status" className="visually-hidden sr-only">{news}</div>
+            <div role="status" className="visually-hidden">{news}</div>
         </div>
     );
 }

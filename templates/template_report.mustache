@@ -79,8 +79,8 @@
                 <p class="mb-2">{{#str}}benchmark:answered, mod_academicsurvey, {{answered}}{{/str}} {{value}}</p>
                 {{#options.0}}
                     <table class="academicsurvey-chart mb-2">
-                        <caption class="visually-hidden sr-only">{{label}}</caption>
-                        <thead class="visually-hidden sr-only">
+                        <caption class="visually-hidden">{{label}}</caption>
+                        <thead class="visually-hidden">
                             <tr>
                                 <th scope="col">{{#str}}report:answer, mod_academicsurvey{{/str}}</th>
                                 <th scope="col" colspan="2">{{#str}}report:share, mod_academicsurvey{{/str}}</th>
@@ -100,7 +100,7 @@
                     </table>
                 {{/options.0}}
                 <a href="{{url}}">{{#str}}benchmark:compare, mod_academicsurvey{{/str}}<span
-                    class="visually-hidden sr-only">: {{label}}</span></a>
+                    class="visually-hidden">: {{label}}</span></a>
             {{/hidden}}
         </section>
     {{/questions}}

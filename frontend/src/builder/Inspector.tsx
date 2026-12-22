@@ -48,7 +48,7 @@ export function Inspector({question}: {question: Question}) {
             </div>
             <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${tab}`}>
                 <fieldset disabled={data.locked.includes(question.key)} className="as:flex as:min-w-0 as:flex-col as:gap-3">
-                    <legend className="visually-hidden sr-only">{t(`tab_${tab}`)}</legend>
+                    <legend className="visually-hidden">{t(`tab_${tab}`)}</legend>
                     {tab === 'general' && <General key={question.key} question={question} />}
                     {tab === 'logic' && (
                         <Section title={t('visibleif')}>

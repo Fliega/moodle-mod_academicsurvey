@@ -78,7 +78,7 @@ function Table({data}: {data: Crosstab}) {
     return (
         <Scroller label={t('report:tab_compare')}>
             <table className="table table-sm as:mb-0">
-                <caption className="visually-hidden sr-only">{t('report:tab_compare')}</caption>
+                <caption className="visually-hidden">{t('report:tab_compare')}</caption>
                 <thead>
                     <tr>
                         <td />

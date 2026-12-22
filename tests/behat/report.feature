@@ -48,6 +48,7 @@ Feature: See the results of a survey
     And I should see "How likely are you to recommend Biology?"
     And I should see "+20" in the "[data-academicsurvey-result='q_nps']" "css_element"
     And I should see "Too few people have answered this to show results." in the "[data-academicsurvey-result='q_improve']" "css_element"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     # Two people are too few, so the other group would give them away.
     When I press "Comparison"
@@ -64,12 +65,14 @@ Feature: See the results of a survey
     And I set the field "Groups" to "Rate: Room"
     Then I should not see "Hidden"
     And I should see "Average"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Texts and files"
     Then I should see "Too fast"
     When I set the field "New tag" in the "//*[@data-academicsurvey-comment][contains(., 'Too fast')]" "xpath_element" to "Pace"
     And I click on "Add" "button" in the "//*[@data-academicsurvey-comment][contains(., 'Too fast')]" "xpath_element"
     Then I should see "Pace (1)"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I press "Pace (1)"
     Then I should see "Too fast"
@@ -77,6 +80,7 @@ Feature: See the results of a survey
     When I press "Export"
     Then I should see "Rows show no names"
     And I should not see "Texts with their tags"
+    And I scroll to the top of the survey page
     And the page should meet accessibility standards
     When I set the field "File" to "Table as text (CSV)"
     And I set the field "Table" to "Texts with their tags"
