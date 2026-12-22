@@ -1,0 +1,125 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace mod_smartsurvey\local;
+
+/**
+ * Stored responses of a survey.
+ *
+ * @package    mod_smartsurvey
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class responses {
+    /** The respondent has not submitted yet. */
+    public const IN_PROGRESS = 'in_progress';
+
+    /** The response was submitted. */
+    public const COMPLETED = 'completed';
+
+    /**
+     * Whether anybody has answered or started to.
+     *
+     * @param int $surveyid ID of the survey.
+     * @return bool
+     */
+    public static function exist(int $surveyid): bool {
+        global $DB;
+        return $DB->record_exists('smartsurvey_responses', ['smartsurveyid' => $surveyid])
+            || $DB->record_exists('smartsurvey_participants', ['smartsurveyid' => $surveyid]);
+    }
+
+    /**
+     * How often a person has submitted.
+     *
+     * @param int $surveyid ID of the survey.
+     * @param int $userid User.
+     * @return int
+     */
+    public static function submissions(int $surveyid, int $userid): int {
+        global $DB;
+        $conditions = ['smartsurveyid' => $surveyid, 'userid' => $userid];
+        return (int) $DB->get_field('smartsurvey_participants', 'submissions', $conditions);
+    }
+
+    /**
+     * Delete everything respondents have left in a survey. The questions stay.
+     *
+     * @param int $surveyid ID of the survey.
+     */
+    public static function delete_all(int $surveyid): void {
+        global $DB;
+        $transaction = $DB->start_delegated_transaction();
+        foreach (['smartsurvey_ans_items', 'smartsurvey_responses', 'smartsurvey_participants'] as $table) {
+            $DB->delete_records($table, ['smartsurveyid' => $surveyid]);
+        }
+        $DB->set_field('smartsurvey_quotas', 'current_count', 0, ['smartsurveyid' => $surveyid]);
+        $transaction->allow_commit();
+    }
+
+    /**
+     * Delete what a survey knows about one person. A response without a link to the person cannot be found and stays.
+     *
+     * @param \stdClass $survey Record of the survey.
+     * @param int $userid User.
+     */
+    public static function delete_of_user(\stdClass $survey, int $userid): void {
+        global $DB;
+        $transaction = $DB->start_delegated_transaction();
+        [$where, $params] = self::owned_by($survey, $userid);
+        $DB->delete_records_subquery(
+            'smartsurvey_ans_items',
+            'response_id',
+            'id',
+            "SELECT id FROM {smartsurvey_responses} WHERE $where",
+            $params
+        );
+        $DB->delete_records_select('smartsurvey_responses', $where, $params);
+        $DB->delete_records('smartsurvey_participants', ['smartsurveyid' => $survey->id, 'userid' => $userid]);
+        $transaction->allow_commit();
+    }
+
+    /**
+     * Responses of a person that can be found.
+     *
+     * @param \stdClass $survey Record of the survey.
+     * @param int $userid User.
+     * @return \stdClass[] Records, oldest first.
+     */
+    public static function of_user(\stdClass $survey, int $userid): array {
+        global $DB;
+        [$where, $params] = self::owned_by($survey, $userid);
+        return $DB->get_records_select('smartsurvey_responses', $where, $params, 'id');
+    }
+
+    /**
+     * Condition for the responses of a person.
+     *
+     * @param \stdClass $survey Record of the survey.
+     * @param int $userid User.
+     * @return array SQL and parameters.
+     */
+    private static function owned_by(\stdClass $survey, int $userid): array {
+        $params = ['surveyid' => $survey->id, 'userid' => $userid];
+        $where = 'smartsurveyid = :surveyid AND ';
+        if ($survey->anonymity_mode !== anonymity::PSEUDONYMOUS->value) {
+            return [$where . 'userid = :userid AND userid > 0', $params];
+        }
+        $params['hash'] = respondent::hash($userid, (int) $survey->id, $survey->panel_uuid);
+        return [$where . '((userid = :userid AND userid > 0) OR respondent_hash = :hash)', $params];
+    }
+}

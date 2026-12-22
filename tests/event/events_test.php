@@ -1,0 +1,105 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_smartsurvey\event;
+
+use mod_smartsurvey\survey_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+require_once(__DIR__ . '/../survey_testcase.php');
+
+#[CoversClass(course_module_viewed::class)]
+#[CoversClass(course_module_instance_list_viewed::class)]
+#[CoversClass(response_submitted::class)]
+#[CoversClass(version_published::class)]
+/**
+ * Tests for the events.
+ *
+ * @package    mod_smartsurvey
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_smartsurvey\event\course_module_viewed
+ * @covers     \mod_smartsurvey\event\course_module_instance_list_viewed
+ * @covers     \mod_smartsurvey\event\response_submitted
+ * @covers     \mod_smartsurvey\event\version_published
+ */
+final class events_test extends survey_testcase {
+    /**
+     * Trigger an event and return it as observers see it.
+     *
+     * @param \core\event\base $event The event.
+     * @return \core\event\base
+     */
+    private function trigger(\core\event\base $event): \core\event\base {
+        $sink = $this->redirectEvents();
+        $event->trigger();
+        $events = $sink->get_events();
+        $sink->close();
+        $this->assertCount(1, $events);
+        $this->assertDebuggingNotCalled();
+        return $events[0];
+    }
+
+    /**
+     * Only surveys with names say which response was submitted.
+     */
+    public function test_response_submitted(): void {
+        $userid = (int) $this->students[0]->id;
+        foreach (['identified' => 77, 'pseudonymous' => null, 'strict_anonymous' => null] as $mode => $expected) {
+            $survey = $this->create_survey(['anonymity_mode' => $mode]);
+            $event = $this->trigger(response_submitted::create_for($survey, $userid, 77));
+            $this->assertEquals([$survey->id(), $userid], [$event->objectid, $event->userid]);
+            $this->assertSame($expected, $event->other['responseid'] ?? null, $mode);
+            $this->assertStringNotContainsString('77', json_encode($expected ? [] : $event->get_data()['other']));
+        }
+        $this->assertNotEmpty(response_submitted::get_name());
+        $this->assertStringContainsString("'$userid'", $event->get_description());
+        $this->assertStringContainsString('/mod/smartsurvey/view.php', $event->get_url()->out(false));
+        $this->assertArrayHasKey('responseid', response_submitted::get_other_mapping());
+        $this->assertSame('smartsurvey', response_submitted::get_objectid_mapping()['restore']);
+    }
+
+    /**
+     * Publishing names the version.
+     */
+    public function test_version_published(): void {
+        $survey = $this->create_survey();
+        $id = $survey->record->active_version_id;
+        $event = $this->trigger(version_published::create(['context' => $survey->context, 'objectid' => $id]));
+        $this->assertStringContainsString("'$id'", $event->get_description());
+        $this->assertNotEmpty(version_published::get_name());
+        $this->assertStringContainsString('/mod/smartsurvey/view.php', $event->get_url()->out(false));
+        $this->assertSame('smartsurvey_version', version_published::get_objectid_mapping()['restore']);
+    }
+
+    /**
+     * Views are logged.
+     */
+    public function test_views(): void {
+        $survey = $this->create_survey();
+        $viewed = course_module_viewed::create(['context' => $survey->context, 'objectid' => $survey->id()]);
+        $this->assertSame('r', $this->trigger($viewed)->crud);
+        $this->assertSame('smartsurvey', course_module_viewed::get_objectid_mapping()['db']);
+        $context = \context_course::instance($this->course->id);
+        $list = $this->trigger(course_module_instance_list_viewed::create(['context' => $context]));
+        $this->assertEquals($this->course->id, $list->courseid);
+    }
+}

@@ -1,0 +1,121 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace mod_smartsurvey\local;
+
+use mod_smartsurvey\output\view_page;
+use mod_smartsurvey\survey_testcase;
+use PHPUnit\Framework\Attributes\CoversClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+require_once(__DIR__ . '/../survey_testcase.php');
+
+#[CoversClass(survey::class)]
+#[CoversClass(view_page::class)]
+/**
+ * Tests for what people find when they open a survey.
+ *
+ * @package    mod_smartsurvey
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \mod_smartsurvey\local\survey
+ * @covers     \mod_smartsurvey\output\view_page
+ */
+final class survey_test extends survey_testcase {
+    /**
+     * State of a survey for the first student.
+     *
+     * @param survey $survey The survey.
+     * @return survey_state
+     */
+    private function state(survey $survey): survey_state {
+        return $survey->state_for((int) $this->students[0]->id);
+    }
+
+    /**
+     * A survey opens and closes on time.
+     */
+    public function test_times(): void {
+        $clock = $this->mock_clock_with_frozen(1000);
+        $this->assertSame(survey_state::UNPUBLISHED, $this->state($this->create_survey([], false)));
+        $this->assertSame(survey_state::READY, $this->state($this->create_survey()));
+        $survey = $this->create_survey(['timeopen' => 1001, 'timeclose' => 1002]);
+        $this->assertSame(survey_state::NOT_OPEN, $this->state($survey));
+        $clock->bump(1);
+        $this->assertSame(survey_state::READY, $this->state($survey));
+        $clock->bump(1);
+        $this->assertSame(survey_state::CLOSED, $this->state($survey));
+    }
+
+    /**
+     * One response is the limit unless the survey allows more. This also works without names.
+     */
+    public function test_submitted(): void {
+        foreach (anonymity::cases() as $mode) {
+            $once = $this->create_survey(['anonymity_mode' => $mode->value]);
+            $this->respond($once, 0);
+            $this->assertSame(survey_state::SUBMITTED, $this->state($once), $mode->value);
+            $this->assertSame(survey_state::READY, $once->state_for((int) $this->students[1]->id));
+        }
+        $often = $this->create_survey(['allow_multiple' => 1]);
+        $this->respond($often, 0);
+        $this->assertSame(survey_state::READY, $this->state($often));
+    }
+
+    /**
+     * Who may not submit can still look.
+     */
+    public function test_not_allowed(): void {
+        $guest = (int) guest_user()->id;
+        $this->assertSame(survey_state::NOT_ALLOWED, $this->create_survey()->state_for($guest));
+    }
+
+    /**
+     * The page shows either a reason or the privacy notice and the area for the questions.
+     */
+    public function test_page(): void {
+        global $PAGE;
+        $output = $PAGE->get_renderer('core');
+        $student = (int) $this->students[0]->id;
+        $teacher = (int) $this->teacher->id;
+
+        $empty = $this->create_survey([], false);
+        $data = (new view_page($empty, $student))->export_for_template($output);
+        $this->assertSame([false, ''], [$data['ready'], $data['notice']]);
+        $this->assertSame(get_string('state:unpublished', 'mod_smartsurvey'), $data['message']);
+        $data = (new view_page($empty, $teacher))->export_for_template($output);
+        $this->assertSame(get_string('state:unpublished_build', 'mod_smartsurvey'), $data['message']);
+
+        $closed = $this->create_survey(['timeclose' => 1000]);
+        $data = (new view_page($closed, $student))->export_for_template($output);
+        $this->assertSame(get_string('state:closed', 'mod_smartsurvey', userdate(1000)), $data['message']);
+
+        $later = $this->create_survey(['timeopen' => time() + WEEKSECS]);
+        $data = (new view_page($later, $student))->export_for_template($output);
+        $this->assertStringContainsString(userdate($later->record->timeopen), $data['message']);
+
+        $ready = $this->create_survey(['anonymity_mode' => 'strict_anonymous']);
+        $data = (new view_page($ready, $student))->export_for_template($output);
+        $this->assertSame([true, ''], [$data['ready'], $data['message']]);
+        $html = $output->render_from_template('mod_smartsurvey/view', $data);
+        $this->assertStringContainsString(anonymity::STRICT->notice(), $html);
+        $this->assertStringContainsString('data-smartsurvey-cmid="' . $ready->cm->id . '"', $html);
+    }
+}

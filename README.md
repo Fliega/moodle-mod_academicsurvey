@@ -1,0 +1,63 @@
+# SmartSurvey (mod_smartsurvey)
+
+![Moodle 4.5 to 5.3](https://img.shields.io/badge/Moodle-4.5%20to%205.3-f98012)
+![PHP 8.2+](https://img.shields.io/badge/PHP-8.2%2B-777bb4)
+![License GPL v3 or later](https://img.shields.io/badge/license-GPL%20v3%2B-blue)
+
+A Moodle activity for surveys: course evaluations, feedback and research.
+
+**Early version (alpha):** the foundation is there, but questions cannot be created or answered yet. Do not use it in real
+courses.
+
+## What it does so far
+
+- **Activity with settings** for opening and closing dates, repeated responses and time to edit answers.
+- **Three privacy modes:** store names, store a pseudonym, or anonymous. The mode is locked once somebody has started to answer.
+- **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
+- **Completion and grades:** submitting a survey can complete the activity and give the full grade.
+- **Backup, restore, duplication and course reset.**
+- **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
+
+## Planned
+
+A visual builder with branching, the page for answering, reports with crosstabs, exports, quotas, reminders, webhooks and a
+template bank.
+
+## Privacy
+
+| Mode | In the response | Can the site find the responses of a person? |
+| --- | --- | --- |
+| Store names | User ID | Yes |
+| Store a pseudonym | Key made from user ID and a secret of the site | Yes, by computing the key again |
+| Anonymous | Neither | No |
+
+In all modes, the plugin stores who has submitted and how often, without a link to the response. Moodle's log also records who
+submitted and when.
+
+"Anonymous" has limits: somebody with access to the database, the server logs or a backup with user data may be able to draw
+conclusions from the order and time of submissions. Whether this is enough for your study is for your ethics board to decide.
+
+When a backup is restored on another site, pseudonyms are removed, because only the original site can compute them.
+
+## Capabilities
+
+| Capability | Default | Allows |
+| --- | --- | --- |
+| `mod/smartsurvey:addinstance` | Teacher, Manager | Add a survey to a course |
+| `mod/smartsurvey:build` | Teacher, Manager | Edit and publish questions |
+| `mod/smartsurvey:submit` | Student, Non-editing teacher, Teacher | Answer a survey |
+| `mod/smartsurvey:viewreports` | Non-editing teacher, Teacher, Manager | View reports of a survey |
+| `mod/smartsurvey:viewglobalreports` | Manager | View reports across courses |
+| `mod/smartsurvey:managetemplates` | Manager | Manage templates of the site |
+
+## Installation
+
+1. Copy the plugin to `mod/smartsurvey` (Moodle 5.1 and later: `public/mod/smartsurvey`), or upload the ZIP file under
+   *Site administration > Plugins > Install plugins*.
+2. Visit *Site administration > Notifications*.
+
+Requires Moodle 4.5 LTS or later and PHP 8.2 or later. Uninstalling deletes all surveys and responses.
+
+## License
+
+GNU GPL v3 or later. Copyright 2026 [Fliega](https://github.com/Fliega). Use at your own risk.
