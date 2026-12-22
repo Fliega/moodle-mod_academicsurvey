@@ -29,6 +29,7 @@
     * editurl - Address for changing the submitted response, or empty.
     * edituntil - How long this is possible.
     * againurl - Address for answering again, or empty.
+    * buildurl - Address for editing the questions if there are none yet, or empty.
 
     Example context (json):
     {
@@ -40,7 +41,8 @@
         "notice": "Your name is stored with your answers.",
         "editurl": "https://example.com/mod/academicsurvey/view.php?id=5&edit=1",
         "edituntil": "You can change your last answers until Friday, 1 May 2026, 10:00 AM.",
-        "againurl": ""
+        "againurl": "",
+        "buildurl": ""
     }
 }}
 <div class="academicsurvey-scope">
@@ -56,6 +58,9 @@
     {{#againurl}}
         <p><a class="btn btn-secondary" href="{{againurl}}">{{#str}}answeragain, mod_academicsurvey{{/str}}</a></p>
     {{/againurl}}
+    {{#buildurl}}
+        <p><a class="btn btn-primary" href="{{buildurl}}">{{#str}}addquestions, mod_academicsurvey{{/str}}</a></p>
+    {{/buildurl}}
     {{#ready}}
         <p class="text-body-secondary" data-academicsurvey-region="notice">{{notice}}</p>
         <div data-academicsurvey-region="app" data-academicsurvey-cmid="{{cmid}}"

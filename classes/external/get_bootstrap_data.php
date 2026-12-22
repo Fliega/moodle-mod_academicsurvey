@@ -56,7 +56,16 @@ final class get_bootstrap_data extends respondent_parameters {
         $survey = self::open($args['cmid']);
         $params = array_column($args['params'], 'value', 'name');
         $load = static fn(attempt $attempt): array => $attempt->data($params);
-        $data = attempt::run($survey, (int) $USER->id, $args['editing'], $load);
+        return self::encode(attempt::run($survey, (int) $USER->id, $args['editing'], $load));
+    }
+
+    /**
+     * Turn the parts without a fixed structure into JSON.
+     *
+     * @param array $data Result of {@see attempt::data()}, or something with the same structure.
+     * @return array
+     */
+    public static function encode(array $data): array {
         foreach (['survey', 'context', 'hidden', 'answers'] as $name) {
             $data[$name] = json_encode((object) $data[$name], JSON_THROW_ON_ERROR);
         }

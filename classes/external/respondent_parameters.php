@@ -61,7 +61,7 @@ abstract class respondent_parameters extends external_api {
      *
      * @return external_multiple_structure
      */
-    protected static function url_parameters(): external_multiple_structure {
+    public static function url_parameters(): external_multiple_structure {
         return new external_multiple_structure(new external_single_structure([
             'name' => new external_value(PARAM_ALPHANUMEXT, 'Name'),
             'value' => new external_value(PARAM_RAW, 'Value'),

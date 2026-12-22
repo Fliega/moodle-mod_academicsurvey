@@ -42,6 +42,32 @@ const STRINGS = [
     'unsupported', 'update', 'words', 'wordsof',
 ];
 
+// Names of the language strings the builder uses as well, without the prefix "builder:".
+const BUILDER_STRINGS = [
+    'addpage', 'addquestion', 'advanced', 'answering', 'blocked', 'calculated', 'calculated_hint', 'calculated_nonumbers',
+    'calculatedadd', 'choose', 'close', 'code', 'codes_hint', 'codesfill', 'columns', 'conditional', 'conflict', 'content',
+    'content_hint', 'contenthtml', 'date_hint', 'delete', 'drag', 'dropdown', 'duplicate', 'entrydelete', 'format',
+    'format_date', 'format_email', 'format_number', 'format_text', 'formulajson', 'hastext', 'heading', 'helptext',
+    'highlabel', 'inputplaceholder', 'inspector', 'jsonerror', 'key', 'key_hint', 'keypublished', 'keyrename', 'keytaken',
+    'keywrong', 'loaderror', 'locked', 'longtext_hint', 'lowlabel', 'mask', 'mask_hint', 'max', 'maxlength', 'maxselected',
+    'maxwords', 'min', 'minlength', 'minselected', 'minwords', 'movedown', 'moveup', 'multiple', 'noselection', 'noteditable',
+    'notice', 'operands', 'operation', 'operation_average', 'operation_difference', 'operation_max', 'operation_min',
+    'operation_sum', 'operator_answered', 'operator_atleast', 'operator_atmost', 'operator_contains', 'operator_containsnot',
+    'operator_is', 'operator_isnot', 'operator_less', 'operator_more', 'operator_unanswered', 'option', 'optionadd',
+    'options', 'page', 'pagedelete', 'pagedown', 'pagetitle', 'pagetitle_placeholder', 'pageup', 'pagevisibleif',
+    'partdelete', 'partdown', 'partup', 'pattern', 'pattern_hint', 'patternmessage', 'placeholder', 'placeholder_hint',
+    'problems', 'publish', 'published', 'publisherror', 'publishing', 'question', 'questionnumber', 'redo', 'reload',
+    'required', 'row', 'rowadd', 'rows', 'ruleadd', 'rulealways', 'rulecondition', 'ruledelete', 'rulejson', 'rulejson_hint',
+    'rulematch', 'rulematch_and', 'rulematch_or', 'rulenonames', 'ruleoperator', 'rulequestion', 'ruleremove', 'rulevalue',
+    'saved', 'savedraft', 'savedrafts', 'saveerror', 'saving', 'settings', 'showhtml', 'showprogress', 'step', 'tab_codes',
+    'tab_general', 'tab_logic', 'test', 'test_answer', 'test_done', 'test_group', 'test_hint', 'test_loading',
+    'test_noanswer', 'test_nogroup', 'test_param', 'test_restart', 'test_result', 'test_role', 'testopen', 'type',
+    'type_file_upload', 'type_hotspot', 'type_likert_matrix', 'type_long_text', 'type_multi_choice', 'type_nps',
+    'type_ranked_choice', 'type_repeating_table', 'type_section_info', 'type_short_text', 'type_single_choice', 'type_slider',
+    'undo', 'unpublished', 'variable_default', 'variable_name', 'variable_param', 'variable_source', 'variableadd',
+    'variables', 'variables_hint', 'version', 'versionchanged', 'view', 'visibleif',
+];
+
 /**
  * Load a script.
  *
@@ -59,39 +85,68 @@ const loadScript = url => new Promise((resolve, reject) => {
 /**
  * Load the texts of the app.
  *
+ * @param {Boolean} isBuilder Whether to load those of the builder too. They keep their prefix.
  * @returns {Promise<Object>} Texts by name.
  */
-const loadStrings = async() => {
-    const texts = await getStrings(STRINGS.map(name => ({key: `player:${name}`, component: COMPONENT})));
-    return Object.fromEntries(STRINGS.map((name, i) => [name, texts[i]]));
+const loadStrings = async(isBuilder) => {
+    const keys = STRINGS.map(name => [name, `player:${name}`]);
+    if (isBuilder) {
+        keys.push(...BUILDER_STRINGS.map(name => [`builder:${name}`, `builder:${name}`]));
+    }
+    const texts = await getStrings(keys.map(([, key]) => ({key, component: COMPONENT})));
+    return Object.fromEntries(keys.map(([name], i) => [name, texts[i]]));
 };
 
 /**
- * Start the app.
+ * Start an app in its element on the page.
  *
- * @param {String} url Address of the app.
+ * @param {String} url Address of the script.
+ * @param {Boolean} isBuilder Whether it is the builder.
+ * @param {Function} getOptions Gets the element and returns the options that only this app has.
  */
-export const init = async(url) => {
+const start = async(url, isBuilder, getOptions) => {
     const element = document.querySelector('[data-academicsurvey-region="app"]');
     if (!element) {
         return;
     }
     const pending = new Pending('mod_academicsurvey/boot');
     try {
-        const [strings] = await Promise.all([loadStrings(), loadScript(url)]);
+        const [strings] = await Promise.all([loadStrings(isBuilder), loadScript(url)]);
+        const app = isBuilder ? window.AcademicSurveyBuilder : window.AcademicSurveyApp;
         const cmid = Number(element.dataset.academicsurveyCmid);
-        window.AcademicSurveyApp.mount(element, {
+        app.mount(element, {
             strings,
             cmid,
-            editing: Boolean(element.dataset.academicsurveyEditing),
-            userId: M.cfg.userId,
-            doneUrl: `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}&done=1`,
-            // The app shows errors itself, next to the answers.
+            // The app shows errors itself, next to the content.
             call: (name, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${name}`, args}])[0]),
             onContent: node => notifyFilterContentUpdated([node]),
+            ...getOptions(element, `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}`),
         });
     } catch (error) {
         Notification.exception(error);
     }
     pending.resolve();
 };
+
+/**
+ * Start the page for answering.
+ *
+ * @param {String} url Address of the script.
+ * @returns {Promise}
+ */
+export const init = url => start(url, false, (element, viewUrl) => ({
+    editing: Boolean(element.dataset.academicsurveyEditing),
+    userId: M.cfg.userId,
+    doneUrl: `${viewUrl}&done=1`,
+}));
+
+/**
+ * Start the page for editing the questions.
+ *
+ * @param {String} url Address of the script.
+ * @returns {Promise}
+ */
+export const build = url => start(url, true, (element, viewUrl) => ({
+    notice: element.dataset.academicsurveyNotice,
+    viewUrl,
+}));

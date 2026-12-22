@@ -150,15 +150,17 @@ final class respondent_services_test extends survey_testcase {
     }
 
     /**
-     * Every text the app asks for exists.
+     * Every text the apps ask for exists, and they ask for all.
      */
     public function test_strings(): void {
         $script = file_get_contents(__DIR__ . '/../../amd/src/boot.js');
-        $this->assertSame(1, preg_match('/const STRINGS = \[(.*?)\];/s', $script, $match));
-        preg_match_all("/'([a-z_]+)'/", $match[1], $names);
         $existing = array_keys(get_string_manager()->load_component_strings('mod_academicsurvey', 'en'));
-        $texts = array_filter($existing, static fn(string $name): bool => str_starts_with($name, 'player:'));
-        $expected = array_map(static fn(string $name): string => substr($name, strlen('player:')), $texts);
-        $this->assertEqualsCanonicalizing(array_values($expected), $names[1]);
+        foreach (['STRINGS' => 'player:', 'BUILDER_STRINGS' => 'builder:'] as $list => $prefix) {
+            $this->assertSame(1, preg_match("/const $list = \\[(.*?)\\];/s", $script, $match));
+            preg_match_all("/'([a-z_]+)'/", $match[1], $names);
+            $texts = array_filter($existing, static fn(string $name): bool => str_starts_with($name, $prefix));
+            $expected = array_map(static fn(string $name): string => substr($name, strlen($prefix)), $texts);
+            $this->assertEqualsCanonicalizing(array_values($expected), $names[1]);
+        }
     }
 }

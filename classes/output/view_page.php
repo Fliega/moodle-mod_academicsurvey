@@ -70,17 +70,19 @@ final class view_page implements \renderable, \templatable {
                 ? get_string('edituntil', 'mod_academicsurvey', userdate($this->survey->editable_until($response)))
                 : '',
             'againurl' => $isdone ? $this->url() : '',
+            'buildurl' => $state === survey_state::UNPUBLISHED && $this->can_build() ? $this->url([], 'build.php') : '',
         ];
     }
 
     /**
-     * Address of the page.
+     * Address of a page of the survey.
      *
      * @param array $params More parameters.
+     * @param string $file File of the page.
      * @return string
      */
-    private function url(array $params = []): string {
-        return (new \moodle_url('/mod/academicsurvey/view.php', ['id' => $this->survey->cm->id] + $params))->out(false);
+    private function url(array $params = [], string $file = 'view.php'): string {
+        return (new \moodle_url("/mod/academicsurvey/$file", ['id' => $this->survey->cm->id] + $params))->out(false);
     }
 
     /**

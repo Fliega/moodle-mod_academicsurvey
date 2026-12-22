@@ -40,12 +40,15 @@ final class person_context {
      *
      * @param survey $survey The survey.
      * @param int $userid The person.
+     * @param persona|null $persona Role and group to use instead of those of the person, for testing.
      */
     public function __construct(
         /** @var survey The survey. */
         private readonly survey $survey,
         /** @var int The person. */
         private readonly int $userid,
+        /** @var persona|null Role and group to use instead of those of the person, for testing. */
+        private readonly ?persona $persona = null,
     ) {
     }
 
@@ -164,6 +167,9 @@ final class person_context {
      * @return string
      */
     private function groups(): string {
+        if ($this->persona) {
+            return $this->plain($this->persona->group);
+        }
         $ids = groups_get_user_groups((int) $this->survey->record->course, $this->userid)[0] ?? [];
         return $this->join(array_map(static fn($id): string => (string) groups_get_group_name($id), $ids));
     }
@@ -174,6 +180,9 @@ final class person_context {
      * @return string
      */
     private function roles(): string {
+        if ($this->persona) {
+            return $this->plain($this->persona->role);
+        }
         $context = \context_course::instance($this->survey->record->course);
         $roles = get_user_roles($context, $this->userid, false);
         $names = array_map(static fn(\stdClass $role): string => role_get_name($role, $context, ROLENAME_ALIAS), $roles);

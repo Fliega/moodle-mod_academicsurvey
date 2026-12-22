@@ -233,3 +233,18 @@ function academicsurvey_reset_userdata($data): array {
     }
     return $status;
 }
+
+/**
+ * Add the page for editing questions to the navigation of the activity.
+ *
+ * @param settings_navigation $settings Navigation.
+ * @param navigation_node $node Node of the activity.
+ */
+function academicsurvey_extend_settings_navigation(settings_navigation $settings, navigation_node $node): void {
+    $cm = $settings->get_page()->cm;
+    if ($cm && has_capability('mod/academicsurvey:build', $cm->context)) {
+        $url = new moodle_url('/mod/academicsurvey/build.php', ['id' => $cm->id]);
+        $text = get_string('questions', 'mod_academicsurvey');
+        $node->add($text, $url, navigation_node::TYPE_SETTING, null, 'mod_academicsurvey_build');
+    }
+}

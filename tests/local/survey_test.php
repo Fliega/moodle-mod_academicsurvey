@@ -100,8 +100,10 @@ final class survey_test extends survey_testcase {
         $data = (new view_page($empty, $student))->export_for_template($output);
         $this->assertSame([false, ''], [$data['ready'], $data['notice']]);
         $this->assertSame(get_string('state:unpublished', 'mod_academicsurvey'), $data['message']);
+        $this->assertSame('', $data['buildurl']);
         $data = (new view_page($empty, $teacher))->export_for_template($output);
         $this->assertSame(get_string('state:unpublished_build', 'mod_academicsurvey'), $data['message']);
+        $this->assertStringContainsString('/mod/academicsurvey/build.php', $data['buildurl']);
 
         $closed = $this->create_survey(['timeclose' => 1000]);
         $data = (new view_page($closed, $student))->export_for_template($output);

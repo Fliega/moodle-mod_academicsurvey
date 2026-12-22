@@ -2,6 +2,14 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.4.0
+
+- No changes to the database.
+- Questions are written only by `mod_academicsurvey\local\builder`, which checks them, numbers the versions and fires
+  `version_published`.
+- New services `get_builder_data`, `save_version` and `preview_version`, all with the capability `mod/academicsurvey:build`.
+- The page for editing has a script of its own, `dist/builder.js`.
+
 ## 0.3.0
 
 - New field `timesubmitted` in `academicsurvey_responses`. Existing responses get the time of their last change.

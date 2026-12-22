@@ -65,4 +65,13 @@ enum context_field: string {
             default => $mode !== anonymity::STRICT,
         };
     }
+
+    /**
+     * Name for people who edit questions.
+     *
+     * @return string
+     */
+    public function label(): string {
+        return get_string('contextfield:' . str_replace('.', '_', $this->value), 'mod_academicsurvey');
+    }
 }

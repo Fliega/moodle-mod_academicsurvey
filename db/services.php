@@ -26,6 +26,27 @@
 defined('MOODLE_INTERNAL') || die();
 
 $functions = [
+    'mod_academicsurvey_get_builder_data' => [
+        'classname' => 'mod_academicsurvey\external\get_builder_data',
+        'description' => 'Loads the questions for editing.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:build',
+    ],
+    'mod_academicsurvey_save_version' => [
+        'classname' => 'mod_academicsurvey\external\save_version',
+        'description' => 'Saves the draft of the questions, or publishes it.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:build',
+    ],
+    'mod_academicsurvey_preview_version' => [
+        'classname' => 'mod_academicsurvey\external\preview_version',
+        'description' => 'Prepares questions for a test without storing anything.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'mod/academicsurvey:build',
+    ],
     'mod_academicsurvey_get_bootstrap_data' => [
         'classname' => 'mod_academicsurvey\external\get_bootstrap_data',
         'description' => 'Loads the questions and what the person has answered so far.',

@@ -6,13 +6,17 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** surveys can be answered, but there is no page for creating questions yet. Do not use it in real
-courses.
+**Early version (alpha):** surveys can be created and answered, but there are no reports yet. Do not use it in real courses.
 
 ## What it does so far
 
 - **Activity with settings** for opening and closing dates, repeated responses and time to edit answers.
 - **Three privacy modes:** store names, store a pseudonym, or anonymous. The mode is locked once somebody has started to answer.
+- **Page for creating questions:** add, edit, drag and copy questions, with undo. Advanced mode adds conditions, limits, hidden
+  values and calculated fields.
+- **Drafts and versions:** changes stay in a draft until they are published. Published versions never change, and people finish
+  the version they have started.
+- **Test** a survey as somebody with a certain role or group, without storing anything.
 - **Page for answering:** several pages with a progress bar, conditions that react at once, and checks while people answer.
   Choices, matrix, 0 to 10 scale, slider, short and long text, and information blocks.
 - **Drafts** are saved while people answer, so they can continue on another device. In anonymous surveys the draft stays in the
@@ -28,8 +32,7 @@ courses.
 
 ## Planned
 
-A visual builder with branching, more question types, one question at a time, reports with crosstabs, exports, quotas, reminders, webhooks and a
-template bank.
+More question types, one question at a time, reports with crosstabs, exports, quotas, reminders, webhooks and a template bank.
 
 ## Privacy
 
@@ -70,7 +73,7 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 Requires Moodle 4.5 LTS or later and PHP 8.2 or later. Uninstalling deletes all surveys and responses.
 
 The plugin makes no requests to other servers. The bundled libraries are listed in `thirdpartylibs.xml`, their licences are in
-`dist/licenses.md`.
+`dist/licenses.md` and `dist/licenses-builder.md`.
 
 ## License
 

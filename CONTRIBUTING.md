@@ -37,7 +37,7 @@ php admin/tool/behat/cli/run.php --tags=@mod_academicsurvey
 
 ## Working on the app
 
-The page for answering is a React app in `frontend/`. You need Node.js 22 or later.
+The pages for answering (`src/runner`) and for editing questions (`src/builder`) are React apps in `frontend/`. You need Node.js 22 or later.
 
 ```
 cd frontend

@@ -38,7 +38,7 @@ export interface Client {
     submit: (progress: Progress) => Promise<{[key: string]: AnswerError} | null>;
 }
 
-interface LoadResult {
+export interface LoadResult {
     versionid: number;
     survey: string;
     context: string;
@@ -62,6 +62,19 @@ export function readParams(search: string): {name: string; value: string}[] {
         .map(([name, value]) => ({name, value: Array.from(value).slice(0, 255).join('')}));
 }
 
+export function readSurveyData(result: LoadResult): SurveyData {
+    return {
+        versionId: result.versionid,
+        survey: JSON.parse(result.survey) as Survey,
+        context: JSON.parse(result.context),
+        hidden: JSON.parse(result.hidden),
+        answers: JSON.parse(result.answers),
+        pageId: result.pageid,
+        duration: result.duration,
+        drafts: result.drafts,
+    };
+}
+
 export function createClient(call: Call, cmid: number, editing: boolean, search: string): Client {
     const params = readParams(search);
     const describe = ({versionId, answers, duration}: Progress) => ({
@@ -69,17 +82,7 @@ export function createClient(call: Call, cmid: number, editing: boolean, search:
     });
     return {
         load: async() => {
-            const result = await call('get_bootstrap_data', {cmid, editing, params}) as LoadResult;
-            return {
-                versionId: result.versionid,
-                survey: JSON.parse(result.survey) as Survey,
-                context: JSON.parse(result.context),
-                hidden: JSON.parse(result.hidden),
-                answers: JSON.parse(result.answers),
-                pageId: result.pageid,
-                duration: result.duration,
-                drafts: result.drafts,
-            };
+            return readSurveyData(await call('get_bootstrap_data', {cmid, editing, params}) as LoadResult);
         },
         saveDraft: async(progress, pageId) => {
             await call('save_draft', {...describe(progress), pageid: pageId});

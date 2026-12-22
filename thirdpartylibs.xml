@@ -22,4 +22,15 @@
             <copyright>Tailwind Labs, Inc.</copyright>
         </copyrights>
     </library>
+    <library>
+        <location>dist/builder.js</location>
+        <name>dnd kit</name>
+        <description>Drag and drop, part of the script for editing questions that is built from frontend/.</description>
+        <version>6.3.1</version>
+        <license>MIT</license>
+        <repository>https://github.com/clauderic/dnd-kit</repository>
+        <copyrights>
+            <copyright>Claudéric Demers</copyright>
+        </copyrights>
+    </library>
 </libraries>

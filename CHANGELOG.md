@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0
+
+For testing only.
+
+- Page for creating questions: add, edit, copy, drag and delete questions and pages, change the type of a question, undo and
+  redo. Lists of options can be pasted.
+- Advanced mode with help texts, limits, input masks and patterns, numbers of options, conditions, hidden values and
+  calculated fields.
+- Drafts are saved while you work and do not change what people answer. Publishing creates a new version. If two people edit
+  at the same time, the second one is told instead of overwriting the first.
+- Problems are explained at the question they belong to.
+- Test the survey with a role, a group and values in the link, without storing anything.
+- The type of a published question cannot change under the same key, so reports never mix different answers.
+- Questions of locked templates are protected on the server.
+
 ## 0.3.0
 
 For testing only. There is still no page for creating questions.

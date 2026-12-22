@@ -118,3 +118,19 @@
         }
     }
 }
+
+/* Moodle 4.5 has no .form-select. Without specificity, the rules of later versions win. */
+:where(.academicsurvey-scope .form-select) {
+    display: block;
+    width: 100%;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #8f959e;
+    border-radius: 0.5rem;
+    background-color: #fff;
+    color: #495057;
+}
+
+/* What gets the focus must not end up below the bars at the top. */
+.academicsurvey-builder :is(section, input, textarea, select, button, [role="alert"]) {
+    scroll-margin-top: calc(var(--academicsurvey-top) + 4.5rem);
+}
