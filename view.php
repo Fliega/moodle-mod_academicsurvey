@@ -48,7 +48,9 @@ $event->add_record_snapshot('academicsurvey', $survey->record);
 $event->trigger();
 (new completion_info($course))->set_module_viewed($survey->cm);
 
-$page = new view_page($survey, (int) $USER->id);
+$editing = optional_param('edit', false, PARAM_BOOL);
+$done = optional_param('done', false, PARAM_BOOL);
+$page = new view_page($survey, (int) $USER->id, $editing, $done);
 // The script and the stylesheet have to be known before the header, when $OUTPUT is not a real renderer yet.
 $data = $page->export_for_template($PAGE->get_renderer('core'));
 if ($data['ready']) {

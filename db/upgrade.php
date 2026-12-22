@@ -30,5 +30,24 @@
  * @return bool True on success.
  */
 function xmldb_academicsurvey_upgrade($oldversion): bool {
+    global $DB;
+    $dbman = $DB->get_manager();
+
+    if ($oldversion < 2026122202) {
+        $table = new xmldb_table('academicsurvey_responses');
+        $field = new xmldb_field('timesubmitted', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timemodified');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+            $DB->execute("UPDATE {academicsurvey_responses} SET timesubmitted = timemodified WHERE status = 'completed'");
+        }
+
+        // Numbers can have up to 16 digits before the point.
+        $table = new xmldb_table('academicsurvey_ans_items');
+        $field = new xmldb_field('numeric_val', XMLDB_TYPE_NUMBER, '20, 4', null, null, null, null, 'option_key');
+        $dbman->change_field_precision($table, $field);
+
+        upgrade_mod_savepoint(true, 2026122202, 'academicsurvey');
+    }
+
     return true;
 }

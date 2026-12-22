@@ -1,0 +1,385 @@
+<?php
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+namespace mod_academicsurvey\local;
+
+use mod_academicsurvey\event\response_submitted;
+use mod_academicsurvey\event\response_updated;
+use mod_academicsurvey\local\logic\evaluation;
+use mod_academicsurvey\local\schema\definition;
+
+/**
+ * One person answering a survey: start or continue, save a draft, submit, and change a submitted response.
+ *
+ * The browser works out what to show. Everything it sends is worked out again here.
+ *
+ * @package    mod_academicsurvey
+ * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @author     Fliega
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class attempt {
+    /** @var int Seconds to wait for another request of the same person. */
+    private const LOCK_TIMEOUT = 10;
+
+    /** @var \stdClass|null The draft, or the response that is changed. Always null in anonymous surveys. */
+    private readonly ?\stdClass $response;
+
+    /**
+     * Constructor.
+     *
+     * @param survey $survey The survey.
+     * @param int $userid The person.
+     * @param bool $editing Whether to change the submitted response.
+     * @throws \moodle_exception If the person cannot do this now.
+     */
+    private function __construct(
+        /** @var survey The survey. */
+        private readonly survey $survey,
+        /** @var int The person. */
+        private readonly int $userid,
+        /** @var bool Whether to change the submitted response. */
+        private readonly bool $editing,
+    ) {
+        if ($editing) {
+            $this->response = $survey->editable_response($userid)
+                ?? throw new \moodle_exception('error:noedit', 'mod_academicsurvey');
+            return;
+        }
+        $state = $survey->state_for($userid);
+        if ($state !== survey_state::READY) {
+            throw new \moodle_exception('state:' . $state->value, 'mod_academicsurvey', '', $survey->state_date($state));
+        }
+        $this->response = responses::latest($survey->record, $userid, responses::IN_PROGRESS);
+    }
+
+    /**
+     * Do something while no other request of the same person can. Two clicks or two tabs would otherwise submit twice.
+     *
+     * @param survey $survey The survey.
+     * @param int $userid The person.
+     * @param bool $editing Whether to change the submitted response.
+     * @param \Closure $action Gets the attempt.
+     * @return mixed What the action returns.
+     * @throws \moodle_exception If the person cannot answer now.
+     */
+    public static function run(survey $survey, int $userid, bool $editing, \Closure $action): mixed {
+        $lock = \core\lock\lock_config::get_lock_factory('mod_academicsurvey')
+            ->get_lock('respondent:' . $survey->id() . ":$userid", self::LOCK_TIMEOUT);
+        if (!$lock) {
+            throw new \moodle_exception('error:busy', 'mod_academicsurvey');
+        }
+        try {
+            return $action(new self($survey, $userid, $editing));
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * What the page needs to show the questions.
+     *
+     * @param string[] $params Parameters in the address of the page, by name.
+     * @return array
+     */
+    public function data(array $params): array {
+        // A draft continues with the current questions. A submitted response keeps the version it belongs to.
+        $versionid = (int) ($this->editing ? $this->response->version_id : $this->survey->record->active_version_id);
+        $definition = $this->definition($versionid);
+        $stored = $this->stored();
+        $names = array_map('strval', array_keys($stored));
+        $known = array_filter($names, fn(string $name): bool => isset($definition->questions[explode(':', $name)[0]]));
+        $person = new person_context($this->survey, $this->userid);
+        $survey = $this->for_browser($definition);
+        return [
+            'versionid' => $versionid,
+            'survey' => $survey,
+            'context' => $person->placeholders(new definition($survey)),
+            'hidden' => $person->hidden($definition, $params, $stored),
+            'answers' => array_intersect_key($stored, array_flip($known)),
+            'pageid' => $this->editing ? '' : (string) $this->response?->current_page_id,
+            'duration' => $this->editing ? 0 : (int) $this->response?->duration_sec,
+            'drafts' => $this->draft_mode($definition)->value,
+        ];
+    }
+
+    /**
+     * Save a draft.
+     *
+     * @param answer_input $input Answers.
+     * @param string $pageid Page the person is on.
+     * @throws \invalid_parameter_exception If the survey does not keep drafts on the server.
+     */
+    public function save(answer_input $input, string $pageid): void {
+        global $DB;
+        $definition = $this->definition($input->versionid);
+        if ($this->draft_mode($definition) !== draft_mode::SERVER) {
+            throw new \invalid_parameter_exception('The survey does not keep drafts on the server.');
+        }
+        $hidden = $this->hidden($definition, $input);
+        $evaluation = logic_evaluator::evaluate($definition, $input->answers, $hidden);
+        $record = [
+            'version_id' => $input->versionid,
+            'current_page_id' => in_array($pageid, $evaluation->pages, true) ? $pageid : null,
+            'answers_json' => self::encode($evaluation->answers + $hidden),
+            'duration_sec' => $this->duration($input),
+            'timemodified' => $this->now(),
+        ];
+        if ($this->response) {
+            $DB->update_record('academicsurvey_responses', ['id' => $this->response->id] + $record);
+        } else {
+            $status = ['status' => responses::IN_PROGRESS, 'quality_flags' => quality_checker::NONE];
+            $DB->insert_record('academicsurvey_responses', $record + $status + $this->identity($input));
+        }
+    }
+
+    /**
+     * Submit the answers.
+     *
+     * @param answer_input $input Answers.
+     * @return logic\answer_error[] Why the answers cannot be submitted, by key of the question. Empty if they were.
+     */
+    public function submit(answer_input $input): array {
+        global $DB;
+        $definition = $this->definition($input->versionid);
+        $hidden = $this->hidden($definition, $input);
+        $evaluation = logic_evaluator::evaluate($definition, $input->answers, $hidden);
+        if ($evaluation->errors) {
+            return $evaluation->errors;
+        }
+        $transaction = $DB->start_delegated_transaction();
+        $response = $this->store($definition, $evaluation, $hidden, $input);
+        $this->index($response, answer_index::rows($definition, $evaluation, $hidden));
+        if (!$this->editing) {
+            responses::count_submission($this->survey->id(), $this->userid);
+        }
+        $transaction->allow_commit();
+        $this->announce((int) $response->id);
+        return [];
+    }
+
+    /**
+     * Read a version. People can finish with the version they have started, even if there is a newer one.
+     *
+     * @param int $id ID of the version.
+     * @return definition
+     * @throws \invalid_parameter_exception If the person cannot answer this version.
+     */
+    private function definition(int $id): definition {
+        global $DB;
+        $conditions = ['id' => $id, 'academicsurveyid' => $this->survey->id()];
+        $version = $DB->get_record('academicsurvey_versions', $conditions, 'status, schema_json');
+        $wrong = $this->editing && $id !== (int) $this->response->version_id;
+        if (!$version || $version->status === 'draft' || $wrong) {
+            throw new \invalid_parameter_exception('This version of the survey cannot be answered.');
+        }
+        return definition::from_json($version->schema_json);
+    }
+
+    /**
+     * Questions without what respondents should not see, and with clean HTML.
+     *
+     * @param definition $definition Questions.
+     * @return array
+     */
+    private function for_browser(definition $definition): array {
+        $data = $definition->data;
+        // These say who gets a message about which answers.
+        unset($data['actions']);
+        foreach ($data['pages'] as &$page) {
+            foreach ($page['questions'] as &$question) {
+                if (isset($question['content'])) {
+                    $options = ['context' => $this->survey->context];
+                    $question['content'] = format_text($question['content'], FORMAT_HTML, $options);
+                }
+            }
+        }
+        return $data;
+    }
+
+    /**
+     * Where a draft of this attempt is kept.
+     *
+     * @param definition $definition Questions.
+     * @return draft_mode
+     */
+    private function draft_mode(definition $definition): draft_mode {
+        return match (true) {
+            $this->editing, !($definition->data['settings']['autoSaveDrafts'] ?? true) => draft_mode::NONE,
+            $this->survey->anonymity() === anonymity::STRICT => draft_mode::BROWSER,
+            default => draft_mode::SERVER,
+        };
+    }
+
+    /**
+     * Values that are stored already.
+     *
+     * @return array By key.
+     */
+    private function stored(): array {
+        return $this->response ? (array) json_decode($this->response->answers_json, true) : [];
+    }
+
+    /**
+     * Hidden variables.
+     *
+     * @param definition $definition Questions.
+     * @param answer_input $input What the browser sent.
+     * @return string[] By key.
+     */
+    private function hidden(definition $definition, answer_input $input): array {
+        return (new person_context($this->survey, $this->userid))->hidden($definition, $input->params, $this->stored());
+    }
+
+    /**
+     * Current time.
+     *
+     * @return int
+     */
+    private function now(): int {
+        return \core\di::get(\core\clock::class)->time();
+    }
+
+    /**
+     * Seconds it took to answer. The browser counts them, so the start of a draft is the limit.
+     *
+     * @param answer_input $input What the browser sent.
+     * @return int
+     */
+    private function duration(answer_input $input): int {
+        $limit = $this->response ? $this->now() - (int) $this->response->timecreated : DAYSECS;
+        return max(0, min($input->duration, $limit));
+    }
+
+    /**
+     * Columns of a new response that never change: who and since when. In anonymous surveys that is nobody, and the day.
+     *
+     * @param answer_input $input What the browser sent.
+     * @return array
+     */
+    private function identity(answer_input $input): array {
+        $record = $this->survey->record;
+        $mode = $this->survey->anonymity();
+        $isknown = $mode === anonymity::PSEUDONYMOUS;
+        return [
+            'academicsurveyid' => $this->survey->id(),
+            'userid' => $mode === anonymity::IDENTIFIED ? $this->userid : 0,
+            'respondent_hash' => $isknown ? respondent::hash($this->userid, $this->survey->id(), $record->panel_uuid) : null,
+            // The day before would stand out in an anonymous survey, so whoever answers around midnight starts on the same day.
+            'timecreated' => $mode === anonymity::STRICT
+                ? $this->store_time($this->now())
+                : $this->now() - $this->duration($input),
+        ];
+    }
+
+    /**
+     * A time as it may be stored. Moodle's log knows when people have submitted, so anonymous surveys only store the day. It
+     * is the day in UTC, because midnight in the time zone of the person would say something about them.
+     *
+     * @param int $time Time.
+     * @return int
+     */
+    private function store_time(int $time): int {
+        return $this->survey->anonymity() === anonymity::STRICT ? $time - $time % DAYSECS : $time;
+    }
+
+    /**
+     * Write the response.
+     *
+     * @param definition $definition Questions.
+     * @param evaluation $evaluation Answers.
+     * @param string[] $hidden Hidden variables by key.
+     * @param answer_input $input What the browser sent.
+     * @return \stdClass ID and time of submission.
+     */
+    private function store(definition $definition, evaluation $evaluation, array $hidden, answer_input $input): \stdClass {
+        global $DB;
+        $isstrict = $this->survey->anonymity() === anonymity::STRICT;
+        $duration = $this->editing ? (int) $this->response->duration_sec : $this->duration($input);
+        $now = $this->store_time($this->now());
+        $calculated = array_filter($evaluation->calculated, static fn(mixed $value): bool => $value !== null);
+        $record = (object) [
+            'version_id' => $input->versionid,
+            'status' => responses::COMPLETED,
+            'current_page_id' => null,
+            'answers_json' => self::encode($evaluation->answers + $hidden + $calculated),
+            // With the log, the exact duration would lead to the person.
+            'duration_sec' => $isstrict ? 0 : $duration,
+            'quality_flags' => quality_checker::analyze($definition, $evaluation, $duration),
+            'timemodified' => $now,
+            // Changing answers does not start the time for changes again.
+            'timesubmitted' => $this->editing ? (int) $this->response->timesubmitted : $now,
+        ];
+        if ($this->response) {
+            $record->id = $this->response->id;
+            $DB->update_record('academicsurvey_responses', $record);
+        } else {
+            $record->id = $DB->insert_record('academicsurvey_responses', (array) $record + $this->identity($input));
+        }
+        return $record;
+    }
+
+    /**
+     * Write the rows for reports.
+     *
+     * @param \stdClass $response ID and time of submission.
+     * @param array[] $rows Rows.
+     */
+    private function index(\stdClass $response, array $rows): void {
+        global $DB;
+        $DB->delete_records('academicsurvey_ans_items', ['response_id' => $response->id]);
+        $common = [
+            'response_id' => $response->id,
+            'academicsurveyid' => $this->survey->id(),
+            'course_id' => $this->survey->record->course,
+            'template_uuid' => $this->survey->record->template_uuid,
+            'submitted_at' => $response->timesubmitted,
+        ];
+        $DB->insert_records('academicsurvey_ans_items', array_map(static fn(array $row): array => $common + $row, $rows));
+    }
+
+    /**
+     * Tell the rest of Moodle.
+     *
+     * @param int $responseid ID of the response.
+     */
+    private function announce(int $responseid): void {
+        global $CFG;
+        if ($this->editing) {
+            response_updated::create_for($this->survey, $this->userid, $responseid)->trigger();
+            return;
+        }
+        response_submitted::create_for($this->survey, $this->userid, $responseid)->trigger();
+        if ($this->survey->record->completionsubmit) {
+            require_once($CFG->libdir . '/completionlib.php');
+            $completion = new \completion_info($this->survey->cm->get_course());
+            $completion->update_state($this->survey->cm, COMPLETION_COMPLETE, $this->userid);
+        }
+        if ($this->survey->record->grade) {
+            (new gradebook($this->survey->record))->update_grades($this->userid);
+        }
+    }
+
+    /**
+     * Write values by key as JSON.
+     *
+     * @param array $values Values.
+     * @return string
+     */
+    private static function encode(array $values): string {
+        return json_encode((object) $values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+}

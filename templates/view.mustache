@@ -22,23 +22,43 @@
     Context variables required for this template:
     * cmid - ID of the course module.
     * ready - Whether the person can answer.
+    * editing - Whether the person changes a submitted response.
     * message - Why there is nothing to answer.
+    * submitted - Whether the message says that the person has answered.
     * notice - What is stored about the person.
+    * editurl - Address for changing the submitted response, or empty.
+    * edituntil - How long this is possible.
+    * againurl - Address for answering again, or empty.
 
     Example context (json):
     {
         "cmid": 5,
         "ready": true,
+        "editing": false,
         "message": "",
-        "notice": "Your name is stored with your answers."
+        "submitted": false,
+        "notice": "Your name is stored with your answers.",
+        "editurl": "https://example.com/mod/academicsurvey/view.php?id=5&edit=1",
+        "edituntil": "You can change your last answers until Friday, 1 May 2026, 10:00 AM.",
+        "againurl": ""
     }
 }}
 <div class="academicsurvey-scope">
     {{#message}}
-        <div class="alert alert-info">{{message}}</div>
+        <div class="alert {{#submitted}}alert-success{{/submitted}}{{^submitted}}alert-info{{/submitted}}">{{message}}</div>
     {{/message}}
+    {{#editurl}}
+        <p>
+            {{edituntil}}
+            <a href="{{editurl}}">{{#str}}editanswers, mod_academicsurvey{{/str}}</a>
+        </p>
+    {{/editurl}}
+    {{#againurl}}
+        <p><a class="btn btn-secondary" href="{{againurl}}">{{#str}}answeragain, mod_academicsurvey{{/str}}</a></p>
+    {{/againurl}}
     {{#ready}}
         <p class="text-body-secondary" data-academicsurvey-region="notice">{{notice}}</p>
-        <div data-academicsurvey-region="app" data-academicsurvey-cmid="{{cmid}}"></div>
+        <div data-academicsurvey-region="app" data-academicsurvey-cmid="{{cmid}}"
+            data-academicsurvey-editing="{{#editing}}1{{/editing}}"></div>
     {{/ready}}
 </div>

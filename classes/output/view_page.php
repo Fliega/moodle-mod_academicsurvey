@@ -16,6 +16,7 @@
 
 namespace mod_academicsurvey\output;
 
+use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\survey;
 use mod_academicsurvey\local\survey_state;
 
@@ -33,25 +34,53 @@ final class view_page implements \renderable, \templatable {
      *
      * @param survey $survey The survey.
      * @param int $userid Who looks at it.
+     * @param bool $editing Whether the person wants to change their response.
+     * @param bool $done Whether the person comes here from submitting.
      */
     public function __construct(
         /** @var survey The survey. */
         private readonly survey $survey,
         /** @var int Who looks at it. */
         private readonly int $userid,
+        /** @var bool Whether the person wants to change their response. */
+        private readonly bool $editing = false,
+        /** @var bool Whether the person comes here from submitting. */
+        private readonly bool $done = false,
     ) {
     }
 
     #[\Override]
     public function export_for_template(\renderer_base $output): array {
         $state = $this->survey->state_for($this->userid);
-        $ready = $state === survey_state::READY;
+        $response = $this->survey->editable_response($this->userid);
+        $editing = $this->editing && $response;
+        $isagain = $state === survey_state::READY && responses::submissions($this->survey->id(), $this->userid) > 0;
+        $isdone = $isagain && $this->done;
+        $ready = $editing || ($state === survey_state::READY && !$isdone);
+        $showedit = $response && !$editing;
         return [
             'cmid' => (int) $this->survey->cm->id,
             'ready' => $ready,
-            'message' => $ready ? '' : $this->message($state),
+            'editing' => $editing,
+            'message' => $ready ? '' : $this->message($isdone ? survey_state::SUBMITTED : $state),
+            'submitted' => $isdone || $state === survey_state::SUBMITTED,
             'notice' => $ready ? $this->survey->anonymity()->notice() : '',
+            'editurl' => $showedit ? $this->url(['edit' => 1]) : '',
+            'edituntil' => $showedit
+                ? get_string('edituntil', 'mod_academicsurvey', userdate($this->survey->editable_until($response)))
+                : '',
+            'againurl' => $isdone ? $this->url() : '',
         ];
+    }
+
+    /**
+     * Address of the page.
+     *
+     * @param array $params More parameters.
+     * @return string
+     */
+    private function url(array $params = []): string {
+        return (new \moodle_url('/mod/academicsurvey/view.php', ['id' => $this->survey->cm->id] + $params))->out(false);
     }
 
     /**
@@ -65,12 +94,7 @@ final class view_page implements \renderable, \templatable {
         if ($state === survey_state::UNPUBLISHED && $this->can_build()) {
             $name .= '_build';
         }
-        $time = match ($state) {
-            survey_state::NOT_OPEN => userdate($this->survey->record->timeopen),
-            survey_state::CLOSED => userdate($this->survey->record->timeclose),
-            default => null,
-        };
-        return get_string($name, 'mod_academicsurvey', $time);
+        return get_string($name, 'mod_academicsurvey', $this->survey->state_date($state));
     }
 
     /**

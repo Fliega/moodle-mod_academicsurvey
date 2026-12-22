@@ -48,6 +48,7 @@ final class provider implements
         $tables = [
             'academicsurvey_responses' => [
                 'userid', 'respondent_hash', 'answers_json', 'duration_sec', 'quality_flags', 'timecreated', 'timemodified',
+                'timesubmitted',
             ],
             'academicsurvey_ans_items' => ['question_key', 'option_key', 'numeric_val', 'text_val', 'tags_json', 'submitted_at'],
             'academicsurvey_participants' => ['userid', 'submissions'],
@@ -231,6 +232,7 @@ final class provider implements
             'flags' => $response->quality_flags,
             'timecreated' => transform::datetime($response->timecreated),
             'timemodified' => transform::datetime($response->timemodified),
+            'timesubmitted' => $response->timesubmitted ? transform::datetime($response->timesubmitted) : null,
         ];
     }
 

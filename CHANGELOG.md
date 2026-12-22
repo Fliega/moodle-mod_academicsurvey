@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+For testing only. There is still no page for creating questions.
+
+- Page for answering with single and multiple choice, matrix, 0 to 10 scale, slider, short and long text, and information blocks.
+- Conditions, calculated fields and placeholders react while people answer. The server checks everything again.
+- Drafts are saved on the server. In anonymous surveys they stay in the browser tab.
+- People can change their answers for as long as the settings allow. They keep the version of the questions they answered.
+- Responses are flagged if they were given in a hurry or with the same answer in every row.
+- Anonymous surveys store only the day of a response, and not how long it took.
+- Guests cannot answer, because they all share one account.
+- Database: the time of submission has its own field, and numbers in answers can have up to 16 digits before the point.
+
 ## 0.2.0
 
 For testing only. Questions still cannot be created or answered on the page.

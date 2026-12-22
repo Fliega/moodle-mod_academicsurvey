@@ -107,6 +107,40 @@ final class responses {
     }
 
     /**
+     * The last response of a person with a status.
+     *
+     * @param \stdClass $survey Record of the survey.
+     * @param int $userid User.
+     * @param string $status IN_PROGRESS or COMPLETED.
+     * @return \stdClass|null Record. Always null in anonymous surveys.
+     */
+    public static function latest(\stdClass $survey, int $userid, string $status): ?\stdClass {
+        global $DB;
+        [$where, $params] = self::owned_by($survey, $userid);
+        $params['status'] = $status;
+        $found = $DB->get_records_select('academicsurvey_responses', "$where AND status = :status", $params, 'id DESC', '*', 0, 1);
+        return $found ? reset($found) : null;
+    }
+
+    /**
+     * Note that a person has submitted.
+     *
+     * @param int $surveyid ID of the survey.
+     * @param int $userid User.
+     */
+    public static function count_submission(int $surveyid, int $userid): void {
+        global $DB;
+        $conditions = ['academicsurveyid' => $surveyid, 'userid' => $userid];
+        $participant = $DB->get_record('academicsurvey_participants', $conditions);
+        if ($participant) {
+            $submissions = $participant->submissions + 1;
+            $DB->set_field('academicsurvey_participants', 'submissions', $submissions, ['id' => $participant->id]);
+        } else {
+            $DB->insert_record('academicsurvey_participants', $conditions + ['submissions' => 1]);
+        }
+    }
+
+    /**
      * Condition for the responses of a person.
      *
      * @param \stdClass $survey Record of the survey.

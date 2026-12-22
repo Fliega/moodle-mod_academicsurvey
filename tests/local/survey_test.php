@@ -118,4 +118,38 @@ final class survey_test extends survey_testcase {
         $this->assertStringContainsString(anonymity::STRICT->notice(), $html);
         $this->assertStringContainsString('data-academicsurvey-cmid="' . $ready->cm->id . '"', $html);
     }
+
+    /**
+     * After submitting, the page thanks and offers what is possible next.
+     */
+    public function test_page_after_submitting(): void {
+        global $PAGE;
+        $output = $PAGE->get_renderer('core');
+        $student = (int) $this->students[0]->id;
+        $thanks = get_string('state:submitted', 'mod_academicsurvey');
+        $export = fn(survey $survey, bool $editing, bool $done): array =>
+            (new view_page($survey, $student, $editing, $done))->export_for_template($output);
+
+        $once = $this->create_survey(['edit_window_sec' => HOURSECS]);
+        $this->assertTrue($export($once, true, true)['ready']);
+        $this->respond($once, 0);
+        $data = $export($once, false, false);
+        $this->assertSame([false, true, $thanks, ''], [$data['ready'], $data['submitted'], $data['message'], $data['againurl']]);
+        $this->assertStringContainsString('edit=1', $data['editurl']);
+        $html = $output->render_from_template('mod_academicsurvey/view', $data);
+        $this->assertStringContainsString(get_string('editanswers', 'mod_academicsurvey'), $html);
+        $data = $export($once, true, false);
+        $this->assertSame([true, true, ''], [$data['ready'], $data['editing'], $data['editurl']]);
+
+        $often = $this->create_survey(['allow_multiple' => 1]);
+        $this->assertTrue($export($often, false, true)['ready']);
+        $this->respond($often, 0);
+        $this->assertSame([true, '', ''], array_values(array_intersect_key(
+            $export($often, true, false),
+            ['ready' => 1, 'message' => 1, 'againurl' => 1]
+        )));
+        $data = $export($often, false, true);
+        $this->assertSame([false, true, $thanks, ''], [$data['ready'], $data['submitted'], $data['message'], $data['editurl']]);
+        $this->assertStringContainsString('/mod/academicsurvey/view.php', $data['againurl']);
+    }
 }

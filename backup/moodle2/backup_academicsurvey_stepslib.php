@@ -61,7 +61,7 @@ class backup_academicsurvey_activity_structure_step extends backup_activity_stru
         $responses = new backup_nested_element('responses');
         $response = new backup_nested_element('response', ['id'], [
             'version_id', 'userid', 'respondent_hash', 'status', 'current_page_id', 'answers_json', 'duration_sec',
-            'quality_flags', 'timecreated', 'timemodified',
+            'quality_flags', 'timecreated', 'timemodified', 'timesubmitted',
         ]);
         $answers = new backup_nested_element('answers');
         $answer = new backup_nested_element('answer', ['id'], [

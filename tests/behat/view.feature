@@ -1,8 +1,8 @@
 @mod @mod_academicsurvey
-Feature: Open a survey
-  In order to answer a survey
+Feature: Answer a survey
+  In order to give feedback
   As a student
-  I need the page of the survey to start
+  I need to answer the questions of a survey
 
   Background:
     Given the following "courses" exist:
@@ -15,18 +15,64 @@ Feature: Open a survey
       | user     | course | role    |
       | student1 | BIO    | student |
     And the following "activities" exist:
-      | activity    | name      | course |
-      | academicsurvey | My survey | BIO    |
+      | activity       | name             | course | edit_window_sec | anonymity_mode   |
+      | academicsurvey | My survey        | BIO    | 3600            | identified       |
+      | academicsurvey | Anonymous survey | BIO    | 0               | strict_anonymous |
 
   Scenario: A survey without questions says so
     When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
     Then I should see "This survey is not ready yet."
 
-  @javascript
-  Scenario: The app starts when there is something to answer
+  @javascript @accessibility
+  Scenario: Answer a survey with conditions, correct a mistake and change the answers later
     Given the following "mod_academicsurvey > versions" exist:
       | survey    |
       | My survey |
     When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
     Then I should see "Your name is stored with your answers."
-    And I should see "This early version cannot show the questions yet."
+    And I should see "How likely are you to recommend Biology?"
+    And I should not see "What should we improve first?"
+    And the page should meet accessibility standards
+    # The question is required, and the next one depends on it.
+    When I press "Submit"
+    Then I should see "Answer this question."
+    When I click on "3" "text" in the "[data-academicsurvey-question='q_nps']" "css_element"
+    Then I should not see "Answer this question."
+    And I should see "What should we improve first?"
+    When I click on "Weekly pacing" "text"
+    Then I should see "You chose Weekly pacing. Why?"
+    When I set the field "You chose Weekly pacing. Why?" to "Too much reading"
+    And I press "Next page"
+    Then I should see "Page 2 of 2"
+    And I should not see "Weekly pacing"
+    # The draft was saved with the change of the page.
+    And I should see "Saved"
+    When I reload the page
+    Then I should see "Page 2 of 2"
+    When I press "Previous page"
+    Then the field "You chose Weekly pacing. Why?" matches value "Too much reading"
+    When I press "Next page"
+    And I press "Submit"
+    Then I should see "You have answered this survey. Thank you!"
+    When I follow "Change your answers"
+    Then the field "You chose Weekly pacing. Why?" matches value "Too much reading"
+    When I click on "9" "text" in the "[data-academicsurvey-question='q_nps']" "css_element"
+    Then I should not see "Weekly pacing"
+    When I press "Next page"
+    And I press "Save changes"
+    Then I should see "You have answered this survey. Thank you!"
+
+  @javascript
+  Scenario: A draft of an anonymous survey stays in the browser
+    Given the following "mod_academicsurvey > versions" exist:
+      | survey           |
+      | Anonymous survey |
+    When I am on the "Anonymous survey" "academicsurvey activity" page logged in as "student1"
+    Then I should see "Your answers stay in this browser tab until you submit them."
+    When I click on "9" "text" in the "[data-academicsurvey-question='q_nps']" "css_element"
+    And I press "Next page"
+    And I reload the page
+    Then I should see "Page 2 of 2"
+    When I press "Submit"
+    Then I should see "You have answered this survey. Thank you!"
+    And I should not see "Change your answers"

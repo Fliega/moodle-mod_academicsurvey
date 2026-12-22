@@ -1,0 +1,93 @@
+/**
+ * Typed access to the services of the plugin, see classes/external.
+ */
+
+import type {AnswerError} from '../engine/answers';
+import type {Answers} from '../engine/evaluate';
+import type {Survey} from '../types/schema';
+
+export type Call = (name: string, args: object) => Promise<unknown>;
+
+/** Where unfinished answers are kept, see classes/local/draft_mode.php. */
+export type DraftMode = 'server' | 'browser' | 'none';
+
+export interface SurveyData {
+    versionId: number;
+    survey: Survey;
+    /** Texts for placeholders such as course.fullname. */
+    context: {[name: string]: string};
+    /** Hidden variables by key. */
+    hidden: {[key: string]: string};
+    answers: Answers;
+    pageId: string;
+    /** Seconds the person has spent before. */
+    duration: number;
+    drafts: DraftMode;
+}
+
+export interface Progress {
+    versionId: number;
+    answers: Answers;
+    duration: number;
+}
+
+export interface Client {
+    load: () => Promise<SurveyData>;
+    saveDraft: (progress: Progress, pageId: string) => Promise<void>;
+    /** Submit the answers. Returns why the server did not accept them, by question, or null if it did. */
+    submit: (progress: Progress) => Promise<{[key: string]: AnswerError} | null>;
+}
+
+interface LoadResult {
+    versionid: number;
+    survey: string;
+    context: string;
+    hidden: string;
+    answers: string;
+    pageid: string;
+    duration: number;
+    drafts: DraftMode;
+}
+
+interface SubmitResult {
+    submitted: boolean;
+    errors: {question: string; code: string; limit: string | null; at: string | null}[];
+}
+
+/** Parameters of the address that a hidden variable can use. The server picks those the survey asks for. */
+export function readParams(search: string): {name: string; value: string}[] {
+    return [...new URLSearchParams(search)]
+        .filter(([name]) => /^[a-z][a-z0-9_]{0,63}$/.test(name))
+        .slice(0, 50)
+        .map(([name, value]) => ({name, value: Array.from(value).slice(0, 255).join('')}));
+}
+
+export function createClient(call: Call, cmid: number, editing: boolean, search: string): Client {
+    const params = readParams(search);
+    const describe = ({versionId, answers, duration}: Progress) => ({
+        cmid, versionid: versionId, answers: JSON.stringify(answers), duration: Math.round(duration), params,
+    });
+    return {
+        load: async() => {
+            const result = await call('get_bootstrap_data', {cmid, editing, params}) as LoadResult;
+            return {
+                versionId: result.versionid,
+                survey: JSON.parse(result.survey) as Survey,
+                context: JSON.parse(result.context),
+                hidden: JSON.parse(result.hidden),
+                answers: JSON.parse(result.answers),
+                pageId: result.pageid,
+                duration: result.duration,
+                drafts: result.drafts,
+            };
+        },
+        saveDraft: async(progress, pageId) => {
+            await call('save_draft', {...describe(progress), pageid: pageId});
+        },
+        submit: async progress => {
+            const result = await call('submit_response', {...describe(progress), editing}) as SubmitResult;
+            return result.submitted ? null : Object.fromEntries(result.errors.map(({question, code, limit, at}) =>
+                [question, {code, limit: limit ?? undefined, at: at ?? undefined}]));
+        },
+    };
+}

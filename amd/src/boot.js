@@ -24,9 +24,23 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import {call} from 'core/ajax';
 import Notification from 'core/notification';
 import Pending from 'core/pending';
-import {getString} from 'core/str';
+import {getStrings} from 'core/str';
+import {notifyFilterContentUpdated} from 'core_filters/events';
+
+const COMPONENT = 'mod_academicsurvey';
+
+// Names of the language strings the app uses, without the prefix "player:".
+const STRINGS = [
+    'back', 'characters', 'charactersof', 'choose', 'clear', 'draft_browser', 'draft_error', 'draft_saved', 'draft_saving',
+    'empty', 'error_date', 'error_email', 'error_fewwords', 'error_invalid', 'error_manywords', 'error_mask', 'error_number',
+    'error_pattern', 'error_required', 'error_rows', 'error_toofew', 'error_toolarge', 'error_toolong', 'error_toomany',
+    'error_tooshort', 'error_toosmall', 'loaderror', 'loading', 'mask', 'next', 'notanswered', 'optiontext', 'outdated', 'page',
+    'problems', 'progress', 'required', 'retry', 'selectmax', 'selectmin', 'selectrange', 'submit', 'submiterror', 'submitting',
+    'unsupported', 'update', 'words', 'wordsof',
+];
 
 /**
  * Load a script.
@@ -43,6 +57,16 @@ const loadScript = url => new Promise((resolve, reject) => {
 });
 
 /**
+ * Load the texts of the app.
+ *
+ * @returns {Promise<Object>} Texts by name.
+ */
+const loadStrings = async() => {
+    const texts = await getStrings(STRINGS.map(name => ({key: `player:${name}`, component: COMPONENT})));
+    return Object.fromEntries(STRINGS.map((name, i) => [name, texts[i]]));
+};
+
+/**
  * Start the app.
  *
  * @param {String} url Address of the app.
@@ -54,8 +78,18 @@ export const init = async(url) => {
     }
     const pending = new Pending('mod_academicsurvey/boot');
     try {
-        const [message] = await Promise.all([getString('noplayer', 'mod_academicsurvey'), loadScript(url)]);
-        window.AcademicSurveyApp.mount(element, {message});
+        const [strings] = await Promise.all([loadStrings(), loadScript(url)]);
+        const cmid = Number(element.dataset.academicsurveyCmid);
+        window.AcademicSurveyApp.mount(element, {
+            strings,
+            cmid,
+            editing: Boolean(element.dataset.academicsurveyEditing),
+            userId: M.cfg.userId,
+            doneUrl: `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}&done=1`,
+            // The app shows errors itself, next to the answers.
+            call: (name, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${name}`, args}])[0]),
+            onContent: node => notifyFilterContentUpdated([node]),
+        });
     } catch (error) {
         Notification.exception(error);
     }

@@ -48,9 +48,10 @@ class mod_academicsurvey_generator extends testing_module_generator {
      *
      * @param int $surveyid ID of the survey.
      * @param string $status Status: draft, published or archived.
+     * @param array|null $definition Questions, or null for those in tests/fixtures/survey.json.
      * @return stdClass Record.
      */
-    public function create_version(int $surveyid, string $status = 'published'): stdClass {
+    public function create_version(int $surveyid, string $status = 'published', ?array $definition = null): stdClass {
         global $DB, $USER;
         $number = 1 + (int) $DB->get_field('academicsurvey_versions', 'MAX(version_num)', ['academicsurveyid' => $surveyid]);
         if ($status === 'published') {
@@ -61,7 +62,9 @@ class mod_academicsurvey_generator extends testing_module_generator {
             'academicsurveyid' => $surveyid,
             'version_num' => $number,
             'status' => $status,
-            'schema_json' => file_get_contents(__DIR__ . '/../fixtures/survey.json'),
+            'schema_json' => $definition
+                ? json_encode($definition, JSON_THROW_ON_ERROR)
+                : file_get_contents(__DIR__ . '/../fixtures/survey.json'),
             'created_by' => $USER->id,
             'timecreated' => time(),
         ]);
@@ -109,6 +112,7 @@ class mod_academicsurvey_generator extends testing_module_generator {
             'quality_flags' => 'none',
             'timecreated' => time(),
             'timemodified' => time(),
+            'timesubmitted' => $status === responses::COMPLETED ? time() : 0,
         ]);
         if ($status === responses::COMPLETED) {
             $DB->insert_record('academicsurvey_ans_items', [
@@ -119,13 +123,7 @@ class mod_academicsurvey_generator extends testing_module_generator {
                 'text_val' => $text,
                 'submitted_at' => time(),
             ]);
-            $conditions = ['academicsurveyid' => $surveyid, 'userid' => $userid];
-            $old = $DB->get_record('academicsurvey_participants', $conditions);
-            if ($old) {
-                $DB->set_field('academicsurvey_participants', 'submissions', $old->submissions + 1, ['id' => $old->id]);
-            } else {
-                $DB->insert_record('academicsurvey_participants', $conditions + ['submissions' => 1]);
-            }
+            responses::count_submission($surveyid, $userid);
         }
         return $DB->get_record('academicsurvey_responses', ['id' => $id], '*', MUST_EXIST);
     }

@@ -86,9 +86,61 @@ final class survey {
             $this->record->timeopen > $now => survey_state::NOT_OPEN,
             $this->is_answered_by($userid) => survey_state::SUBMITTED,
             $this->record->timeclose && $this->record->timeclose <= $now => survey_state::CLOSED,
-            !has_capability('mod/academicsurvey:submit', $this->context, $userid) => survey_state::NOT_ALLOWED,
+            !$this->is_respondent($userid) => survey_state::NOT_ALLOWED,
             default => survey_state::READY,
         };
+    }
+
+    /**
+     * Date that belongs to a state.
+     *
+     * @param survey_state $state State.
+     * @return string|null Null if there is none.
+     */
+    public function state_date(survey_state $state): ?string {
+        return match ($state) {
+            survey_state::NOT_OPEN => userdate($this->record->timeopen),
+            survey_state::CLOSED => userdate($this->record->timeclose),
+            default => null,
+        };
+    }
+
+    /**
+     * The response a person can still change.
+     *
+     * @param int $userid User.
+     * @return \stdClass|null Record.
+     */
+    public function editable_response(int $userid): ?\stdClass {
+        $now = \core\di::get(\core\clock::class)->time();
+        $isopen = $this->record->timeopen <= $now && (!$this->record->timeclose || $this->record->timeclose > $now);
+        $window = (int) $this->record->edit_window_sec;
+        if (!$window || !$isopen || $this->anonymity() === anonymity::STRICT || !$this->is_respondent($userid)) {
+            return null;
+        }
+        $response = responses::latest($this->record, $userid, responses::COMPLETED);
+        return $response && $now < $response->timesubmitted + $window ? $response : null;
+    }
+
+    /**
+     * When the time to change a response is over.
+     *
+     * @param \stdClass $response Record of the response.
+     * @return int
+     */
+    public function editable_until(\stdClass $response): int {
+        $end = $response->timesubmitted + $this->record->edit_window_sec;
+        return (int) ($this->record->timeclose ? min($end, $this->record->timeclose) : $end);
+    }
+
+    /**
+     * Whether a person may answer. Guests share one account, so they would all count as the same person.
+     *
+     * @param int $userid User.
+     * @return bool
+     */
+    private function is_respondent(int $userid): bool {
+        return !isguestuser($userid) && has_capability('mod/academicsurvey:submit', $this->context, $userid);
     }
 
     /**

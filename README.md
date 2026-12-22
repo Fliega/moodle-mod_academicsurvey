@@ -6,24 +6,29 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** the foundation and the logic are there, but questions cannot be created or answered yet. Do
-not use it in real courses.
+**Early version (alpha):** surveys can be answered, but there is no page for creating questions yet. Do not use it in real
+courses.
 
 ## What it does so far
 
 - **Activity with settings** for opening and closing dates, repeated responses and time to edit answers.
 - **Three privacy modes:** store names, store a pseudonym, or anonymous. The mode is locked once somebody has started to answer.
+- **Page for answering:** several pages with a progress bar, conditions that react at once, and checks while people answer.
+  Choices, matrix, 0 to 10 scale, slider, short and long text, and information blocks.
+- **Drafts** are saved while people answer, so they can continue on another device. In anonymous surveys the draft stays in the
+  browser tab.
+- **Changing answers** after submitting, for as long as the teacher allows. Not in anonymous surveys.
+- **Quality flags** for responses that were given in a hurry or with the same answer in every row. They never block anybody.
 - **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
 - **Completion and grades:** submitting a survey can complete the activity and give the full grade.
 - **Backup, restore, duplication and course reset.**
 - **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
-
 - **Logic for questions:** twelve question types, conditions, calculated fields and placeholders. The server checks
   everything the browser works out.
 
 ## Planned
 
-A visual builder with branching, the page for answering, reports with crosstabs, exports, quotas, reminders, webhooks and a
+A visual builder with branching, more question types, one question at a time, reports with crosstabs, exports, quotas, reminders, webhooks and a
 template bank.
 
 ## Privacy
@@ -36,6 +41,9 @@ template bank.
 
 In all modes, the plugin stores who has submitted and how often, without a link to the response. Moodle's log also records who
 submitted and when.
+
+Anonymous surveys store only the day of a response, and not how long it took, because Moodle's log would otherwise lead from
+the time to the person.
 
 "Anonymous" has limits: somebody with access to the database, the server logs or a backup with user data may be able to draw
 conclusions from the order and time of submissions. Whether this is enough for your study is for your ethics board to decide.

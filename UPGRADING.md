@@ -2,6 +2,12 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.3.0
+
+- New field `timesubmitted` in `academicsurvey_responses`. Existing responses get the time of their last change.
+- `numeric_val` in `academicsurvey_ans_items` now has 20 digits, 4 of them after the point.
+- Responses are written only by `mod_academicsurvey\local\attempt`, which also updates completion, grades and the log.
+
 ## 0.2.0
 
 No changes to the database. The format of `schema_json` in `academicsurvey_versions` is now fixed and checked by

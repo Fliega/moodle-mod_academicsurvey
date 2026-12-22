@@ -1,0 +1,160 @@
+/**
+ * Saves unfinished answers a short while after they change, one request at a time.
+ */
+
+import type {Answers} from '../engine/evaluate';
+
+export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
+
+const DELAY = 3000;
+const LONGEST_DELAY = 60000;
+
+export class DraftSaver {
+    private timer: ReturnType<typeof setTimeout> | null = null;
+    private running: Promise<void> | null = null;
+    private isStopped = false;
+    private delay = DELAY;
+    private hasChanges = false;
+
+    /**
+     * @param save Saves the current answers.
+     * @param onStatus Is told what happens.
+     */
+    constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus) => void) {
+    }
+
+    /** Whether there are answers that are not saved. */
+    get isDirty(): boolean {
+        return this.hasChanges;
+    }
+
+    /** Note a change. It is saved after the delay, even if more changes follow. */
+    changed(): void {
+        this.hasChanges = true;
+        this.schedule();
+    }
+
+    /** Save now, if there is anything to save. */
+    async flush(): Promise<void> {
+        this.cancel();
+        if (this.running) {
+            await this.running;
+        }
+        if (this.isStopped || !this.hasChanges || this.running) {
+            return;
+        }
+        this.cancel();
+        this.running = this.run();
+        await this.running;
+    }
+
+    /** Stop saving and wait for a request that is on its way, so it cannot arrive after the answers were submitted. */
+    async stop(): Promise<void> {
+        this.isStopped = true;
+        this.cancel();
+        await this.running;
+    }
+
+    /** Continue after stop(). */
+    resume(): void {
+        this.isStopped = false;
+        if (this.hasChanges) {
+            this.schedule();
+        }
+    }
+
+    /** Forget changes that no longer have to be saved. */
+    discard(): void {
+        this.hasChanges = false;
+    }
+
+    private async run(): Promise<void> {
+        this.hasChanges = false;
+        this.onStatus('saving');
+        try {
+            await this.save();
+            this.delay = DELAY;
+            this.onStatus('saved');
+        } catch {
+            this.hasChanges = true;
+            this.delay = Math.min(this.delay * 2, LONGEST_DELAY);
+            this.onStatus('error');
+        }
+        this.running = null;
+        if (this.hasChanges) {
+            this.schedule();
+        }
+    }
+
+    private schedule(): void {
+        if (!this.isStopped && this.timer === null && !this.running) {
+            this.timer = setTimeout(() => void this.flush(), this.delay);
+        }
+    }
+
+    private cancel(): void {
+        if (this.timer !== null) {
+            clearTimeout(this.timer);
+            this.timer = null;
+        }
+    }
+}
+
+export interface DraftKey {
+    cmid: number;
+    userId: number;
+}
+
+export interface BrowserDraft {
+    answers: Answers;
+    pageId: string;
+    duration: number;
+}
+
+type Store = Pick<Storage, 'length' | 'key' | 'getItem' | 'setItem' | 'removeItem'>;
+
+const PREFIX = 'mod_academicsurvey/draft/';
+
+/**
+ * Drafts of anonymous surveys. They stay in the browser tab and end with it, because others may use the same computer.
+ */
+export class BrowserDrafts {
+    private readonly name: string;
+
+    constructor(private readonly store: Store, {cmid, userId}: DraftKey) {
+        this.name = `${PREFIX}${userId}/${cmid}`;
+        // Somebody else may have logged in in this tab before.
+        const names = Array.from({length: store.length}, (_value, i) => store.key(i));
+        for (const name of names) {
+            if (name?.startsWith(PREFIX) && !name.startsWith(`${PREFIX}${userId}/`)) {
+                store.removeItem(name);
+            }
+        }
+    }
+
+    /** Open the drafts of this tab. Returns null if the browser does not allow to store anything. */
+    static open(key: DraftKey): BrowserDrafts | null {
+        try {
+            return new BrowserDrafts(window.sessionStorage, key);
+        } catch {
+            return null;
+        }
+    }
+
+    load(): BrowserDraft | null {
+        try {
+            const draft = JSON.parse(this.store.getItem(this.name) ?? 'null') as BrowserDraft | null;
+            return draft && typeof draft.answers === 'object' ? draft : null;
+        } catch {
+            return null;
+        }
+    }
+
+    save(draft: BrowserDraft): void {
+        this.store.setItem(this.name, JSON.stringify(draft));
+    }
+
+    clear(): void {
+        this.store.removeItem(this.name);
+    }
+}
