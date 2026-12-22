@@ -40,6 +40,8 @@ abstract class report_service extends external_api {
         $survey = survey::from_cmid($cmid);
         self::validate_context($survey->context);
         require_capability('mod/academicsurvey:viewreports', $survey->context);
+        // Reports load the rows of a question at once, which is a lot with thousands of responses.
+        raise_memory_limit(MEMORY_EXTRA);
         return $survey;
     }
 

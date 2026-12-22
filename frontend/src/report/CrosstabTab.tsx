@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {SelectField} from '../builder/fields';
 import {useStrings} from '../strings';
 import {ShareCell} from './charts';
+import {Scroller} from './Scroller';
 import type {Crosstab, Filter, Overview, ReportClient} from './client';
 import {useLoaded} from './useLoaded';
 import {canCompare, canSplit, formatNumber, formatScore, itemMenu} from './values';
@@ -75,7 +76,7 @@ function Table({data}: {data: Crosstab}) {
     const {kind, groups, rows, answered, mean} = data;
     const format = (value: number): string => kind === 'score' ? formatScore(value) : formatNumber(value);
     return (
-        <div className="as:overflow-x-auto">
+        <Scroller label={t('report:tab_compare')}>
             <table className="table table-sm as:mb-0">
                 <caption className="visually-hidden sr-only">{t('report:tab_compare')}</caption>
                 <thead>
@@ -115,7 +116,7 @@ function Table({data}: {data: Crosstab}) {
                     ))}
                 </tbody>
             </table>
-        </div>
+        </Scroller>
     );
 }
 

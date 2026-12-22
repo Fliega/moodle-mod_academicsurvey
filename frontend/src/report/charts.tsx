@@ -3,6 +3,7 @@
 import type {CSSProperties, ReactNode} from 'react';
 import {useStrings} from '../strings';
 import type {Item} from './client';
+import {Scroller} from './Scroller';
 import {formatNumber, percent} from './values';
 
 interface BarRow {
@@ -26,7 +27,7 @@ interface BarsProps {
 export function Bars({caption, heading, rows, total, extra = []}: BarsProps) {
     const t = useStrings();
     return (
-        <div className="as:overflow-x-auto">
+        <Scroller label={caption}>
             <table className="academicsurvey-chart">
                 <caption className="visually-hidden sr-only">{caption}</caption>
                 <thead>
@@ -52,7 +53,7 @@ export function Bars({caption, heading, rows, total, extra = []}: BarsProps) {
                     ))}
                 </tbody>
             </table>
-        </div>
+        </Scroller>
     );
 }
 
@@ -71,7 +72,7 @@ export function Matrix({caption, items}: {caption: string; items: Item[]}) {
     const t = useStrings();
     const options = items.find(item => item.options)?.options ?? [];
     return (
-        <div className="as:overflow-x-auto">
+        <Scroller label={caption}>
             <table className="table table-sm as:mb-0">
                 <caption className="visually-hidden sr-only">{caption}</caption>
                 <thead>
@@ -95,7 +96,7 @@ export function Matrix({caption, items}: {caption: string; items: Item[]}) {
                     ))}
                 </tbody>
             </table>
-        </div>
+        </Scroller>
     );
 }
 

@@ -40,6 +40,8 @@ $title = get_string('panel:title', 'mod_academicsurvey');
 pages::start_survey($survey, 'panel.php', array_filter(['from' => $from, 'to' => $to]), $title);
 report_viewed::create(['context' => $survey->context, 'objectid' => $survey->id()])->trigger();
 
+// Two surveys with thousands of responses need more than a page usually does.
+raise_memory_limit(MEMORY_EXTRA);
 $page = new panel_page($survey, (new panel($survey))->surveys(), $from, $to);
 echo $OUTPUT->header();
 echo $OUTPUT->heading($title, 3);

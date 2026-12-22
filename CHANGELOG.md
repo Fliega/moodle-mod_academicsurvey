@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.0
+
+First stable version.
+
+- The results of surveys with many thousands of responses no longer run out of memory, and other pages of the same person do
+  not wait for them.
+- Wide tables in the results can be scrolled with the keyboard.
+- Chosen numbers, points and bars can be seen in the high contrast modes of operating systems, and the grey of the 0 to 10
+  scale has more contrast.
+- README with first steps, screenshots, accessibility and known limits.
+
 ## 0.9.0
 
 For testing only.

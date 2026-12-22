@@ -26,8 +26,8 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_academicsurvey';
-$plugin->version = 2026122208;
+$plugin->version = 2026122209;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 503];
-$plugin->maturity = MATURITY_ALPHA;
-$plugin->release = '0.9.0';
+$plugin->maturity = MATURITY_STABLE;
+$plugin->release = '1.0.0';

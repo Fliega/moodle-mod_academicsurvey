@@ -31,7 +31,7 @@ body:
     attributes:
       label: Academic Survey version
       description: Site administration > Plugins > Plugins overview
-      placeholder: e.g. 0.1.0
+      placeholder: e.g. 1.0.0
     validations:
       required: true
   - type: input

@@ -4,7 +4,8 @@
 
 | Version | Supported |
 | --- | --- |
-| 0.1.x | Yes |
+| 1.0.x | Yes |
+| Before 1.0 | No |
 
 Academic Survey runs on Moodle 4.5 LTS and later.
 

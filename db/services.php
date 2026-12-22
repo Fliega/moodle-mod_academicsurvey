@@ -73,6 +73,7 @@ $functions = [
         'description' => 'Loads the results of all questions.',
         'type' => 'read',
         'ajax' => true,
+        'readonlysession' => true,
         'capabilities' => 'mod/academicsurvey:viewreports',
     ],
     'mod_academicsurvey_get_crosstab' => [
@@ -80,6 +81,7 @@ $functions = [
         'description' => 'Compares the answers of groups.',
         'type' => 'read',
         'ajax' => true,
+        'readonlysession' => true,
         'capabilities' => 'mod/academicsurvey:viewreports',
     ],
     'mod_academicsurvey_get_comments' => [
@@ -87,6 +89,7 @@ $functions = [
         'description' => 'Loads texts and files that people have sent.',
         'type' => 'read',
         'ajax' => true,
+        'readonlysession' => true,
         'capabilities' => 'mod/academicsurvey:viewreports',
     ],
     'mod_academicsurvey_tag_text_response' => [

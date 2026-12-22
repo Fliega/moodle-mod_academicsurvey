@@ -6,10 +6,17 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** surveys can be created, answered, evaluated and exported, but the plugin is still being tested. Do
-not use it in real courses.
+![Answering a survey with a 0 to 10 scale, a matrix and a slider](docs/screenshots/answer.png)
 
-## What it does so far
+## First survey
+
+1. Add an *Academic Survey* to a course. Decide under *Privacy* whether names are stored. This is locked once somebody has
+   started to answer.
+2. Follow *Add questions*, add what you want to ask, and try it with *Test*.
+3. Press *Publish*. Until then, nobody can answer.
+4. Look at *Results* when enough people have answered, and download them there under *Export*.
+
+## Features
 
 - **Activity with settings** for opening and closing dates, repeated responses and time to edit answers.
 - **Three privacy modes:** store names, store a pseudonym, or anonymous. The mode is locked once somebody has started to answer.
@@ -51,6 +58,13 @@ not use it in real courses.
 - **Privacy API:** responses with names or pseudonyms are exported and deleted on request.
 - **Logic for questions:** twelve question types, conditions, calculated fields and placeholders. The server checks
   everything the browser works out.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Questions in the builder, with the advanced settings of a question next to them](docs/screenshots/builder.png) | ![Results with the Net Promoter Score and bars for every answer](docs/screenshots/results.png) |
+| ![The same results in dark mode](docs/screenshots/results-dark.png) | ![Results of a template, compared across courses](docs/screenshots/courses.png) |
 
 ## Privacy
 
@@ -146,6 +160,26 @@ new template.
 
 To add a template to courses, a manager also needs the right to add activities there. Other systems can use the web service
 `mod_academicsurvey_bulk_deploy`.
+
+## Accessibility
+
+All pages can be used with the keyboard and a screen reader, at 320 pixels width and in dark mode (Moodle 5.3). Things that need
+a pointer have another way: buttons move questions, and sliders move points on an image. The tests check the pages with axe
+against WCAG 2.2, levels A and AA. This does not replace a test with people who use assistive technology. If something does not
+work for you, please open an issue.
+
+## Large surveys
+
+The results are worked out when somebody opens them. With 20,000 responses to 24 questions and rows, this took 2 to 3 seconds
+and 140 MB of memory on a developer machine, and a workbook with all tables 6 seconds and 160 MB. The plugin raises PHP's
+memory limit to Moodle's *Extra PHP memory limit* for that, so increase this setting if you expect much larger surveys.
+
+## Known limits
+
+- Reports use the original texts of a survey, not its translations.
+- Files that people have uploaded are listed in exports by name. Download them on the page with the results.
+- Groups and cohorts are not available for comparisons in surveys without names, because they could single somebody out.
+- The Moodle app opens surveys in the browser.
 
 ## Cron
 

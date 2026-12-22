@@ -2,6 +2,12 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 1.0.0
+
+- No changes to the database.
+- The services `get_analytics`, `get_crosstab` and `get_comments` do not lock the session. They must not write to it.
+- Reports raise the memory limit to the setting `extramemorylimit` of Moodle.
+
 ## 0.9.0
 
 - New field `translations_json` in `academicsurvey_templates`.

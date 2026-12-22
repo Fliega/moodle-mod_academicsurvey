@@ -187,7 +187,7 @@
 
 .academicsurvey-scope {
     --academicsurvey-good: #257de0;
-    --academicsurvey-neutral: #9c9c9c;
+    --academicsurvey-neutral: #868686;
     --academicsurvey-bad: #ec4647;
 
     .academicsurvey-chart {
@@ -288,7 +288,36 @@
 
 [data-bs-theme="dark"] .academicsurvey-scope {
     --academicsurvey-good: #338ced;
+    --academicsurvey-neutral: #9c9c9c;
     --academicsurvey-bad: #eb6263;
+}
+
+/* High contrast modes remove backgrounds, but these are the only sign of a choice, a point or a number. */
+@media (forced-colors: active) {
+    .academicsurvey-scope {
+        .academicsurvey-number input:checked + span,
+        .academicsurvey-point {
+            forced-color-adjust: none;
+            border-color: Highlight;
+            background: Highlight;
+            color: HighlightText;
+        }
+
+        .academicsurvey-number input:focus-visible + span {
+            outline-color: CanvasText;
+        }
+
+        .academicsurvey-bar div,
+        .academicsurvey-parts div,
+        .academicsurvey-key,
+        .academicsurvey-spot {
+            forced-color-adjust: none;
+        }
+
+        .academicsurvey-bar div {
+            background: CanvasText;
+        }
+    }
 }
 
 /* Moodle 4.5 has no .form-select. Without specificity, the rules of later versions win. */
