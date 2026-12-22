@@ -25,6 +25,7 @@
 
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\images;
+use mod_academicsurvey\local\quotas;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\uploads;
 
@@ -109,7 +110,7 @@ class restore_academicsurvey_activity_structure_step extends restore_activity_st
     }
 
     /**
-     * A quota. Without responses it starts at zero.
+     * A quota. The responses are counted at the end, because some of them may be left out.
      *
      * @param array $data Data.
      */
@@ -117,9 +118,7 @@ class restore_academicsurvey_activity_structure_step extends restore_activity_st
         global $DB;
         $data = (object) $data;
         $data->academicsurveyid = $this->get_new_parentid('academicsurvey');
-        if (!$this->get_setting_value('userinfo')) {
-            $data->current_count = 0;
-        }
+        $data->current_count = 0;
         $DB->insert_record('academicsurvey_quotas', $data);
     }
 
@@ -194,6 +193,7 @@ class restore_academicsurvey_activity_structure_step extends restore_activity_st
         $active = $this->get_mappingid('academicsurvey_version', $this->old->active_version_id, 0);
         $DB->set_field('academicsurvey', 'active_version_id', $active, ['id' => $id]);
         $this->renew_keys((int) $id);
+        (new quotas($DB->get_record('academicsurvey', ['id' => $id], '*', MUST_EXIST)))->count_all();
     }
 
     /**

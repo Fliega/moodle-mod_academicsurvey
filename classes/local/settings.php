@@ -67,5 +67,19 @@ final class settings {
         $data->panel_uuid = $panel === self::NEW_PANEL ? \core\uuid::generate() : ($panel ?: null);
         $smallest = $data->kanonymity_min ?? $old->kanonymity_min ?? 5;
         $data->kanonymity_min = max($mode->smallest_group(), (int) $smallest);
+        self::prepare_reminder($data, $old);
+    }
+
+    /**
+     * A reminder needs an end of the survey. If one of them changes, people are reminded again.
+     *
+     * @param \stdClass $data Data of the settings form.
+     * @param \stdClass|null $old Record of an existing survey.
+     */
+    private static function prepare_reminder(\stdClass $data, ?\stdClass $old): void {
+        $timeclose = (int) ($data->timeclose ?? $old->timeclose ?? 0);
+        $data->remindbefore = $timeclose ? max(0, (int) ($data->remindbefore ?? $old->remindbefore ?? 0)) : 0;
+        $isunchanged = $old && (int) $old->timeclose === $timeclose && (int) $old->remindbefore === $data->remindbefore;
+        $data->timereminded = $isunchanged ? $old->timereminded : 0;
     }
 }

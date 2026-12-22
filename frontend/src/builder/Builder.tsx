@@ -9,7 +9,7 @@ import {IconButton} from './fields';
 import {record, redo, startHistory, undo, type History} from './history';
 import {Inspector} from './Inspector';
 import {PageEditor} from './PageEditor';
-import {placeProblems} from './problems';
+import {distinctProblems, placeProblems} from './problems';
 import {SurveySettings} from './SurveySettings';
 import {TestDialog} from './TestDialog';
 
@@ -214,7 +214,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
                         <div className="alert alert-warning">
                             <p>{t('problems')}</p>
                             <ul className="as:mb-0">
-                                {problems.map(({question: key, page, text}, i) => (
+                                {distinctProblems(problems).map(({question: key, page, text}, i) => (
                                     <li key={i}>
                                         {(key || page) && <strong className="as:me-1">{placeName(key, page)}</strong>}
                                         {key || page

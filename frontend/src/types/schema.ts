@@ -127,6 +127,18 @@ export interface WebhookAction {
     url: string;
 }
 
+/** A limit for the number of responses. */
+export interface Quota {
+    key: string;
+    label: string;
+    /** Which responses count. All without it. */
+    rule?: Rule;
+    target: number;
+    action: 'close_survey' | 'skip_to_end' | 'hide_branch';
+    /** Page to hide. */
+    page?: string;
+}
+
 export interface Survey {
     schemaVersion: 1;
     settings?: Settings;
@@ -134,4 +146,5 @@ export interface Survey {
     calculatedFields?: CalculatedField[];
     pages: Page[];
     actions?: (MessageAction | WebhookAction)[];
+    quotas?: Quota[];
 }

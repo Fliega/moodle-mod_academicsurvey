@@ -20,11 +20,13 @@ use core_external\external_function_parameters;
 use core_external\external_multiple_structure;
 use core_external\external_single_structure;
 use core_external\external_value;
+use mod_academicsurvey\local\action_recipients;
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\builder;
 use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\persona;
 use mod_academicsurvey\local\schema\context_field;
+use mod_academicsurvey\local\webhook;
 
 /**
  * Service that loads the questions for editing.
@@ -71,6 +73,9 @@ final class get_builder_data extends builder_service {
             'urlparams' => $mode !== anonymity::STRICT,
             'roles' => self::to_menu(persona::roles($survey)),
             'groups' => self::to_menu(persona::groups($survey)),
+            'recipients' => self::to_menu((new action_recipients($survey))->roles()),
+            'webhooks' => webhook::is_enabled(),
+            'named' => $mode === anonymity::IDENTIFIED,
             'imageurl' => $images->url(),
             'maximagebytes' => $images->max_bytes(),
         ] + $data;
@@ -93,6 +98,9 @@ final class get_builder_data extends builder_service {
             'urlparams' => new external_value(PARAM_BOOL, 'Whether hidden variables can come from the address'),
             'roles' => self::menu('Roles for testing'),
             'groups' => self::menu('Groups for testing'),
+            'recipients' => self::menu('Roles that can get messages about responses'),
+            'webhooks' => new external_value(PARAM_BOOL, 'Whether the site sends data to other servers'),
+            'named' => new external_value(PARAM_BOOL, 'Whether responses are stored with names'),
             'imageurl' => new external_value(PARAM_URL, 'Address of the folder with the images of questions'),
             'maximagebytes' => new external_value(PARAM_INT, 'Largest image that can be uploaded'),
             ...self::status_fields(),

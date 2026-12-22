@@ -34,6 +34,9 @@ enum survey_state: string {
     // The survey is over.
     case CLOSED = 'closed';
 
+    // There are enough responses.
+    case FULL = 'full';
+
     // The person has answered, and only one response is allowed.
     case SUBMITTED = 'submitted';
 

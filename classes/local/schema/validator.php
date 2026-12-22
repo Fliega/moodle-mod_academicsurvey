@@ -17,6 +17,7 @@
 namespace mod_academicsurvey\local\schema;
 
 use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\quota_action;
 
 /**
  * Checks the questions of a survey before they are saved or published.
@@ -92,6 +93,14 @@ final class validator {
                 'questions' => field::items(self::question(), self::MAX_ITEMS)->required(),
             ]), self::MAX_ITEMS)->required(),
             'actions' => field::items(self::action(), 50),
+            'quotas' => field::items(field::object([
+                'key' => field::key()->required(),
+                'label' => field::text(255)->required(),
+                'rule' => field::rule(),
+                'target' => field::whole(1, 1000000)->required(),
+                'action' => field::choice(array_column(quota_action::cases(), 'value'))->required(),
+                'page' => field::key(),
+            ]), 20),
         ]);
     }
 

@@ -19,6 +19,7 @@ namespace mod_academicsurvey\local\schema;
 use core_form\filetypes_util;
 use mod_academicsurvey\local\logic\pattern;
 use mod_academicsurvey\local\logic\values;
+use mod_academicsurvey\local\quota_action;
 
 /**
  * Checks whether questions are complete and make sense on their own.
@@ -72,6 +73,12 @@ final class content {
         foreach ($this->definition->data['actions'] ?? [] as $a => $action) {
             $this->check_action($action, "actions.$a");
         }
+        foreach ($this->definition->data['quotas'] ?? [] as $i => $quota) {
+            $this->require(values::trim($quota['label']) !== '', "quotas.$i.label", 'blank');
+            // Without a condition nobody would see any question. That is what closing the survey is for.
+            $haseffect = $quota['action'] !== quota_action::SKIP->value || isset($quota['rule']);
+            $this->require($haseffect, "quotas.$i.rule", 'blank');
+        }
         return $this->problems;
     }
 
@@ -111,6 +118,7 @@ final class content {
         }
         $this->check_list('pages', $this->definition->pages(), 'id');
         $this->check_list('actions', $this->definition->data['actions'] ?? [], 'id');
+        $this->check_list('quotas', $this->definition->data['quotas'] ?? []);
     }
 
     /**

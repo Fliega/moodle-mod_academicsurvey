@@ -97,6 +97,7 @@ final class survey {
             $this->record->timeopen > $now => survey_state::NOT_OPEN,
             $this->is_answered_by($userid) => survey_state::SUBMITTED,
             $this->record->timeclose && $this->record->timeclose <= $now => survey_state::CLOSED,
+            (new quotas($this->record))->has_closed() => survey_state::FULL,
             !$this->is_respondent($userid) => survey_state::NOT_ALLOWED,
             default => survey_state::READY,
         };
@@ -150,7 +151,7 @@ final class survey {
      * @param int $userid User.
      * @return bool
      */
-    private function is_respondent(int $userid): bool {
+    public function is_respondent(int $userid): bool {
         return !isguestuser($userid) && has_capability('mod/academicsurvey:submit', $this->context, $userid);
     }
 

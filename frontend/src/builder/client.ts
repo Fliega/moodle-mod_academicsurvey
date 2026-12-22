@@ -20,6 +20,15 @@ export interface Status {
     /** Whether there is a draft that is not published. */
     haschanges: boolean;
     problems: Problem[];
+    limits: LimitStatus[];
+}
+
+/** State of a limit of the published version. */
+export interface LimitStatus {
+    key: string;
+    isfull: boolean;
+    /** Responses so far, null if that cannot be shown. */
+    taken: number | null;
 }
 
 export interface BuilderData extends Status {
@@ -31,6 +40,12 @@ export interface BuilderData extends Status {
     urlparams: boolean;
     roles: MenuItem[];
     groups: MenuItem[];
+    /** Roles that can get messages about responses. */
+    recipients: MenuItem[];
+    /** Whether the site sends data to other servers. */
+    webhooks: boolean;
+    /** Whether responses are stored with names. */
+    named: boolean;
     /** Address of the folder with the images. */
     imageurl: string;
     maximagebytes: number;

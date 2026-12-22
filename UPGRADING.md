@@ -2,6 +2,20 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 0.8.0
+
+- New fields: `remindbefore` and `timereminded` in `academicsurvey`, `page_id` in `academicsurvey_quotas`, `counted_quotas` and
+  `awaits_digest` in `academicsurvey_responses`.
+- The questions can have `quotas`. `academicsurvey_quotas` holds those of the published version with their counters, and only
+  `mod_academicsurvey\local\quotas` writes it.
+- Texts of messages in surveys without names can only contain placeholders for the course. Published versions with others keep
+  working, but leave these placeholders empty.
+- New scheduled tasks `send_reminders` (every hour) and `send_digests` (once a day), and ad hoc tasks for messages, webhooks,
+  confirmations and reminders.
+- New settings `webhooks` and `webhookhosts`. Without them, nothing is sent to other servers.
+- `get_builder_data` also returns `recipients`, `webhooks`, `named` and `limits`, `save_version` returns `limits`.
+- The dates of existing surveys are added to the calendar by an ad hoc task after the upgrade.
+
 ## 0.7.0
 
 - No changes to the database.

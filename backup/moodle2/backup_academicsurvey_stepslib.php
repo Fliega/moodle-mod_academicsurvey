@@ -47,8 +47,8 @@ class backup_academicsurvey_activity_structure_step extends backup_activity_stru
     protected function define_structure() {
         $survey = new backup_nested_element('academicsurvey', ['id'], [
             'name', 'intro', 'introformat', 'template_uuid', 'panel_uuid', 'active_version_id', 'anonymity_mode', 'allow_multiple',
-            'edit_window_sec', 'kanonymity_min', 'timeopen', 'timeclose', 'grade', 'completionsubmit', 'timecreated',
-            'timemodified',
+            'edit_window_sec', 'kanonymity_min', 'timeopen', 'timeclose', 'remindbefore', 'grade', 'completionsubmit',
+            'timecreated', 'timemodified',
         ]);
         $versions = new backup_nested_element('versions');
         $version = new backup_nested_element('version', ['id'], [
@@ -58,7 +58,7 @@ class backup_academicsurvey_activity_structure_step extends backup_activity_stru
         $translation = new backup_nested_element('translation', ['id'], ['lang', 'translations_json', 'timemodified']);
         $quotas = new backup_nested_element('quotas');
         $quota = new backup_nested_element('quota', ['id'], [
-            'quota_key', 'label', 'rule_json', 'target_count', 'current_count', 'action_on_full',
+            'quota_key', 'label', 'rule_json', 'target_count', 'action_on_full', 'page_id',
         ]);
         $responses = new backup_nested_element('responses');
         $response = new backup_nested_element('response', ['id'], [

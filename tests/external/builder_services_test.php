@@ -92,6 +92,37 @@ final class builder_services_test extends survey_testcase {
     }
 
     /**
+     * The page knows whom messages can go to and how full the limits are. Actions that cannot work are problems.
+     */
+    public function test_automation(): void {
+        $survey = $this->create_survey([], false);
+        $cmid = (int) $survey->cm->id;
+        $data = $this->call('get_builder_data', ['cmid' => $cmid])['data'];
+        $this->assertContains('editingteacher', array_column($data['recipients'], 'id'));
+        $this->assertNotContains('student', array_column($data['recipients'], 'id'));
+        $this->assertSame([false, true, []], [$data['webhooks'], $data['named'], $data['limits']]);
+
+        $questions = json_decode($this->questions(), true);
+        $questions['quotas'] = [['key' => 'all', 'label' => 'All', 'target' => 5, 'action' => 'close_survey']];
+        $wrong = $questions;
+        $wrong['actions'][0]['targetRole'] = 'student';
+        $wrong['actions'][] = ['id' => 'b', 'type' => 'webhook', 'url' => 'https://hooks.example.com'];
+        $args = ['cmid' => $cmid, 'survey' => json_encode($wrong), 'revision' => $data['revision'], 'publish' => true];
+        $data = $this->call('save_version', $args)['data'];
+        $this->assertSame([true, false], [$data['saved'], $data['published']]);
+        $codes = array_column($data['problems'], 'code', 'path');
+        $this->assertSame(['actions.0.targetRole' => 'norole', 'actions.1.url' => 'nowebhook'], $codes);
+
+        set_config('webhooks', 1, 'mod_academicsurvey');
+        set_config('webhookhosts', 'hooks.example.com', 'mod_academicsurvey');
+        $questions['actions'][] = $wrong['actions'][1];
+        $args = ['survey' => json_encode($questions), 'revision' => $data['revision']] + $args;
+        $data = $this->call('save_version', $args)['data'];
+        $this->assertSame([true, []], [$data['published'], $data['problems']]);
+        $this->assertSame([['key' => 'all', 'isfull' => false, 'taken' => 0]], $data['limits']);
+    }
+
+    /**
      * Load, save, publish.
      */
     public function test_journey(): void {

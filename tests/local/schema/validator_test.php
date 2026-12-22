@@ -102,8 +102,10 @@ final class validator_test extends \basic_testcase {
     public function test_example(): void {
         $data = json_decode(file_get_contents(__DIR__ . '/../../fixtures/survey.json'), true);
         $this->assertSame([], $this->problems($data));
-        $this->assertSame([], $this->problems($data, anonymity::PSEUDONYMOUS));
-        $expected = ['hiddenVariables.0.param' => 'anonymity', 'hiddenVariables.1.field' => 'anonymity'];
+        // A message about several people cannot have the answer of one of them.
+        $expected = ['actions.0.body' => 'anonymity'];
+        $this->assertSame($expected, $this->problems($data, anonymity::PSEUDONYMOUS));
+        $expected = ['hiddenVariables.0.param' => 'anonymity', 'hiddenVariables.1.field' => 'anonymity'] + $expected;
         $this->assertSame($expected, $this->problems($data, anonymity::STRICT));
 
         $named = $this->survey([['label' => 'Hello {{user.firstname}}']]);
@@ -221,6 +223,37 @@ final class validator_test extends \basic_testcase {
         foreach ($cases as [$settings, $expected]) {
             $this->assertSame($expected, $this->question_problems(['validation' => $settings]));
         }
+    }
+
+    /**
+     * Limits need a name, and what they do has to make sense.
+     */
+    public function test_quotas(): void {
+        $rule = static fn(string $name): array => ['rule' => ['var' => $name]];
+        $problems = function (array $quotas, anonymity $mode = anonymity::IDENTIFIED): array {
+            foreach ($quotas as $i => $quota) {
+                $quotas[$i] = $quota + ['key' => "l$i", 'label' => 'Limit', 'target' => 2, 'action' => 'close_survey'];
+            }
+            $data = $this->survey([[]], ['quotas' => $quotas]);
+            $data['pages'][] = ['id' => 'p2', 'questions' => [['key' => 'late', 'type' => 'nps', 'label' => 'Late']]];
+            return $this->problems($data, $mode);
+        };
+        $hide = ['action' => 'hide_branch', 'page' => 'p2'];
+        $skip = ['action' => 'skip_to_end'];
+        $this->assertSame([], $problems([[], $rule('late'), $hide, $hide + $rule('q0'), $skip + $rule('late')]));
+        $this->assertSame([
+            'quotas.4.key' => '!duplicate',
+            'quotas.0.label' => 'blank',
+            'quotas.1.rule' => 'blank',
+            'quotas.2.rule' => 'order',
+            'quotas.3.page' => 'reference',
+            'quotas.4.rule' => 'reference',
+        ], $problems([
+            ['label' => ' '], $skip, $hide + $rule('late'), ['page' => 'p9'] + $hide, ['key' => 'l3'] + $rule('nothing'),
+        ]));
+        $this->assertSame(['quotas.1.target' => 'range'], $problems([[], $rule('q0')], anonymity::PSEUDONYMOUS));
+        $this->assertSame(['quotas.0.target' => '!invalid'], $problems([['target' => 0]]));
+        $this->assertSame(['quotas.0.action' => '!invalid'], $problems([['action' => 'explode']]));
     }
 
     /**

@@ -25,6 +25,7 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use mod_academicsurvey\local\anonymity;
+use mod_academicsurvey\local\quotas;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\uploads;
@@ -49,7 +50,7 @@ final class provider implements
         $tables = [
             'academicsurvey_responses' => [
                 'userid', 'respondent_hash', 'answers_json', 'duration_sec', 'quality_flags', 'timecreated', 'timemodified',
-                'timesubmitted',
+                'timesubmitted', 'counted_quotas',
             ],
             'academicsurvey_ans_items' => ['question_key', 'option_key', 'numeric_val', 'text_val', 'tags_json', 'submitted_at'],
             'academicsurvey_participants' => ['userid', 'submissions'],
@@ -63,6 +64,12 @@ final class provider implements
         }
         $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
         $collection->add_subsystem_link('core_grades', [], 'privacy:metadata:core_grades');
+        $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
+        $collection->add_external_location_link('webhook', [
+            'response' => 'privacy:metadata:webhook:response',
+            'answers' => 'privacy:metadata:webhook:answers',
+            'timesubmitted' => 'privacy:metadata:webhook:timesubmitted',
+        ], 'privacy:metadata:webhook');
         return $collection;
     }
 
@@ -233,6 +240,7 @@ final class provider implements
             'answers' => json_decode($response->answers_json, true),
             'duration' => (int) $response->duration_sec,
             'flags' => $response->quality_flags,
+            'limits' => quotas::split($response->counted_quotas),
             'timecreated' => transform::datetime($response->timecreated),
             'timemodified' => transform::datetime($response->timemodified),
             'timesubmitted' => $response->timesubmitted ? transform::datetime($response->timesubmitted) : null,

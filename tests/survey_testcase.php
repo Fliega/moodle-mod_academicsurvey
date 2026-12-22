@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace mod_academicsurvey;
 
+use core_courseformat\formatactions;
 use mod_academicsurvey\local\answer_input;
 use mod_academicsurvey\local\attempt;
 use mod_academicsurvey\local\schema\definition;
@@ -85,6 +86,49 @@ abstract class survey_testcase extends \advanced_testcase {
         $survey = $this->create_survey($settings, false);
         $this->generator->create_version($survey->id(), 'published', $this->generator->read_questions($survey->id(), 'types'));
         return survey::from_cmid((int) $survey->cm->id);
+    }
+
+    /**
+     * Create a survey with two short pages, for testing what happens around the questions.
+     *
+     * @param array $parts Other parts of the questions, such as quotas and actions.
+     * @param array $settings Settings.
+     * @return survey
+     */
+    protected function create_automated_survey(array $parts, array $settings = []): survey {
+        return $this->publish_automation($this->create_survey($settings, false), $parts);
+    }
+
+    /**
+     * Publish a version with the same two pages and other parts.
+     *
+     * @param survey $survey The survey.
+     * @param array $parts Other parts of the questions, such as quotas and actions.
+     * @return survey The survey with its new version.
+     */
+    protected function publish_automation(survey $survey, array $parts): survey {
+        $options = [['key' => 'a', 'label' => 'A'], ['key' => 'b', 'label' => 'B']];
+        $this->generator->create_version($survey->id(), 'published', $parts + ['schemaVersion' => 1, 'pages' => [
+            ['id' => 'p1', 'questions' => [
+                ['key' => 'q_group', 'type' => 'single_choice', 'label' => 'Group', 'options' => $options],
+            ]],
+            ['id' => 'p2', 'questions' => [['key' => 'q_more', 'type' => 'short_text', 'label' => 'More']]],
+        ]]);
+        return survey::from_cmid((int) $survey->cm->id);
+    }
+
+    /**
+     * Delete the activity of a survey, in the way the version of Moodle has for it.
+     *
+     * @param survey $survey The survey.
+     */
+    protected function delete_activity(survey $survey): void {
+        $actions = formatactions::cm((int) $survey->cm->course);
+        if (method_exists($actions, 'delete')) {
+            $actions->delete((int) $survey->cm->id);
+        } else {
+            course_delete_module($survey->cm->id);
+        }
     }
 
     /**

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0
+
+For testing only.
+
+- Limits for the number of responses, in total or for people with certain answers. A limit closes the survey, skips the
+  remaining questions or hides a page. Two people who submit at the same moment never share the last place.
+- Messages to staff about new responses, with conditions and placeholders.
+- Webhooks to servers that the administrator allows. They are off by default.
+- Surveys without names collect new responses and report them once a day, without answers and only if there are enough.
+- Confirmations for people who have submitted, and one reminder before the survey closes for everybody who has not.
+- Opening and closing dates appear in the calendar and the timeline.
+
 ## 0.7.0
 
 For testing only.

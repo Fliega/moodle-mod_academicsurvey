@@ -73,7 +73,7 @@ final class provider_test extends survey_testcase {
     public function test_metadata(): void {
         global $DB;
         $items = provider::get_metadata(new collection('mod_academicsurvey'))->get_collection();
-        $this->assertCount(7, $items);
+        $this->assertCount(9, $items);
         foreach ($items as $item) {
             foreach ([$item->get_summary(), ...array_values($item->get_privacy_fields())] as $string) {
                 $this->assertTrue(get_string_manager()->string_exists($string, 'mod_academicsurvey'), $string);

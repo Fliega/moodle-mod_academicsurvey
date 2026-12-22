@@ -82,8 +82,9 @@ final class responses {
         global $DB;
         $transaction = $DB->start_delegated_transaction();
         [$where, $params] = self::owned_by($survey, $userid);
-        $ids = $DB->get_fieldset_select('academicsurvey_responses', 'id', $where, $params);
-        uploads::delete_files((int) $survey->id, $ids);
+        $counted = $DB->get_records_select_menu('academicsurvey_responses', $where, $params, 'id', 'id, counted_quotas');
+        uploads::delete_files((int) $survey->id, array_keys($counted));
+        array_map((new quotas($survey))->release(...), array_map(quotas::split(...), $counted));
         $DB->delete_records_subquery(
             'academicsurvey_ans_items',
             'response_id',

@@ -23,6 +23,7 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use mod_academicsurvey\local\calendar;
 use mod_academicsurvey\local\gradebook;
 use mod_academicsurvey\local\images;
 use mod_academicsurvey\local\report\comments;
@@ -95,6 +96,7 @@ function academicsurvey_after_save(stdClass $data): void {
         $survey->cmidnumber = $data->cmidnumber;
     }
     academicsurvey_update_grades($survey);
+    calendar::update($survey, (int) $data->coursemodule);
     $expected = $data->completionexpected ?? null;
     \core_completion\api::update_completion_date_event($data->coursemodule, 'academicsurvey', $data->id, $expected ?: null);
 }
@@ -232,10 +234,72 @@ function academicsurvey_reset_userdata($data): array {
         $status[] = ['component' => $component, 'item' => $item, 'error' => false];
     }
     if (!empty($data->timeshift)) {
+        $DB->set_field('academicsurvey', 'timereminded', 0, ['course' => $data->courseid]);
         $shifted = shift_course_mod_dates('academicsurvey', ['timeopen', 'timeclose'], $data->timeshift, $data->courseid);
         $status[] = ['component' => $component, 'item' => get_string('date'), 'error' => !$shifted];
     }
     return $status;
+}
+
+/**
+ * Bring the calendar up to date.
+ *
+ * @param int $courseid Course, 0 for all.
+ * @param int|stdClass|null $instance Survey or its ID, null for all.
+ * @param stdClass|null $cm Course module of the survey.
+ * @return bool True on success.
+ */
+function academicsurvey_refresh_events($courseid = 0, $instance = null, $cm = null): bool {
+    global $DB;
+    $conditions = $courseid ? ['course' => $courseid] : [];
+    if ($instance) {
+        $conditions = ['id' => is_object($instance) ? $instance->id : $instance];
+    }
+    foreach ($DB->get_records('academicsurvey', $conditions) as $survey) {
+        $module = get_coursemodule_from_instance('academicsurvey', $survey->id, $survey->course);
+        if ($module) {
+            calendar::update($survey, (int) $module->id);
+        }
+    }
+    return true;
+}
+
+/**
+ * What a person can do about an entry in the calendar.
+ *
+ * @param calendar_event $event Entry.
+ * @param \core_calendar\action_factory $factory Creates the action.
+ * @param int $userid User, 0 for the current one.
+ * @return \core_calendar\local\event\entities\action_interface|null Null if there is nothing to do.
+ */
+function mod_academicsurvey_core_calendar_provide_event_action(
+    calendar_event $event,
+    \core_calendar\action_factory $factory,
+    int $userid = 0
+) {
+    global $USER;
+    return calendar::action($event, $factory, $userid ?: (int) $USER->id);
+}
+
+/**
+ * Dates to which an entry in the calendar can be moved.
+ *
+ * @param calendar_event $event Entry.
+ * @param stdClass $survey Record of the survey.
+ * @return array First and last date, each null or with a text that explains it.
+ */
+function mod_academicsurvey_core_calendar_get_valid_event_timestart_range(calendar_event $event, stdClass $survey): array {
+    return calendar::range($event, $survey);
+}
+
+/**
+ * Change the date of a survey after its entry in the calendar was moved.
+ *
+ * @param calendar_event $event Entry.
+ * @param stdClass $survey Record of the survey.
+ */
+function mod_academicsurvey_core_calendar_event_timestart_updated(calendar_event $event, stdClass $survey): void {
+    calendar::move($event, $survey);
 }
 
 /**

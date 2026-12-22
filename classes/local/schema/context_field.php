@@ -67,6 +67,15 @@ enum context_field: string {
     }
 
     /**
+     * Whether this is the same for everybody in the course.
+     *
+     * @return bool
+     */
+    public function is_about_course(): bool {
+        return $this === self::COURSE_SHORTNAME || $this === self::COURSE_FULLNAME;
+    }
+
+    /**
      * Name for people who edit questions.
      *
      * @return string

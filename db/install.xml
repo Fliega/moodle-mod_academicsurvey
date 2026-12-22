@@ -20,6 +20,8 @@
         <FIELD NAME="kanonymity_min" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="5" SEQUENCE="false"/>
         <FIELD NAME="timeopen" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timeclose" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="remindbefore" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timereminded" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="grade" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="completionsubmit" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
@@ -90,7 +92,7 @@
         <INDEX NAME="version_id-lang" UNIQUE="true" FIELDS="version_id, lang"/>
       </INDEXES>
     </TABLE>
-    <TABLE NAME="academicsurvey_quotas" COMMENT="Limits for the number of responses">
+    <TABLE NAME="academicsurvey_quotas" COMMENT="Limits for the number of responses in the published version, with their counters">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="academicsurveyid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
@@ -100,6 +102,7 @@
         <FIELD NAME="target_count" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="current_count" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="action_on_full" TYPE="char" LENGTH="30" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="page_id" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -124,6 +127,8 @@
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="timesubmitted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="counted_quotas" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="awaits_digest" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
@@ -135,6 +140,7 @@
         <INDEX NAME="academicsurveyid-userid" UNIQUE="false" FIELDS="academicsurveyid, userid"/>
         <INDEX NAME="academicsurveyid-status" UNIQUE="false" FIELDS="academicsurveyid, status"/>
         <INDEX NAME="respondent_hash" UNIQUE="false" FIELDS="respondent_hash"/>
+        <INDEX NAME="awaits_digest" UNIQUE="false" FIELDS="awaits_digest"/>
       </INDEXES>
     </TABLE>
     <TABLE NAME="academicsurvey_ans_items" COMMENT="Single answers, for reports">

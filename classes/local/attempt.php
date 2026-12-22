@@ -18,9 +18,11 @@ namespace mod_academicsurvey\local;
 
 use mod_academicsurvey\event\response_submitted;
 use mod_academicsurvey\event\response_updated;
+use mod_academicsurvey\local\logic\answer_values;
 use mod_academicsurvey\local\logic\evaluation;
 use mod_academicsurvey\local\schema\definition;
 use mod_academicsurvey\local\schema\question_type;
+use mod_academicsurvey\task\send_receipt;
 
 /**
  * One person answering a survey: start or continue, save a draft, submit, and change a submitted response.
@@ -102,7 +104,7 @@ final class attempt {
     public function data(array $params): array {
         // A draft continues with the current questions. A submitted response keeps the version it belongs to.
         $versionid = (int) ($this->editing ? $this->response->version_id : $this->survey->record->active_version_id);
-        $definition = $this->definition($versionid);
+        $definition = quota_gate::apply($this->definition($versionid), $this->full_quotas());
         $stored = $this->stored();
         $names = array_map('strval', array_keys($stored));
         $known = array_filter($names, fn(string $name): bool => isset($definition->questions[explode(':', $name)[0]]));
@@ -162,7 +164,8 @@ final class attempt {
             throw new \invalid_parameter_exception('The survey does not keep drafts on the server.');
         }
         $hidden = $this->hidden($definition, $input);
-        $evaluation = logic_evaluator::evaluate($definition, $input->answers, $hidden);
+        $gated = quota_gate::apply($definition, $this->full_quotas());
+        $evaluation = logic_evaluator::evaluate($gated, $input->answers, $hidden);
         $record = [
             'version_id' => $input->versionid,
             'current_page_id' => in_array($pageid, $evaluation->pages, true) ? $pageid : null,
@@ -188,28 +191,99 @@ final class attempt {
      *
      * @param answer_input $input Answers.
      * @return logic\answer_error[] Why the answers cannot be submitted, by key of the question. Empty if they were.
+     * @throws \moodle_exception If there are enough responses.
      */
     public function submit(answer_input $input): array {
         global $DB;
         $definition = $this->definition($input->versionid);
         $hidden = $this->hidden($definition, $input);
-        $evaluation = logic_evaluator::evaluate($definition, $input->answers, $hidden);
-        $uploads = new uploads($this->survey);
-        $errors = $evaluation->errors
-            ?: $uploads->check($definition, $evaluation->answers, (int) $this->response?->id);
-        if ($errors) {
-            return $errors;
-        }
         $transaction = $DB->start_delegated_transaction();
-        $response = $this->store($definition, $evaluation, $hidden, $input);
-        $uploads->attach($definition, $evaluation->answers, (int) $response->id, true);
-        $this->index($response, answer_index::rows($definition, $evaluation, $hidden));
-        if (!$this->editing) {
-            responses::count_submission($this->survey->id(), $this->userid);
+        try {
+            [$evaluation, $counted, $errors] = $this->evaluate($definition, $hidden, $input);
+            if (!$errors) {
+                $response = $this->store($definition, $evaluation, $hidden, $input, $counted);
+                (new uploads($this->survey))->attach($definition, $evaluation->answers, (int) $response->id, true);
+                $this->index($response, answer_index::rows($definition, $evaluation, $hidden));
+                $this->follow_up($definition, $response);
+            }
+            $transaction->allow_commit();
+        } catch (\Throwable $exception) {
+            if (!$transaction->is_disposed()) {
+                $transaction->rollback($exception);
+            }
+            throw $exception;
         }
-        $transaction->allow_commit();
-        $this->announce((int) $response->id);
-        return [];
+        if (!$errors) {
+            $this->announce((int) $response->id);
+        }
+        return $errors;
+    }
+
+    /**
+     * Work out the answers and take a place in the limits they count for.
+     *
+     * If somebody else takes the last place at the same moment, fewer questions may count, so the answers are worked out again.
+     *
+     * @param definition $definition Questions.
+     * @param string[] $hidden Hidden variables by key.
+     * @param answer_input $input What the browser sent.
+     * @return array The evaluation, the keys of the limits, and errors by key of the question.
+     * @throws \moodle_exception If there are enough responses.
+     */
+    private function evaluate(definition $definition, array $hidden, answer_input $input): array {
+        $uploads = new uploads($this->survey);
+        $full = $this->full_quotas();
+        do {
+            $evaluation = logic_evaluator::evaluate(quota_gate::apply($definition, $full), $input->answers, $hidden);
+            $errors = $evaluation->errors
+                ?: $uploads->check($definition, $evaluation->answers, (int) $this->response?->id);
+            if ($errors) {
+                return [$evaluation, [], $errors];
+            }
+            $values = new answer_values(self::values($evaluation, $hidden));
+            [$counted, $missed] = (new quotas($this->survey->record))->take($values, $full, $this->counted());
+            $full += $missed;
+        } while ($missed);
+        return [$evaluation, $counted, []];
+    }
+
+    /**
+     * Limits that are reached, apart from those in which the response has a place already.
+     *
+     * @return \stdClass[] Records by key.
+     */
+    private function full_quotas(): array {
+        return array_diff_key((new quotas($this->survey->record))->full(), array_flip($this->counted()));
+    }
+
+    /**
+     * Limits in which the response has a place.
+     *
+     * @return string[] Keys.
+     */
+    private function counted(): array {
+        return quotas::split($this->response?->counted_quotas);
+    }
+
+    /**
+     * What a new response starts. It belongs to the transaction, so nothing gets lost and nothing happens without a response.
+     *
+     * @param definition $definition Questions.
+     * @param \stdClass $response Record.
+     */
+    private function follow_up(definition $definition, \stdClass $response): void {
+        if ($this->editing) {
+            return;
+        }
+        responses::count_submission($this->survey->id(), $this->userid);
+        (new action_dispatcher($this->survey))->dispatch($definition, $response);
+        if ($definition->data['settings']['sendReceipt'] ?? false) {
+            $task = new send_receipt();
+            $task->set_component('mod_academicsurvey');
+            $task->set_userid($this->userid);
+            $task->set_custom_data(['cmid' => (int) $this->survey->cm->id]);
+            \core\task\manager::queue_adhoc_task($task);
+        }
     }
 
     /**
@@ -312,26 +386,37 @@ final class attempt {
      * @param evaluation $evaluation Answers.
      * @param string[] $hidden Hidden variables by key.
      * @param answer_input $input What the browser sent.
-     * @return \stdClass ID and time of submission.
+     * @param string[] $counted Limits in which it has a place.
+     * @return \stdClass Record without the columns that never change.
      */
-    private function store(definition $definition, evaluation $evaluation, array $hidden, answer_input $input): \stdClass {
+    private function store(
+        definition $definition,
+        evaluation $evaluation,
+        array $hidden,
+        answer_input $input,
+        array $counted
+    ): \stdClass {
         global $DB;
         $isstrict = $this->survey->anonymity() === anonymity::STRICT;
         $duration = $this->editing ? (int) $this->response->duration_sec : $this->duration($input);
         $now = $this->survey->storable_time($this->now());
-        $calculated = array_filter($evaluation->calculated, static fn(mixed $value): bool => $value !== null);
         $record = (object) [
             'version_id' => $input->versionid,
             'status' => responses::COMPLETED,
             'current_page_id' => null,
-            'answers_json' => self::encode($evaluation->answers + $hidden + $calculated),
+            'answers_json' => self::encode(self::values($evaluation, $hidden)),
             // With the log, the exact duration would lead to the person.
             'duration_sec' => $isstrict ? 0 : $duration,
             'quality_flags' => quality_checker::analyze($definition, $evaluation, $duration),
             'timemodified' => $now,
             // Changing answers does not start the time for changes again.
             'timesubmitted' => $this->editing ? (int) $this->response->timesubmitted : $now,
+            // Nobody can change an anonymous response, so there is no need to know.
+            'counted_quotas' => $isstrict || !$counted ? null : implode(',', $counted),
         ];
+        if (!$this->editing) {
+            $record->awaits_digest = (int) (new action_dispatcher($this->survey))->uses_digest($definition);
+        }
         if ($this->response) {
             $record->id = $this->response->id;
             $DB->update_record('academicsurvey_responses', $record);
@@ -410,6 +495,18 @@ final class attempt {
         if ($this->survey->record->grade) {
             (new gradebook($this->survey->record))->update_grades($this->userid);
         }
+    }
+
+    /**
+     * Everything a response consists of.
+     *
+     * @param evaluation $evaluation Answers.
+     * @param string[] $hidden Hidden variables by key.
+     * @return array By key.
+     */
+    private static function values(evaluation $evaluation, array $hidden): array {
+        $calculated = array_filter($evaluation->calculated, static fn(mixed $value): bool => $value !== null);
+        return $evaluation->answers + $hidden + $calculated;
     }
 
     /**

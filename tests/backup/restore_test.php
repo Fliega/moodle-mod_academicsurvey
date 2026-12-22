@@ -74,7 +74,7 @@ final class restore_test extends survey_testcase {
             'version_id' => $version->id, 'lang' => 'de', 'translations_json' => '{"q1":"Frage"}',
         ]);
         $DB->insert_record('academicsurvey_quotas', [
-            'academicsurveyid' => $survey->id(), 'quota_key' => 'all', 'label' => 'All', 'rule_json' => '{}', 'target_count' => 9,
+            'academicsurveyid' => $survey->id(), 'quota_key' => 'all', 'label' => 'All', 'rule_json' => 'null', 'target_count' => 9,
             'current_count' => 2, 'action_on_full' => 'close_survey',
         ]);
         $intro = "$CFG->wwwroot/mod/academicsurvey/view.php?id={$survey->cm->id}";

@@ -27,8 +27,10 @@ use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\answer_input;
 use mod_academicsurvey\local\attempt;
 use mod_academicsurvey\local\images;
+use mod_academicsurvey\local\quotas;
 use mod_academicsurvey\local\respondent;
 use mod_academicsurvey\local\responses;
+use mod_academicsurvey\local\schema\definition;
 use mod_academicsurvey\local\survey;
 
 /**
@@ -74,6 +76,8 @@ class mod_academicsurvey_generator extends testing_module_generator {
         ]);
         if ($status === 'published') {
             $DB->set_field('academicsurvey', 'active_version_id', $id, ['id' => $surveyid]);
+            $questions = definition::from_json($DB->get_field('academicsurvey_versions', 'schema_json', ['id' => $id]));
+            (new quotas($DB->get_record('academicsurvey', ['id' => $surveyid], '*', MUST_EXIST)))->publish($questions);
         }
         return $DB->get_record('academicsurvey_versions', ['id' => $id], '*', MUST_EXIST);
     }

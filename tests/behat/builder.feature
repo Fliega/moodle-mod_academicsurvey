@@ -117,3 +117,40 @@ Feature: Create the questions of a survey
     And I should see "Possible types: .txt, .pdf"
     And I should see "Place" in the "[data-academicsurvey-question='q_2']" "css_element"
     And I should see "Choose what comes first, then what comes next."
+
+  @accessibility
+  Scenario: Close a survey after enough responses and tell staff about them
+    Given the following "mod_academicsurvey > versions" exist:
+      | survey    |
+      | My survey |
+    And the following "users" exist:
+      | username | firstname | lastname |
+      | student2 | Sue       | Second   |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student2 | BIO    | student |
+    When I am on the "My survey" "academicsurvey activity" page logged in as "teacher1"
+    And I navigate to "Questions" in current page administration
+    And I press "Advanced"
+    And I click on "Settings for answering" "text"
+    And I click on "Send people a confirmation when they have submitted" "checkbox"
+    And I press "Add a limit"
+    And I set the field "Number of responses" to "1"
+    And I press "Add a message"
+    And I press "Publish"
+    Then I should see "Message 2 needs a subject and a text."
+    When I set the field "Subject" in the "//*[@aria-label='Message 2']" "xpath_element" to "New response"
+    And I set the field "Text" in the "//*[@aria-label='Message 2']" "xpath_element" to "Have a look."
+    And the page should meet accessibility standards
+    And I press "Publish"
+    Then I should see "Version 2 is published. New responses use it from now on."
+    And I should see "0 of 1 responses"
+    When the following "mod_academicsurvey > responses" exist:
+      | survey    | user     | answers     |
+      | My survey | student1 | {"q_nps":9} |
+    And I reload the page
+    And I click on "Settings for answering" "text"
+    Then I should see "1 of 1 responses"
+    When I am on the "My survey" "academicsurvey activity" page logged in as "student2"
+    Then I should see "This survey has enough responses."
+    And I should not see "How likely are you to recommend Biology?"

@@ -9,10 +9,13 @@ interface RuleEditorProps {
     /** What the conditions can use. */
     names: Name[];
     onChange: (rule: Rule | undefined) => void;
+    /** Names of the texts for no condition, and in front of the choice between all and any. */
+    always?: string;
+    matches?: string;
 }
 
-/** Edits when something is shown. */
-export function RuleEditor({rule, names, onChange}: RuleEditorProps) {
+/** Edits a condition, by default for when something is shown. */
+export function RuleEditor({rule, names, onChange, always = 'rulealways', matches = 'rulematch'}: RuleEditorProps) {
     const t = useTexts();
     const conditions = toConditions(rule);
     if (!conditions) {
@@ -36,10 +39,10 @@ export function RuleEditor({rule, names, onChange}: RuleEditorProps) {
     }
     return (
         <>
-            {list.length === 0 && <p className="as:mb-0 as:text-muted">{t('rulealways')}</p>}
+            {list.length === 0 && <p className="as:mb-0 as:text-muted">{t(always)}</p>}
             {list.length > 1 && (
                 <SelectField
-                    label={t('rulematch')} value={match} onChange={value => update({match: value})}
+                    label={t(matches)} value={match} onChange={value => update({match: value})}
                     items={[{id: 'and', name: t('rulematch_and')}, {id: 'or', name: t('rulematch_or')}]}
                 />
             )}

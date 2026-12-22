@@ -77,12 +77,19 @@ final class people {
      */
     public function visible_users(): ?array {
         global $USER;
-        $isseparate = groups_get_activity_groupmode($this->survey->cm) == SEPARATEGROUPS;
-        if (!$isseparate || has_capability('moodle/site:accessallgroups', $this->survey->context)) {
-            return null;
-        }
-        $groups = groups_get_all_groups($this->survey->cm->course, $USER->id, $this->survey->cm->groupingid);
-        return $this->members(self::GROUP, array_keys($groups));
+        return $this->visible_to((int) $USER->id);
+    }
+
+    /**
+     * Whether somebody may see the answers of a person with the name.
+     *
+     * @param int $viewer Who wants to see them.
+     * @param int $respondent Who has answered.
+     * @return bool
+     */
+    public function can_see(int $viewer, int $respondent): bool {
+        $visible = $this->visible_to($viewer);
+        return $visible === null || isset($visible[$respondent]);
     }
 
     /**
@@ -104,5 +111,20 @@ final class people {
             $members[(int) $member->userid][] = (int) $member->place;
         }
         return $members;
+    }
+
+    /**
+     * People whose answers a user may see with their names.
+     *
+     * @param int $viewer User.
+     * @return array|null Users as keys. Null for everybody.
+     */
+    private function visible_to(int $viewer): ?array {
+        $isseparate = groups_get_activity_groupmode($this->survey->cm) == SEPARATEGROUPS;
+        if (!$isseparate || has_capability('moodle/site:accessallgroups', $this->survey->context, $viewer)) {
+            return null;
+        }
+        $groups = groups_get_all_groups($this->survey->cm->course, $viewer, $this->survey->cm->groupingid);
+        return $this->members(self::GROUP, array_keys($groups));
     }
 }

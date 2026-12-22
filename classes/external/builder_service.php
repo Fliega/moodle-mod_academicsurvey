@@ -77,6 +77,17 @@ abstract class builder_service extends external_api {
                 'text' => new external_value(PARAM_RAW, 'Explanation'),
                 'blocksdraft' => new external_value(PARAM_BOOL, 'Whether not even a draft can be saved'),
             ]), 'Why the questions cannot be published'),
+            'limits' => new external_multiple_structure(new external_single_structure([
+                'key' => new external_value(PARAM_ALPHANUMEXT, 'Key'),
+                'isfull' => new external_value(PARAM_BOOL, 'Whether the limit is reached'),
+                'taken' => new external_value(
+                    PARAM_INT,
+                    'Responses so far, null if that cannot be shown',
+                    VALUE_REQUIRED,
+                    null,
+                    NULL_ALLOWED
+                ),
+            ]), 'Limits of the published version'),
         ];
     }
 

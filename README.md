@@ -6,8 +6,8 @@
 
 A Moodle activity for surveys: course evaluations, feedback and research.
 
-**Early version (alpha):** surveys can be created, answered and evaluated, but not exported yet. Do not use it in real
-courses.
+**Early version (alpha):** surveys can be created, answered, evaluated and exported, but the plugin is still being tested. Do
+not use it in real courses.
 
 ## What it does so far
 
@@ -26,6 +26,13 @@ courses.
 - **Drafts** are saved while people answer, so they can continue on another device. In anonymous surveys the draft stays in the
   browser tab.
 - **Changing answers** after submitting, for as long as the teacher allows. Not in anonymous surveys.
+- **Limits for responses,** in total or for certain people. When a limit is reached, the survey closes, or these people skip the
+  remaining questions or a page.
+- **Messages to staff** after submitting, if the answers meet a condition. Surveys without names report several responses
+  together.
+- **Webhooks** that send responses to servers the administrator has allowed.
+- **Confirmations** for people who have submitted, and a **reminder** before the survey closes for those who have not.
+- **Calendar:** opening and closing dates appear in the calendar and the timeline, and can be moved there.
 - **Quality flags** for responses that were given in a hurry or with the same answer in every row. They never block anybody.
 - **Linked surveys:** surveys of a course can be grouped, so responses of the same people can be compared later.
 - **Results:** a summary of every question, comparisons between groups, and texts with tags. Filters for quality, period, group
@@ -40,7 +47,7 @@ courses.
 
 ## Planned
 
-Quotas, reminders, webhooks and a template bank.
+A template bank, reports across courses and translations.
 
 ## Privacy
 
@@ -72,6 +79,14 @@ example in their properties, and anonymous surveys warn about that. Files that n
 "Anonymous" has limits: somebody with access to the database, the server logs or a backup with user data may be able to draw
 conclusions from the order and time of submissions. Whether this is enough for your study is for your ethics board to decide.
 
+Messages and webhooks follow the same modes. In surveys that store names, they can start right after a response and contain its
+answers. In all others, new responses are collected. Once a day, if there are at least as many as the smallest group, staff learn
+how many of them meet the condition, or only that some do if the number is too small. Conditions that fit only one person can
+still say something about them, so keep them simple.
+
+When a limit is reached, people who start the survey notice it. Limits with a condition need at least three responses in surveys
+without names.
+
 When a backup is restored on another site, pseudonyms are removed, because only the original site can compute them.
 
 ## Capabilities
@@ -93,8 +108,31 @@ When a backup is restored on another site, pseudonyms are removed, because only 
 
 Requires Moodle 4.5 LTS or later and PHP 8.2 or later. Uninstalling deletes all surveys and responses.
 
-The plugin makes no requests to other servers. The bundled libraries are listed in `thirdpartylibs.xml`, their licences are in
+The plugin makes no requests to other servers, unless you allow webhooks. The bundled libraries are listed in `thirdpartylibs.xml`, their licences are in
 `dist/licenses.md`, `dist/licenses-builder.md` and `dist/licenses-report.md`.
+
+## Webhooks
+
+Webhooks are off by default. To use them, allow them under *Site administration > Plugins > Activity modules > Academic Survey*
+and list the servers that surveys may send data to. The list of blocked hosts in Moodle's HTTP security settings applies as
+well. Teachers can then add webhooks to their surveys in advanced mode.
+
+The plugin sends a POST request with JSON:
+
+```json
+{
+  "action": "action_1",
+  "survey": {"cmid": 12, "courseid": 3},
+  "response": {"id": 45, "timesubmitted": 1767268800, "answers": {"q_1": 9}}
+}
+```
+
+Surveys without names send `"digest": {"matches": 7, "total": 20}` instead of `response`. `matches` is `null` if the number could
+lead to single people. If the other server does not answer with a status from 200 to 299, Moodle tries again later.
+
+## Cron
+
+Messages, webhooks, confirmations and reminders are sent by Moodle's cron, which has to run regularly.
 
 ## License
 

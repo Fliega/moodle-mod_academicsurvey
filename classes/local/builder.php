@@ -124,7 +124,35 @@ final class builder {
                 }
             }
         }
-        return [...$problems, ...$this->image_problems($definition), ...$this->template_lock()->check($definition)];
+        return [
+            ...$problems,
+            ...$this->image_problems($definition),
+            ...$this->action_problems($definition),
+            ...$this->template_lock()->check($definition),
+        ];
+    }
+
+    /**
+     * Find actions that cannot work on this site.
+     *
+     * @param definition $definition Questions.
+     * @return problem[]
+     */
+    private function action_problems(definition $definition): array {
+        $actions = $definition->data['actions'] ?? [];
+        $roles = $actions ? (new action_recipients($this->survey))->roles() : [];
+        $problems = [];
+        foreach ($actions as $i => $action) {
+            if ($action['type'] === 'webhook') {
+                // An address that is no address has a problem already.
+                if (str_starts_with($action['url'], 'https://') && !webhook::is_allowed($action['url'])) {
+                    $problems[] = new problem("actions.$i.url", 'nowebhook');
+                }
+            } else if (!isset($roles[$action['targetRole']])) {
+                $problems[] = new problem("actions.$i.targetRole", 'norole');
+            }
+        }
+        return $problems;
     }
 
     /**
@@ -160,6 +188,7 @@ final class builder {
             'version' => (int) ($this->active()->version_num ?? 0),
             'haschanges' => $this->draft() !== null,
             'problems' => $problems ?? $this->problems($json),
+            'limits' => quotas::progress($this->survey),
         ];
     }
 
@@ -282,6 +311,7 @@ final class builder {
         $published = ['status' => 'published', 'created_by' => $userid, 'timecreated' => $this->now()];
         $DB->update_record('academicsurvey_versions', ['id' => $draft->id] + $published);
         $DB->set_field('academicsurvey', 'active_version_id', $draft->id, ['id' => $this->survey->id()]);
+        (new quotas($this->survey->record))->publish(definition::from_json($draft->schema_json));
         $transaction->allow_commit();
         (new images($this->survey))->delete_unused();
         version_published::create([

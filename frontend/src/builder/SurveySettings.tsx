@@ -1,9 +1,11 @@
 import type {CalculatedField, HiddenVariable, Settings} from '../types/schema';
+import {Actions, Limits} from './Automation';
 import {elementId, useBuilder, useTexts} from './context';
 import {nextKey, takenKeys} from './edit';
 import {Check, IconButton, JsonField, Section, SelectField, TextField} from './fields';
 import {OPERATIONS, readFormula, writeFormula} from './formulas';
 import {KeyField} from './KeyField';
+import {EntryProblems} from './EntryProblems';
 import {namesForFormula} from './names';
 
 /** Settings that belong to the questions, not to the activity. */
@@ -25,20 +27,15 @@ export function SurveySettings() {
                     <Check label={t('modeswitch')} checked={settings.allowModeSwitch === true} onChange={allowModeSwitch => update({allowModeSwitch})} />
                     <Check label={t('showprogress')} checked={settings.showProgressBar !== false} onChange={showProgressBar => update({showProgressBar})} />
                     <Check label={t('savedrafts')} checked={settings.autoSaveDrafts !== false} onChange={autoSaveDrafts => update({autoSaveDrafts})} />
+                    <Check label={t('receipt')} checked={settings.sendReceipt === true} onChange={sendReceipt => update({sendReceipt})} />
                 </Section>
                 {isAdvanced && <Variables />}
                 {isAdvanced && <Calculated />}
+                {isAdvanced && <Limits />}
+                {isAdvanced && <Actions />}
             </div>
         </details>
     );
-}
-
-/** Problems with an entry of a list. */
-function EntryProblems({path}: {path: string}) {
-    const {problems} = useBuilder();
-    return problems.filter(problem => problem.path.startsWith(`${path}.`)).map((problem, i) => (
-        <div key={i} className="as:text-sm as:text-danger">{problem.text}</div>
-    ));
 }
 
 /** Values that are stored with a response without a question. */

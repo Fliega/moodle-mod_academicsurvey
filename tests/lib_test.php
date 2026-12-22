@@ -143,7 +143,7 @@ final class lib_test extends survey_testcase {
                 'version_id' => $item->record->active_version_id, 'lang' => 'de', 'translations_json' => '{}',
             ]);
             $DB->insert_record('academicsurvey_quotas', [
-                'academicsurveyid' => $item->id(), 'quota_key' => 'q', 'label' => 'Quota', 'rule_json' => '{}',
+                'academicsurveyid' => $item->id(), 'quota_key' => 'q', 'label' => 'Quota', 'rule_json' => 'null',
                 'action_on_full' => 'close_survey',
             ]);
         }

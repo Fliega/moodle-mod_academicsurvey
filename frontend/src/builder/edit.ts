@@ -258,6 +258,9 @@ export function renameKey(survey: Survey, from: string, to: string): Survey {
                 ...(action.type === 'moodle_message' && {subject: text(action.subject), body: text(action.body)}),
             })),
         }),
+        ...(survey.quotas && {
+            quotas: survey.quotas.map(quota => ({...quota, ...(quota.rule !== undefined && {rule: rule(quota.rule)})})),
+        }),
     };
 }
 

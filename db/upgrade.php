@@ -49,5 +49,41 @@ function xmldb_academicsurvey_upgrade($oldversion): bool {
         upgrade_mod_savepoint(true, 2026122202, 'academicsurvey');
     }
 
+    if ($oldversion < 2026122207) {
+        $fields = [
+            'academicsurvey' => [
+                new xmldb_field('remindbefore', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'timeclose'),
+                new xmldb_field('timereminded', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, '0', 'remindbefore'),
+            ],
+            'academicsurvey_quotas' => [
+                new xmldb_field('page_id', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'action_on_full'),
+            ],
+            'academicsurvey_responses' => [
+                new xmldb_field('counted_quotas', XMLDB_TYPE_TEXT, null, null, null, null, null, 'timesubmitted'),
+                new xmldb_field('awaits_digest', XMLDB_TYPE_INTEGER, '1', null, XMLDB_NOTNULL, null, '0', 'counted_quotas'),
+            ],
+        ];
+        foreach ($fields as $name => $list) {
+            $table = new xmldb_table($name);
+            foreach ($list as $field) {
+                if (!$dbman->field_exists($table, $field)) {
+                    $dbman->add_field($table, $field);
+                }
+            }
+        }
+        $table = new xmldb_table('academicsurvey_responses');
+        $index = new xmldb_index('awaits_digest', XMLDB_INDEX_NOTUNIQUE, ['awaits_digest']);
+        if (!$dbman->index_exists($table, $index)) {
+            $dbman->add_index($table, $index);
+        }
+
+        // Dates of existing surveys appear in the calendar.
+        $task = new \core\task\refresh_mod_calendar_events_task();
+        $task->set_custom_data(['plugins' => ['academicsurvey']]);
+        \core\task\manager::queue_adhoc_task($task, true);
+
+        upgrade_mod_savepoint(true, 2026122207, 'academicsurvey');
+    }
+
     return true;
 }

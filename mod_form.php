@@ -118,6 +118,12 @@ class mod_academicsurvey_mod_form extends moodleform_mod {
             $mform->addElement('date_time_selector', $field, $label, ['optional' => true]);
         }
 
+        $label = get_string('remindbefore', 'mod_academicsurvey');
+        $mform->addElement('duration', 'remindbefore', $label, ['optional' => true, 'defaultunit' => DAYSECS]);
+        $mform->setDefault('remindbefore', 0);
+        $mform->addHelpButton('remindbefore', 'remindbefore', 'mod_academicsurvey');
+        $mform->hideIf('remindbefore', 'timeclose[enabled]', 'notchecked');
+
         $mform->addElement('advcheckbox', 'allow_multiple', get_string('allow_multiple', 'mod_academicsurvey'));
         $mform->addHelpButton('allow_multiple', 'allow_multiple', 'mod_academicsurvey');
 

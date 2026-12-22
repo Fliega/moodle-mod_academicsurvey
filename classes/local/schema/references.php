@@ -19,6 +19,7 @@ namespace mod_academicsurvey\local\schema;
 use mod_academicsurvey\local\anonymity;
 use mod_academicsurvey\local\logic\expression;
 use mod_academicsurvey\local\logic\piping;
+use mod_academicsurvey\local\quota_action;
 
 /**
  * Checks what rules and placeholders refer to.
@@ -77,10 +78,56 @@ final class references {
         foreach ($this->definition->data['actions'] ?? [] as $i => $action) {
             $this->check_rule($action['triggerIf'] ?? null, "actions.$i.triggerIf", PHP_INT_MAX);
             foreach (['subject', 'body'] as $name) {
-                $this->check_text($action[$name] ?? '', "actions.$i.$name", PHP_INT_MAX);
+                $this->check_message($action[$name] ?? '', "actions.$i.$name");
             }
         }
+        $this->check_quotas();
         return $this->problems;
+    }
+
+    /**
+     * Check the text of a message. Without names, it is about several people and cannot contain anything about one of them.
+     *
+     * @param string $text Text.
+     * @param string $path Where it is.
+     */
+    private function check_message(string $text, string $path): void {
+        if ($this->mode === anonymity::IDENTIFIED) {
+            $this->check_text($text, $path, PHP_INT_MAX);
+            return;
+        }
+        foreach (piping::names($text) as $name) {
+            if (!context_field::tryFrom($name)?->is_about_course()) {
+                $this->problems[] = new problem($path, 'anonymity');
+                return;
+            }
+        }
+    }
+
+    /**
+     * Check the limits.
+     */
+    private function check_quotas(): void {
+        $starts = [];
+        $position = 0;
+        foreach ($this->definition->pages() as $page) {
+            $starts[$page['id']] = $position;
+            $position += count($page['questions']);
+        }
+        foreach ($this->definition->data['quotas'] ?? [] as $i => $quota) {
+            $before = PHP_INT_MAX;
+            if ($quota['action'] === quota_action::HIDE->value) {
+                $before = $starts[$quota['page'] ?? ''] ?? null;
+                if ($before === null) {
+                    $this->problems[] = new problem("quotas.$i.page", 'reference');
+                }
+            }
+            $this->check_rule($quota['rule'] ?? null, "quotas.$i.rule", $before ?? PHP_INT_MAX);
+            // Whoever sees that a limit for very few people is reached knows what these people have answered.
+            if (isset($quota['rule']) && $quota['target'] < $this->mode->smallest_group()) {
+                $this->problems[] = new problem("quotas.$i.target", 'range');
+            }
+        }
     }
 
     /**

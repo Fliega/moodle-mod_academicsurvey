@@ -37,8 +37,8 @@ final class browser_definition {
      */
     public static function export(definition $definition, survey $survey): array {
         $data = $definition->data;
-        // These say who gets a message about which answers.
-        unset($data['actions']);
+        // These say who gets a message about which answers, and whom the survey has enough of.
+        unset($data['actions'], $data['quotas']);
         foreach ($data['pages'] as &$page) {
             foreach ($page['questions'] as &$question) {
                 $question = self::prepare($question, $survey);

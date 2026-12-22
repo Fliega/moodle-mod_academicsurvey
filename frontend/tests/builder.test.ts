@@ -10,7 +10,7 @@ import {
 import {readFormula, writeFormula} from '../src/builder/formulas';
 import {record, redo, startHistory, undo} from '../src/builder/history';
 import {namesBefore, namesForFormula} from '../src/builder/names';
-import {placeProblems} from '../src/builder/problems';
+import {distinctProblems, placeProblems} from '../src/builder/problems';
 import {toConditions, toRule, type Condition, type Operator} from '../src/builder/rules';
 import {evaluate} from '../src/engine/evaluate';
 import {evaluate as evaluateRule} from '../src/engine/expression';
@@ -90,6 +90,11 @@ describe('changes', () => {
         const renamed = renameKey(fixture, 'q_nps', 'recommend');
         expect(JSON.stringify(renamed)).not.toContain('q_nps');
         expect(JSON.parse(JSON.stringify(renameKey(renamed, 'recommend', 'q_nps')))).toEqual(fixture);
+        const rule = {'==': [{var: 'a'}, 'x']};
+        const limited: Survey = {...survey, quotas: [
+            {key: 'a', label: 'a', rule, target: 5, action: 'skip_to_end'}, {key: 'all', label: 'All', target: 9, action: 'close_survey'},
+        ]};
+        expect(renameKey(limited, 'a', 'z').quotas).toEqual([{...limited.quotas![0], rule: {'==': [{var: 'z'}, 'x']}}, limited.quotas![1]]);
         const names: Survey = {...survey, pages: [{id: 'p', questions: [
             {...text('q'), label: '{{q}} {{ q.row }} {{q:opt}} {{qq}} {{x.q}} q'},
             {...text('r'), logic: {visibleIf: {and: [{'==': [{var: 'q.q'}, 'q']}, {'>': [{var: ['q', 0]}, 1]}]}}},
@@ -249,6 +254,8 @@ describe('server', () => {
         const placed = placeProblems(['pages.1.questions.0.label', 'pages.0.visibleIf', 'pages', 'pages.9'].map(problem), survey);
         expect(placed.map(({page, question}) => [page, question]))
             .toEqual([['page_2', 'c'], ['page_1', null], [null, null], [null, null]]);
+        const paths = ['actions.0.subject', 'actions.0.body', 'pages.0.questions.0.label', 'pages.0.questions.1.label'];
+        expect(distinctProblems(placeProblems(paths.map(problem), survey)).map(({path}) => path)).toEqual([paths[0], paths[2], paths[3]]);
     });
 
     it('sends and reads JSON', async() => {

@@ -82,6 +82,25 @@ final class settings_test extends survey_testcase {
     }
 
     /**
+     * A reminder needs an end. Another date or time starts it again, other changes do not.
+     */
+    public function test_reminder(): void {
+        $data = (object) ['remindbefore' => 100];
+        settings::prepare($data);
+        $this->assertSame([0, 0], [$data->remindbefore, $data->timereminded]);
+
+        $old = $this->create_survey(['timeclose' => 5000, 'remindbefore' => 100])->record;
+        $this->assertEquals(100, $old->remindbefore);
+        $old->timereminded = 4900;
+        $cases = [[[], 4900], [['timeclose' => 5000], 4900], [['timeclose' => 6000], 0], [['remindbefore' => 200], 0]];
+        foreach ($cases as [$changes, $expected]) {
+            $data = (object) $changes;
+            settings::prepare($data, $old);
+            $this->assertEquals($expected, $data->timereminded, json_encode($changes));
+        }
+    }
+
+    /**
      * Every mode has a name and a notice.
      */
     public function test_texts(): void {

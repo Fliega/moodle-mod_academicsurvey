@@ -56,13 +56,14 @@ final class person_context {
      * Texts for the placeholders that a survey uses.
      *
      * @param definition $definition Questions.
+     * @param bool $courseonly Whether to leave out everything about the person.
      * @return string[] By name of the {@see context_field}.
      */
-    public function placeholders(definition $definition): array {
+    public function placeholders(definition $definition, bool $courseonly = false): array {
         $texts = [];
         foreach (piping::names(json_encode($definition->data, JSON_THROW_ON_ERROR)) as $name) {
             $field = context_field::tryFrom($name);
-            if ($field) {
+            if ($field && (!$courseonly || $field->is_about_course())) {
                 $texts[$name] = $this->text($field);
             }
         }

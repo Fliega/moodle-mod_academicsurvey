@@ -22,3 +22,9 @@ export function placeProblems(problems: Problem[], survey: Survey): PlacedProble
         return {...problem, page: page?.id ?? null, question: question?.key ?? null};
     });
 }
+
+/** Problems for a list to read, where the same text about the same place appears once. */
+export function distinctProblems(problems: PlacedProblem[]): PlacedProblem[] {
+    return problems.filter(({page, question, text}, i) => i === problems.findIndex(
+        other => other.page === page && other.question === question && other.text === text));
+}
