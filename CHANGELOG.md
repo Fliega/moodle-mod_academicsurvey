@@ -2,7 +2,7 @@
 
 ## 1.0.1
 
-Security and privacy fixes. Please update.
+Security and privacy fixes. Updating is recommended for every site.
 
 - Surveys without names: limits with a condition cannot be added or changed any more once somebody has submitted a response, and
   have to be at least as large as the smallest group of the survey. Otherwise they could show how single people have answered.
