@@ -68,6 +68,7 @@ final class problem_text {
         '/^nowebhook /' => 'nowebhook',
         '/^toolarge /' => 'toolarge',
         '/^typechanged /' => 'typechanged',
+        '/^locked quotas/' => 'limitlocked',
         '/^locked /' => 'locked',
         '/^lockedmissing /' => 'lockedmissing',
     ];

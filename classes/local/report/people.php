@@ -120,7 +120,8 @@ final class people {
      * @return array|null Users as keys. Null for everybody.
      */
     private function visible_to(int $viewer): ?array {
-        $isseparate = groups_get_activity_groupmode($this->survey->cm) == SEPARATEGROUPS;
+        // The activity has no group mode of its own, so the one of the course counts, whether it is forced or not.
+        $isseparate = groups_get_course_groupmode($this->survey->cm->get_course()) == SEPARATEGROUPS;
         if (!$isseparate || has_capability('moodle/site:accessallgroups', $this->survey->context, $viewer)) {
             return null;
         }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.1
+
+Security and privacy fixes. Please update.
+
+- Surveys without names: limits with a condition cannot be added or changed any more once somebody has submitted a response, and
+  have to be at least as large as the smallest group of the survey. Otherwise they could show how single people have answered.
+- Surveys without names: the smallest group can only be raised once somebody has started to answer.
+- Surveys that store names: the separate groups of a course now work as described. Teachers who see only their own groups get
+  only the responses of these in the table with one row for each response, and only messages about these. Before, they got those
+  of all groups.
+- Webhooks no longer send the name of the person if the survey stores it in a hidden value or a calculated field.
+- Files of responses can only be downloaded from the page with the results, not by the number of the response.
+- The permission to edit questions is marked as a risk for personal data, because messages and webhooks can send answers.
+
 ## 1.0.0
 
 First stable version.

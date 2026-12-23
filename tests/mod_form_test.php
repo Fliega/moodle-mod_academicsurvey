@@ -139,6 +139,9 @@ final class mod_form_test extends survey_testcase {
         $data = self::data(['kanonymity_min' => 2]);
         unset($data['anonymity_mode'], $data['panel_uuid']);
         $this->assertSame(['kanonymity_min'], array_keys($form->validation($data, [])));
+        // The survey started with 5. This can be raised, but not lowered.
+        $this->assertSame(['kanonymity_min'], array_keys($form->validation(['kanonymity_min' => 4] + $data, [])));
+        $this->assertSame([], $form->validation(['kanonymity_min' => 6] + $data, []));
     }
 
     /**

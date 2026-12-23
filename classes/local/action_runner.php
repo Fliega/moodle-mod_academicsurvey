@@ -17,8 +17,10 @@
 namespace mod_academicsurvey\local;
 
 use mod_academicsurvey\local\logic\evaluation;
+use mod_academicsurvey\local\logic\expression;
 use mod_academicsurvey\local\logic\piping;
 use mod_academicsurvey\local\report\small_groups;
+use mod_academicsurvey\local\schema\context_field;
 use mod_academicsurvey\local\schema\definition;
 
 /**
@@ -133,7 +135,7 @@ final class action_runner {
     }
 
     /**
-     * Stored values for another server. Files are only named: the rest of the entry is internal.
+     * Stored values for another server. Files are only named: the rest of the entry is internal. Names of people stay here.
      *
      * @param evaluation $evaluation Answers.
      * @param array $stored Stored values by key.
@@ -145,6 +147,31 @@ final class action_runner {
                 $stored[$key] = $evaluation->fill('{{' . $key . '}}');
             }
         }
-        return $stored;
+        return array_diff_key($stored, array_flip($this->names_of_people()));
+    }
+
+    /**
+     * Hidden variables with the name of the person, and calculated fields that use them.
+     *
+     * @return string[] Keys.
+     */
+    private function names_of_people(): array {
+        $fields = [context_field::USER_FIRSTNAME->value, context_field::USER_FULLNAME->value];
+        $keys = [];
+        foreach ($this->definition->hidden() as $variable) {
+            if ($variable['source'] !== 'url_param' && in_array($variable['field'] ?? '', $fields, true)) {
+                $keys[] = $variable['key'];
+            }
+        }
+        // Formulas can use others, in any order.
+        do {
+            $count = count($keys);
+            foreach ($this->definition->formulas as $key => $formula) {
+                if (!in_array($key, $keys, true) && array_intersect(expression::names($formula), $keys)) {
+                    $keys[] = $key;
+                }
+            }
+        } while (count($keys) > $count);
+        return $keys;
     }
 }

@@ -186,6 +186,62 @@ final class quotas_test extends survey_testcase {
     }
 
     /**
+     * Publish other limits in the way teachers do it.
+     *
+     * @param survey $survey The survey.
+     * @param array[] $quotas Limits.
+     * @return string[] Codes of the problems by path. None if the limits are published.
+     */
+    private function publish(survey $survey, array $quotas): array {
+        $builder = new builder($survey);
+        ['survey' => $json, 'revision' => $revision] = $builder->load();
+        $json = json_encode(['quotas' => $quotas] + json_decode($json, true));
+        $result = $builder->save($json, $revision, true, (int) $this->teacher->id);
+        $this->assertSame(!$result['problems'], $result['published']);
+        return array_column($result['problems'], 'code', 'path');
+    }
+
+    /**
+     * Without names, limits with a condition cannot be used to find out what people have answered.
+     */
+    public function test_check(): void {
+        $some = ['key' => 'a', 'label' => 'A', 'rule' => self::CHOSE_A, 'target' => 4, 'action' => 'close_survey'];
+        $all = ['key' => 'all', 'label' => 'All', 'target' => 9, 'action' => 'close_survey'];
+        $chosenb = ['rule' => ['==' => [['var' => 'q_group'], 'b']]];
+        foreach (['pseudonymous', 'strict_anonymous'] as $mode) {
+            $survey = $this->create_automated_survey([], ['anonymity_mode' => $mode, 'kanonymity_min' => 4]);
+            $this->assertSame(['quotas.0.target' => 'range'], $this->publish($survey, [['target' => 2] + $some]), $mode);
+            $this->assertSame(['quotas.0.target' => 'range'], $this->publish($survey, [['target' => 3] + $some]), $mode);
+            $this->assertSame([], $this->publish($survey, [$some]), $mode);
+            $survey = survey::from_cmid((int) $survey->cm->id);
+            $this->submit($survey, 0, 'a');
+
+            $locked = ['quotas.0.rule' => 'locked'];
+            $this->assertSame($locked, $this->publish($survey, [$chosenb + $some]), $mode);
+            $this->assertSame($locked, $this->publish($survey, [['target' => 5] + $some]), $mode);
+            $this->assertSame(['quotas.1.rule' => 'locked'], $this->publish($survey, [$some, ['key' => 'b'] + $some]), $mode);
+            $this->assertSame(['a' => 1], $this->counts($survey), $mode);
+
+            // Limits for everybody say nothing about answers, and those that are there already can stay or go.
+            $this->assertSame([], $this->publish($survey, [['label' => 'Other'] + $some, $all]), $mode);
+            $this->assertSame(['a' => 1, 'all' => 1], $this->counts($survey), $mode);
+            $this->assertSame([], $this->publish($survey, [['target' => 5] + $all]), $mode);
+            $this->assertSame($locked, $this->publish($survey, [$some]), $mode);
+        }
+    }
+
+    /**
+     * With names, teachers can change limits at any time.
+     */
+    public function test_check_named(): void {
+        $some = ['key' => 'a', 'label' => 'A', 'rule' => self::CHOSE_A, 'target' => 1, 'action' => 'skip_to_end'];
+        $survey = $this->create_automated_survey([]);
+        $this->submit($survey, 0, 'a');
+        $this->assertSame([], $this->publish($survey, [$some]));
+        $this->assertSame(['a' => 1], $this->counts($survey));
+    }
+
+    /**
      * An anonymous response does not say for which limits it counts.
      */
     public function test_strict(): void {

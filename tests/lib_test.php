@@ -206,7 +206,7 @@ final class lib_test extends survey_testcase {
     }
 
     /**
-     * Files of respondents are only for people who can see reports, and only from submitted responses.
+     * Files of respondents cannot be reached by the ID of the response, not even by people who can see reports.
      */
     public function test_pluginfile(): void {
         global $DB;
@@ -221,16 +221,25 @@ final class lib_test extends survey_testcase {
             $survey->context,
             $area,
             [(string) $item, ...explode('/', $entry)],
-            false
+            false,
+            ['dontdie' => true]
         );
         $this->assertFalse($serve('answer', (int) $id));
         $this->assertSame([], $this->attempt($survey, 0, 'submit', [$input]));
         $this->setUser($this->students[0]);
         $this->assertFalse($serve('answer', (int) $id));
         $this->setUser($this->teacher);
-        $this->assertFalse($serve('answer', $id + 1));
+        $this->assertFalse($serve('answer', (int) $id));
         $this->assertFalse($serve('upload', 0));
         $this->assertFalse($serve('image', 0));
+    }
+
+    /**
+     * Whoever can edit the questions can also send answers to staff and other servers, so roles have to warn about it.
+     */
+    public function test_risks(): void {
+        $risks = (int) get_capability_info('mod/academicsurvey:build')->riskbitmask;
+        $this->assertSame(RISK_XSS | RISK_PERSONAL, $risks);
     }
 
     /**

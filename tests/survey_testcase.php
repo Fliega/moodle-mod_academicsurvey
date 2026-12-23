@@ -240,6 +240,18 @@ abstract class survey_testcase extends \advanced_testcase {
     }
 
     /**
+     * Let the teachers of the course see only their own groups.
+     *
+     * @param bool $isforced Whether the course forces this on its activities.
+     */
+    protected function separate_groups(bool $isforced): void {
+        global $DB;
+        $settings = ['id' => $this->course->id, 'groupmode' => SEPARATEGROUPS, 'groupmodeforce' => (int) $isforced];
+        $DB->update_record('course', $settings);
+        rebuild_course_cache((int) $this->course->id, true);
+    }
+
+    /**
      * Files that people have uploaded.
      *
      * @param survey $survey The survey.
