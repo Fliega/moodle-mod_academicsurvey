@@ -2,6 +2,17 @@
 
 Notes for developers and site administrators moving between versions of Academic Survey.
 
+## 1.0.1
+
+- No changes to the database.
+- `quotas::check()` reports limits with a condition that are added or changed after somebody has answered a survey without names,
+  and those below the smallest group of the survey. Versions with such problems are not published. A survey that is made from a
+  template with such a limit stays a draft.
+- Files of responses (file area `answer`) have no address any more. Use the area `comment`, as the page with results does.
+- Webhooks leave out hidden variables with the name of the person, and calculated fields that use them.
+- `settings::prepare()` does not lower `kanonymity_min` of surveys without names once somebody has started to answer.
+- `mod/academicsurvey:build` is marked with `RISK_PERSONAL`.
+
 ## 1.0.0
 
 - No changes to the database.

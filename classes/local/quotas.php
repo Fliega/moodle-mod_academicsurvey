@@ -19,6 +19,7 @@ namespace mod_academicsurvey\local;
 use mod_academicsurvey\local\logic\answer_values;
 use mod_academicsurvey\local\report\small_groups;
 use mod_academicsurvey\local\schema\definition;
+use mod_academicsurvey\local\schema\problem;
 
 /**
  * Limits for the number of responses, and how many places are taken.
@@ -139,7 +140,7 @@ final class quotas {
             unset($old[$quota['key']]);
             $record = [
                 'label' => $quota['label'],
-                'rule_json' => json_encode($quota['rule'] ?? null, JSON_THROW_ON_ERROR),
+                'rule_json' => self::encode($quota),
                 'target_count' => $quota['target'],
                 'action_on_full' => $quota['action'],
                 'page_id' => $quota['page'] ?? null,
@@ -157,6 +158,42 @@ final class quotas {
         foreach ($old as $quota) {
             $DB->delete_records(self::TABLE, ['id' => $quota->id]);
         }
+    }
+
+    /**
+     * Find limits that would show how people have answered a survey without names.
+     *
+     * Everybody can see whether a limit is reached. If a limit with a condition counted responses that are there already, its
+     * rule and its number could be changed until they fit a single person. So such limits have to be published first.
+     *
+     * @param survey $survey The survey.
+     * @param definition $definition Questions that are to be published.
+     * @return problem[]
+     */
+    public static function check(survey $survey, definition $definition): array {
+        global $DB;
+        if ($survey->anonymity() === anonymity::IDENTIFIED) {
+            return [];
+        }
+        $old = (new self($survey->record))->all();
+        $conditions = ['academicsurveyid' => $survey->id(), 'status' => responses::COMPLETED];
+        $hasresponses = $DB->record_exists('academicsurvey_responses', $conditions);
+        $smallest = $survey->anonymity()->smallest_group();
+        $problems = [];
+        foreach ($definition->data['quotas'] ?? [] as $i => $quota) {
+            $known = $old[$quota['key']] ?? null;
+            $isunchanged = $known && $known->rule_json === self::encode($quota) && (int) $known->target_count === $quota['target'];
+            if (!isset($quota['rule']) || $isunchanged) {
+                continue;
+            }
+            if ($hasresponses) {
+                $problems[] = new problem("quotas.$i.rule", 'locked');
+            } else if ($quota['target'] >= $smallest && $quota['target'] < small_groups::limit($survey)) {
+                // The validator has reported even smaller ones.
+                $problems[] = new problem("quotas.$i.target", 'range');
+            }
+        }
+        return $problems;
     }
 
     /**
@@ -210,6 +247,16 @@ final class quotas {
     private function all(): array {
         global $DB;
         return array_column($DB->get_records(self::TABLE, ['academicsurveyid' => $this->survey->id], 'id'), null, 'quota_key');
+    }
+
+    /**
+     * Rule of a limit, as it is stored.
+     *
+     * @param array $quota Limit from the questions.
+     * @return string JSON.
+     */
+    private static function encode(array $quota): string {
+        return json_encode($quota['rule'] ?? null, JSON_THROW_ON_ERROR);
     }
 
     /**

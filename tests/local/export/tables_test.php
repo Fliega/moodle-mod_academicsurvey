@@ -17,6 +17,7 @@
 namespace mod_academicsurvey\local\export;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use mod_academicsurvey\local\report\comments;
 use mod_academicsurvey\local\report\filter;
 use mod_academicsurvey\local\survey;
@@ -117,11 +118,25 @@ final class tables_test extends survey_testcase {
     }
 
     /**
-     * Teachers who see only their own groups get only the responses of these.
+     * Ways to set separate groups in a course.
+     *
+     * @return array[]
      */
-    public function test_separate_groups(): void {
+    public static function group_modes(): array {
+        return ['forced' => [true], 'not forced' => [false]];
+    }
+
+    /**
+     * Teachers who see only their own groups get only the responses of these.
+     *
+     * @param bool $isforced Whether the course forces separate groups on its activities.
+     * @dataProvider group_modes
+     */
+    #[DataProvider('group_modes')]
+    public function test_separate_groups(bool $isforced): void {
         $data = $this->getDataGenerator();
-        $survey = $this->create_survey(['kanonymity_min' => 1, 'groupmode' => SEPARATEGROUPS]);
+        $this->separate_groups($isforced);
+        $survey = $this->create_survey(['kanonymity_min' => 1]);
         $users = $this->submit_all($survey, [self::HAPPY, self::SAD, self::SAD]);
         $group = $data->create_group(['courseid' => $this->course->id]);
         $this->assertCount(3, $this->rows($survey));

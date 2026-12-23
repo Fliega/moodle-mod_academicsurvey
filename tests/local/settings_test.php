@@ -82,6 +82,25 @@ final class settings_test extends survey_testcase {
     }
 
     /**
+     * Without names, the smallest group cannot shrink once people have answered. With names it can.
+     */
+    public function test_smallest_group(): void {
+        $cases = [['identified', 1, 1], ['pseudonymous', 3, 8], ['strict_anonymous', 3, 8]];
+        foreach ($cases as [$mode, $before, $after]) {
+            $survey = $this->create_survey(['anonymity_mode' => $mode, 'kanonymity_min' => 8]);
+            $prepare = static function (int $smallest) use ($survey): int {
+                $data = (object) ['kanonymity_min' => $smallest];
+                settings::prepare($data, $survey->record);
+                return $data->kanonymity_min;
+            };
+            $this->assertSame($before, $prepare(1), $mode);
+            $this->respond($survey, 0);
+            $this->assertSame($after, $prepare(1), $mode);
+            $this->assertSame(9, $prepare(9), $mode);
+        }
+    }
+
+    /**
      * A reminder needs an end. Another date or time starts it again, other changes do not.
      */
     public function test_reminder(): void {

@@ -137,7 +137,7 @@ final class builder {
     }
 
     /**
-     * Find problems, including those that only exist because of earlier versions or the template.
+     * Find problems, including those that only exist because of earlier versions, responses or the template.
      *
      * @param string $json Questions as JSON.
      * @return problem[]
@@ -161,6 +161,7 @@ final class builder {
             ...$problems,
             ...$this->image_problems($definition),
             ...$this->action_problems($definition),
+            ...quotas::check($this->survey, $definition),
             ...template_bank::lock($this->survey->record->template_uuid)->check($definition),
         ];
     }

@@ -105,8 +105,14 @@ Reports across courses contain no texts, files or names. Each survey keeps its o
 if it does not show a small group. The page "Changes over time" matches people by user or pseudonym and shows results only if
 enough people have answered both surveys, without saying who they are. It is not possible for anonymous surveys.
 
-When a limit is reached, people who start the survey notice it. Limits with a condition need at least three responses in surveys
-without names.
+When a limit is reached, people who start the survey notice it. In surveys without names, a limit with a condition has to be at
+least as large as the smallest group, and once somebody has submitted a response it can only be removed, not added or changed.
+The smallest group of these surveys can only be raised once somebody has started to answer.
+
+If the course uses separate groups, teachers who see only their own groups get only the responses of these in the table with one
+row for each response, and only messages about these. All other results of a survey are not limited by group: numbers, texts and
+files are those of everybody, also in surveys that store names. Give the permission to view reports only to people who may see
+them.
 
 When a backup is restored on another site, pseudonyms are removed, because only the original site can compute them.
 
@@ -149,7 +155,8 @@ The plugin sends a POST request with JSON:
 ```
 
 Surveys without names send `"digest": {"matches": 7, "total": 20}` instead of `response`. `matches` is `null` if the number could
-lead to single people. If the other server does not answer with a status from 200 to 299, Moodle tries again later.
+lead to single people. `answers` leaves out hidden values with the name of the person, and calculated fields that use them. If the
+other server does not answer with a status from 200 to 299, Moodle tries again later.
 
 ## Templates
 

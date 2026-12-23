@@ -51,10 +51,12 @@ final class settings {
      * @param \stdClass|null $old Record of an existing survey.
      */
     public static function prepare(\stdClass $data, ?\stdClass $old = null): void {
+        $limit = 0;
         if ($old && responses::exist((int) $old->id)) {
             // People have answered under these conditions.
             $data->anonymity_mode = $old->anonymity_mode;
             $data->panel_uuid = $old->panel_uuid;
+            $limit = $old->anonymity_mode === anonymity::IDENTIFIED->value ? 0 : (int) $old->kanonymity_min;
         }
         $mode = anonymity::from($data->anonymity_mode ?? $old->anonymity_mode ?? anonymity::IDENTIFIED->value);
         $data->anonymity_mode = $mode->value;
@@ -66,7 +68,7 @@ final class settings {
         }
         $data->panel_uuid = $panel === self::NEW_PANEL ? \core\uuid::generate() : ($panel ?: null);
         $smallest = $data->kanonymity_min ?? $old->kanonymity_min ?? 5;
-        $data->kanonymity_min = max($mode->smallest_group(), (int) $smallest);
+        $data->kanonymity_min = max($mode->smallest_group(), (int) $smallest, $limit);
         self::prepare_reminder($data, $old);
     }
 

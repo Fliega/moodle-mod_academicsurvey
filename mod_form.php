@@ -170,6 +170,10 @@ class mod_academicsurvey_mod_form extends moodleform_mod {
             $errors['panel_uuid'] = get_string('error:strictpanel', 'mod_academicsurvey');
         }
         $smallest = $mode->smallest_group();
+        if ($mode !== anonymity::IDENTIFIED && $this->_instance && responses::exist((int) $this->_instance)) {
+            // People have answered under this condition, so it can only become stricter.
+            $smallest = max($smallest, (int) $this->current->kanonymity_min);
+        }
         if ($data['kanonymity_min'] < $smallest || $data['kanonymity_min'] > self::LARGEST_GROUP) {
             $range = ['min' => $smallest, 'max' => self::LARGEST_GROUP];
             $errors['kanonymity_min'] = get_string('error:groupsize', 'mod_academicsurvey', $range);

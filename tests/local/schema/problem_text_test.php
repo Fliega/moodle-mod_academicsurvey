@@ -64,6 +64,7 @@ final class problem_text_test extends \advanced_testcase {
             ['quotas.0.page', 'reference', 'limitpage', 1],
             ['quotas.0.target', 'range', 'limitsize', 1],
             ['quotas.0.target', 'invalid', 'limittarget', 1],
+            ['quotas.1.rule', 'locked', 'limitlocked', 2],
             ['quotas.0.key', 'duplicate', 'duplicate'],
             ["$question.key", 'duplicate', 'duplicate'],
             ["$question.key", 'reserved', 'reserved'],

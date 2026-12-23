@@ -30,7 +30,6 @@ use mod_academicsurvey\local\report\comments;
 use mod_academicsurvey\local\responses;
 use mod_academicsurvey\local\settings;
 use mod_academicsurvey\local\survey;
-use mod_academicsurvey\local\uploads;
 
 /**
  * Features the activity supports.
@@ -305,6 +304,8 @@ function mod_academicsurvey_core_calendar_event_timestart_updated(calendar_event
 /**
  * Send a file: an image of a question, or a file from a submitted response.
  *
+ * Files of responses only have addresses with a reference, because the ID of the response would lead to its other answers.
+ *
  * @param stdClass $course Course.
  * @param stdClass|cm_info $cm Course module.
  * @param context $context Context.
@@ -315,8 +316,7 @@ function mod_academicsurvey_core_calendar_event_timestart_updated(calendar_event
  * @return bool False if there is no such file for this person.
  */
 function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []): bool {
-    global $DB;
-    $areas = [images::AREA, uploads::STORED, comments::AREA];
+    $areas = [images::AREA, comments::AREA];
     if ($context->contextlevel != CONTEXT_MODULE || !in_array($filearea, $areas, true)) {
         return false;
     }
@@ -331,17 +331,6 @@ function academicsurvey_pluginfile($course, $cm, $context, $filearea, $args, $fo
             return false;
         }
         send_stored_file($file, null, 0, true, $options);
-    }
-    if ($filearea === uploads::STORED) {
-        $completed = ['id' => $itemid, 'academicsurveyid' => $cm->instance, 'status' => responses::COMPLETED];
-        if (
-            !has_capability('mod/academicsurvey:viewreports', $context)
-            || !$DB->record_exists('academicsurvey_responses', $completed)
-        ) {
-            return false;
-        }
-        // People can upload anything, so browsers must not run it as a part of the site.
-        $forcedownload = true;
     }
     $name = array_pop($args);
     $path = $args ? '/' . implode('/', $args) . '/' : '/';

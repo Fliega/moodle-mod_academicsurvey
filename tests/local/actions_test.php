@@ -18,6 +18,7 @@ namespace mod_academicsurvey\local;
 
 use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use mod_academicsurvey\survey_testcase;
 use mod_academicsurvey\task\run_action;
 use mod_academicsurvey\task\send_digests;
@@ -131,11 +132,25 @@ final class actions_test extends survey_testcase {
     }
 
     /**
-     * Only people who can see the response in the reports get a message about it.
+     * Ways to set separate groups in a course.
+     *
+     * @return array[]
      */
-    public function test_recipients(): void {
+    public static function group_modes(): array {
+        return ['forced' => [true], 'not forced' => [false]];
+    }
+
+    /**
+     * Only people who can see the response in the reports get a message about it.
+     *
+     * @param bool $isforced Whether the course forces separate groups on its activities.
+     * @dataProvider group_modes
+     */
+    #[DataProvider('group_modes')]
+    public function test_recipients(bool $isforced): void {
         $data = $this->getDataGenerator();
-        $survey = $this->create_automated_survey([], ['groupmode' => SEPARATEGROUPS]);
+        $this->separate_groups($isforced);
+        $survey = $this->create_automated_survey([]);
         $recipients = new action_recipients($survey);
         $roles = $recipients->roles();
         $this->assertArrayHasKey('editingteacher', $roles);
@@ -206,6 +221,36 @@ final class actions_test extends survey_testcase {
         $this->assertSame(['action', 'survey', 'response'], array_keys($content));
         $this->assertSame(['id', 'timesubmitted', 'answers'], array_keys($content['response']));
         $this->assertSame(['q_group' => 'a', 'q_more' => '<b>Hm</b>'], $content['response']['answers']);
+    }
+
+    /**
+     * Another server gets neither the name of the person nor anything that is worked out from it.
+     */
+    public function test_webhook_names(): void {
+        $this->allow_webhooks();
+        $hidden = static fn(string $key, string $field): array => ['key' => $key, 'source' => 'moodle_context', 'field' => $field];
+        $survey = $this->create_automated_survey([
+            'actions' => [self::WEBHOOK],
+            'hiddenVariables' => [
+                $hidden('who', 'user.fullname'), $hidden('first', 'user.firstname'), $hidden('course_name', 'course.shortname'),
+            ],
+            'calculatedFields' => [
+                ['key' => 'copy', 'formula' => ['var' => 'who']],
+                ['key' => 'copy_of_copy', 'formula' => ['var' => 'copy']],
+                ['key' => 'chosen', 'formula' => ['var' => 'q_group']],
+            ],
+        ]);
+        $history = [];
+        ['mock' => $mock] = $this->get_mocked_http_client($history);
+        $mock->append(new Response(204));
+        $this->submit($survey, 0);
+        $responses = responses::of_user($survey->record, (int) $this->students[0]->id);
+        $stored = json_decode(reset($responses)->answers_json, true);
+        $this->runAdhocTasks();
+        $answers = json_decode((string) $history[0]['request']->getBody(), true)['response']['answers'];
+        $this->assertSame(fullname($this->students[0]), $stored['copy_of_copy']);
+        $expected = ['q_group' => 'a', 'q_more' => '<b>Hm</b>', 'course_name' => $this->course->shortname, 'chosen' => 'a'];
+        $this->assertEquals($expected, $answers);
     }
 
     /**
