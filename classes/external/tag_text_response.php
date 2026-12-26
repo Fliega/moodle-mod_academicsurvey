@@ -40,7 +40,7 @@ final class tag_text_response extends report_service {
             'cmid' => new external_value(PARAM_INT, 'ID of the course module'),
             'item' => new external_value(PARAM_RAW, 'Question, or part of it'),
             'reference' => new external_value(PARAM_ALPHANUM, 'The text'),
-            'tags' => new external_multiple_structure(new external_value(PARAM_TEXT, 'Tag'), 'All tags the text should have'),
+            'tags' => new external_multiple_structure(new external_value(PARAM_RAW, 'Tag'), 'All tags the text should have'),
         ]);
     }
 

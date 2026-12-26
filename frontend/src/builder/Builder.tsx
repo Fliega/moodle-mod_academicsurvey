@@ -54,6 +54,8 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
     const current = useRef(survey);
     const revision = useRef(initial.revision);
     const hasRejected = useRef(false);
+    // Leaving while questions are being published could lose the latest changes.
+    const isSending = useRef(false);
     useEffect(() => {
         current.current = survey;
     }, [survey]);
@@ -91,7 +93,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
     }, [hasConflict, saver]);
     useEffect(() => {
         const onLeave = (event: BeforeUnloadEvent): void => {
-            if (saver.isDirty || hasRejected.current) {
+            if (saver.isDirty || hasRejected.current || isSending.current) {
                 event.preventDefault();
             }
         };
@@ -124,12 +126,15 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
         setOutcome({type: 'none'});
         await saver.stop();
         saver.discard();
+        isSending.current = true;
         try {
             const result = await save(true);
+            isSending.current = false;
             setOutcome({type: result.published ? 'published' : 'problems'});
             setStatus('idle');
             saver.resume();
         } catch (error) {
+            isSending.current = false;
             saver.changed();
             if (!isConflict(error)) {
                 setOutcome({type: 'error', reason: messageOf(error)});

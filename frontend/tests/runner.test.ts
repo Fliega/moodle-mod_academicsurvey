@@ -64,6 +64,15 @@ describe('DraftSaver', () => {
         expect(most).toBe(1);
     });
 
+    it('has unsaved answers until the request has succeeded', async() => {
+        const saver = new DraftSaver(() => new Promise(resolve => setTimeout(resolve, 5000)), () => {});
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(4000);
+        expect(saver.isDirty).toBe(true);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(saver.isDirty).toBe(false);
+    });
+
     it('tries again after an error', async() => {
         const statuses: DraftStatus[] = [];
         const save = vi.fn(async() => {}).mockRejectedValueOnce(new Error('offline'));

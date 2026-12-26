@@ -165,6 +165,13 @@ final class pages_test extends survey_testcase {
         $cmid = (int) $first->cm->id;
         $html = $this->render('panel', new panel_page($first, $surveys, $cmid, $cmid));
         $this->assertStringContainsString('Choose two different surveys.', $html);
+        // The copy of a course has surveys with the same names.
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course(['shortname' => 'NEXT & YEAR']);
+        $this->create_survey(['course' => $course->id] + $settings);
+        $html = $this->render('panel', new panel_page($first, (new panel($first))->surveys()));
+        $this->assertMatchesRegularExpression('~>\s*After\s*</option>~', $html);
+        $this->assertMatchesRegularExpression('~>\s*NEXT &amp; YEAR: After\s*</option>~', $html);
     }
 
     /**

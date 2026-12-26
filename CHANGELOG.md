@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.2
+
+2026-12-26
+
+- Answers that are being saved while the session ends are not lost without a warning any more. The browser asks before the login
+  page opens. The same applies to questions that are being published.
+- A request for a draft that never gets an answer no longer blocks *Submit*. It counts as failed after 30 seconds.
+- The PDF summary shows Arabic, Thai, Tamil and other letters. Before, they were boxes, and Arabic letters together with an emoji
+  or with Chinese letters ended the download with an error.
+- Texts can have tags such as "n<30" or "p<0.05". Before, these were refused.
+- Linked surveys of other courses are listed with the short name of the course. In a copied course, all names were the same.
+- Test plan, and a script for a course with test data.
+
 ## 1.0.1
 
 Security and privacy fixes. Updating is recommended for every site.
