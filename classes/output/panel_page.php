@@ -56,10 +56,7 @@ final class panel_page implements \renderable, \templatable {
         }
         $from = isset($this->surveys[$this->from]) ? $this->from : array_key_first($this->surveys);
         $to = isset($this->surveys[$this->to]) ? $this->to : array_key_last($this->surveys);
-        $names = array_map(
-            static fn(survey $survey): string => $survey->cm->get_formatted_name(['escape' => false]),
-            $this->surveys
-        );
+        $names = array_map($this->name(...), $this->surveys);
         $data += [
             'from' => pages::options($names, $from),
             'to' => pages::options($names, $to),
@@ -78,6 +75,21 @@ final class panel_page implements \renderable, \templatable {
             'noitems' => $result['people'] !== null && !$result['items'],
             'items' => array_map(self::describe(...), $result['items']),
         ];
+    }
+
+    /**
+     * Name of a survey, with the course if it is in another one. A copied course has surveys with the same names.
+     *
+     * @param survey $survey The survey.
+     * @return string
+     */
+    private function name(survey $survey): string {
+        $name = $survey->cm->get_formatted_name(['escape' => false]);
+        if ((int) $survey->cm->course === (int) $this->survey->cm->course) {
+            return $name;
+        }
+        $options = ['context' => $survey->context->get_course_context(), 'escape' => false];
+        return format_string($survey->cm->get_course()->shortname, true, $options) . ": $name";
     }
 
     /**

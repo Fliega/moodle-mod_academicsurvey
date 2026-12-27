@@ -23,9 +23,9 @@ export class DraftSaver {
     constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus) => void) {
     }
 
-    /** Whether there are answers that are not saved. */
+    /** Whether there are answers that are not saved, or that nobody knows yet whether they are. */
     get isDirty(): boolean {
-        return this.hasChanges;
+        return this.hasChanges || this.running !== null;
     }
 
     /** Note a change. It is saved after the delay, even if more changes follow. */

@@ -32,6 +32,9 @@ import {notifyFilterContentUpdated} from 'core_filters/events';
 
 const COMPONENT = 'mod_academicsurvey';
 
+// Milliseconds after which a request counts as failed. Submitting waits for the last draft, so a draft must not hang forever.
+const TIMEOUTS = {'save_draft': 30000};
+
 // Names of the language strings the app uses, without the prefix "player:".
 const STRINGS = [
     'back', 'characters', 'charactersof', 'choose', 'clear', 'draft_browser', 'draft_error', 'draft_saved', 'draft_saving',
@@ -170,7 +173,9 @@ const start = async(url, name, getOptions) => {
             strings,
             cmid,
             // The app shows errors itself, next to the content.
-            call: (service, args) => Promise.resolve(call([{methodname: `${COMPONENT}_${service}`, args}])[0]),
+            call: (service, args) => Promise.resolve(
+                call([{methodname: `${COMPONENT}_${service}`, args}], true, true, false, TIMEOUTS[service] ?? 0)[0]
+            ),
             upload: (fields, file) => upload(cmid, fields, file),
             onContent: node => notifyFilterContentUpdated([node]),
             ...getOptions(element, `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}`),

@@ -26,6 +26,7 @@ use mod_academicsurvey\local\export\table;
 use mod_academicsurvey\local\export\table_writer;
 use mod_academicsurvey\local\export\values;
 use mod_academicsurvey\local\report\filter;
+use mod_academicsurvey\local\survey;
 use mod_academicsurvey\survey_testcase;
 
 #[CoversClass(export_builder::class)]
@@ -125,6 +126,37 @@ final class export_builder_test extends survey_testcase {
         $filter = new filter(quality: filter::GOOD, from: DAYSECS);
         $with = (new export_builder($survey, $filter))->create(format::PDF);
         $this->assertStringContainsString('/Subtype /Image', file_get_contents($with));
+        $this->assertDebuggingNotCalled();
+    }
+
+    /**
+     * The usual font has no Arabic letters, and next to them an emoji made the PDF library fail.
+     */
+    public function test_letters_in_summary(): void {
+        global $CFG;
+        $summary = function (string $label): string {
+            $survey = $this->create_survey(['kanonymity_min' => 1], false);
+            $this->generator->create_version($survey->id(), 'published', [
+                'schemaVersion' => 1,
+                'pages' => [['id' => 'page_1', 'questions' => [
+                    ['key' => 'q', 'type' => 'single_choice', 'label' => $label, 'options' => [
+                        ['key' => 'a', 'label' => $label],
+                        ['key' => 'b', 'label' => 'Größe'],
+                    ]],
+                    ['key' => 'r', 'type' => 'ranked_choice', 'label' => 'Order', 'options' => [
+                        ['key' => 'a', 'label' => $label],
+                        ['key' => 'b', 'label' => 'Größe'],
+                    ]],
+                ]]],
+            ]);
+            $survey = survey::from_cmid((int) $survey->cm->id);
+            $this->submit_all($survey, [['q' => 'a', 'r' => ['a', 'b']]]);
+            return file_get_contents((new export_builder($survey, new filter()))->create(format::PDF));
+        };
+        $this->assertStringNotContainsString('FreeSerifBold', $summary('Größe, Ελληνικά'));
+        $this->assertStringContainsString('FreeSerifBold', $summary("النتيجة \u{1F600} \u{7D30}\u{80DE}"));
+        $CFG->pdfexportfont = 'kozminproregular';
+        $this->assertStringNotContainsString('FreeSerifBold', $summary("\u{0E1C}\u{0E25} \u{7D30}\u{80DE}"));
         $this->assertDebuggingNotCalled();
     }
 

@@ -86,8 +86,23 @@ the Privacy API work as they do in other activities.
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.2 or later, also on Moodle 4.5 |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.1 (stable) |
+| Release | 1.0.2 (stable) |
 | Dependencies | No other plugins. React, Tailwind CSS and dnd kit are included, see `thirdpartylibs.xml`. |
+
+## Quality
+
+| What | How much (version 1.0.2) |
+| --- | --- |
+| Unit tests | 254 tests with 3,882 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
+| Browser tests | 16 scenarios with 429 steps in Chrome, on Moodle 5.3, with accessibility checks |
+| Tests of the pages in the browser | 285 tests of the survey and the builder without a server |
+| Trial with learners | 300 learners in five surveys with 1,196 submitted responses; all counts in the reports equal the seeded answers |
+| Access | Services called as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
+| Failures | Ended session, network switched off, request without an answer, server with 7 seconds for each answer |
+
+Not tested: Firefox and Safari, a screen reader, MySQL, and a full lecture hall that submits at the same moment. The figures come
+from a test site and do not replace a trial on your own site. The [test plan](docs/TEST_PLAN.md) describes the cases and the test
+data.
 
 ## Installation
 
@@ -188,6 +203,8 @@ assistive technology.
 - Uploaded files are listed in exports by name and can be downloaded on the results page only.
 - Groups and cohorts are not available for comparisons in surveys without names, because they could identify
   individuals.
+- The PDF summary shows boxes for emojis, and for Chinese, Japanese and Korean characters unless the site has set a font with
+  them (`$CFG->pdfexportfont`).
 - The Moodle App opens surveys in the browser.
 - Results are calculated when somebody opens them. For large surveys the plugin raises the memory limit of PHP to the
   Moodle setting *Extra PHP memory limit*, which may have to be increased for surveys with many thousands of responses.

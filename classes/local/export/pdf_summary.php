@@ -291,12 +291,9 @@ final class pdf_summary {
      */
     private function points(array $points, string $key): void {
         $content = (new images($this->survey))->content((new catalog($this->survey))->image($key));
-        $image = $content === null ? false : @imagecreatefromstring($content);
+        $image = $content === null ? null : upright_image::read($content, self::MAX_PIXELS);
         if (!$image) {
             return;
-        }
-        if (imagesx($image) > self::MAX_PIXELS) {
-            $image = imagescale($image, self::MAX_PIXELS);
         }
         [$width, $height] = [imagesx($image), imagesy($image)];
         // A white background, because printers show transparent parts in black.

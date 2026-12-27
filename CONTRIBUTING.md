@@ -55,6 +55,9 @@ vendor/bin/phpunit --testsuite mod_academicsurvey_testsuite
 php admin/tool/behat/cli/run.php --tags=@mod_academicsurvey
 ```
 
+The [test plan](docs/TEST_PLAN.md) has the cases to try by hand and a script that creates a course with test data. Add a case for
+every bug you fix.
+
 ## License
 
 Contributions are accepted under the GNU General Public License v3 or later, the license of this project.

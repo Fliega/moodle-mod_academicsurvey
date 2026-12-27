@@ -83,8 +83,8 @@ final class report_services_test extends survey_testcase {
         $item = ['item' => 'q_why'];
         $comment = $this->report('get_comments', $cmid + $filter + $item)['comments'][0];
         $this->assertSame($answers['q_why'], $comment['text']);
-        $args = $cmid + $item + ['reference' => $comment['reference'], 'tags' => ['Pace']];
-        $this->assertSame(['tags' => ['Pace']], $this->report('tag_text_response', $args));
+        $args = $cmid + $item + ['reference' => $comment['reference'], 'tags' => ['Pace', 'n<30 & more']];
+        $this->assertSame(['tags' => ['Pace', 'n<30 & more']], $this->report('tag_text_response', $args));
         $this->assertSame(1, $this->report('get_comments', $cmid + $filter + $item + ['tag' => 'Pace', 'page' => 0])['count']);
         $wrong = $this->call('get_analytics', $cmid + ['filter' => ['quality' => 'best']]);
         $this->assertSame('invalidparameter', $wrong['exception']->errorcode);
