@@ -112,6 +112,9 @@ About 15 minutes.
 - [ ] TP-49 Copy the course and open *Changes over time* again. Surveys of the other course have its short name in front. (Unit test)
 - [ ] TP-50 A question with Arabic letters, an emoji and Chinese letters: the PDF summary opens, Arabic letters are joined, the
   others are boxes. With `$CFG->pdfexportfont = 'kozminproregular'` the Chinese letters are printed. (Unit test)
+- [ ] TP-51 Use a photo taken with a phone held upright in a question with points on an image, and mark a detail near a corner. The
+  PDF summary shows the photo as the results page does, with the point on the same detail. Repeat it with a PNG file. (Unit test
+  for all eight orientations)
 
 ## Templates and other courses
 

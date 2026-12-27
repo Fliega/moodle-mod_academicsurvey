@@ -9,6 +9,8 @@
 - A request for a draft that never gets an answer no longer blocks *Submit*. It counts as failed after 30 seconds.
 - The PDF summary shows Arabic, Thai, Tamil and other letters. Before, they were boxes, and Arabic letters together with an emoji
   or with Chinese letters ended the download with an error.
+- Photos of phones in questions with points on an image are upright in the PDF summary, as they are in the browser. They could be
+  turned or mirrored, with the points in the wrong places.
 - Texts can have tags such as "n<30" or "p<0.05". Before, these were refused.
 - Linked surveys of other courses are listed with the short name of the course. In a copied course, all names were the same.
 - Test plan, and a script for a course with test data.

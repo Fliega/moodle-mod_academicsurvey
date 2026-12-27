@@ -93,7 +93,7 @@ the Privacy API work as they do in other activities.
 
 | What | How much (version 1.0.2) |
 | --- | --- |
-| Unit tests | 242 tests with 3,838 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
+| Unit tests | 254 tests with 3,882 checks, on Moodle 4.5 (PostgreSQL) and Moodle 5.3 (PostgreSQL and MariaDB) |
 | Browser tests | 16 scenarios with 429 steps in Chrome, on Moodle 5.3, with accessibility checks |
 | Tests of the pages in the browser | 285 tests of the survey and the builder without a server |
 | Trial with learners | 300 learners in five surveys with 1,196 submitted responses; all counts in the reports equal the seeded answers |
