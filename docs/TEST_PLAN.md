@@ -72,6 +72,8 @@ About 15 minutes.
 - [ ] TP-12 *Test* shows the survey and stores nothing.
 - [ ] TP-13 Open survey, results and questions at 390 pixels. Only wide tables scroll sideways.
 - [ ] TP-14 The console of the browser is empty, and no page shows a PHP notice.
+- [ ] TP-15 On Moodle 4.5, open survey, results and questions. Select boxes have a border, the note above the questions is grey,
+  and headings for screen readers are not visible.
 
 ## Answering
 

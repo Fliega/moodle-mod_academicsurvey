@@ -331,6 +331,11 @@
     color: #495057;
 }
 
+/* Nor has it .text-body-secondary. */
+:where(.academicsurvey-scope .text-body-secondary) {
+    color: #6a737b;
+}
+
 /* Moodle 4.5 has no .visually-hidden either. */
 :where(.academicsurvey-scope .visually-hidden) {
     width: 1px !important;

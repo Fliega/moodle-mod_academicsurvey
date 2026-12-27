@@ -12,6 +12,7 @@
 - Photos of phones in questions with points on an image are upright in the PDF summary, as they are in the browser. They could be
   turned or mirrored, with the points in the wrong places.
 - Texts can have tags such as "n<30" or "p<0.05". Before, these were refused.
+- On Moodle 4.5, the note above the questions is grey, as on newer versions.
 - Linked surveys of other courses are listed with the short name of the course. In a copied course, all names were the same.
 - Test plan, and a script for a course with test data.
 
