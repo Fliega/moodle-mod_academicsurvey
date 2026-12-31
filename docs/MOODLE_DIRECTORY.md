@@ -1,4 +1,4 @@
-# Listing for the Moodle plugins directory
+# Listing for the Moodle Marketplace
 
 ## Name
 
@@ -6,68 +6,65 @@ Academic Survey: course evaluation and questionnaires
 
 ## Short summary
 
-Survey activity for Moodle 4.5 to 5.3: course evaluations, student feedback and research questionnaires with conditional questions, named, pseudonymous or anonymous responses, Excel export and reports across courses.
+Survey activity for Moodle: course evaluations, student feedback and research questionnaires with conditional questions, named, pseudonymous or anonymous answers, templates for many courses and Excel export. Moodle 4.5 to 5.3.
 
 ## Description
 
-### One evaluation, sixty courses
+The evaluation was called anonymous. The teacher opened the results on the first evening, when three students had answered. One of the three was angry, and after the last lecture it was not hard to guess who.
 
-At the end of term, a faculty wants the same evaluation in every course. Teachers copy a questionnaire by hand, somebody changes a question, and the results can no longer be compared. Students ask whether their answers are really anonymous, and nobody has a precise answer.
+No name was stored, and still it went wrong. Academic Survey tries to prevent this. It is a Moodle activity for course evaluations, feedback and questionnaires in research. Teachers add it to a course like a quiz, students answer it there, and the results stay in Moodle.
 
-Academic Survey keeps the questionnaire, the responses and the reports in Moodle. A manager can add a template to selected courses or a whole category in one step and compare the results later. Teachers can also build surveys of their own.
+**The same evening with this plugin**
 
-### Building a questionnaire
+You set the smallest group to five, which is also the default. After three answers the results page shows no numbers and no texts. They appear with the fifth. In surveys without names the number can be raised later but not lowered, and the lowest possible value is three.
 
-There are twelve question types, among them single and multiple choice, ranking, matrix, a 0 to 10 scale, slider, text, tables, points on an image and file upload. In advanced mode, questions can depend on earlier answers, and responses can be limited by quotas.
+The same rule holds inside a report. If only two people chose an answer you filter by, their results are hidden, together with enough others that nobody can find them by subtraction.
 
-A survey is a draft until it is published, and a test mode lets you try it without storing anything. Published versions never change, so people finish the version they started. Questions can be translated into the languages of the site.
+**Names, pseudonyms or anonymous?**
 
-### Names, pseudonyms or anonymous
+You decide this in the settings of the survey, and it is locked as soon as somebody starts to answer. The students are told which one it is.
 
-The teacher chooses one of three modes. The choice is locked once somebody has started to answer, and participants are told which mode applies.
+- With names, reports show who said what.
+- With pseudonyms, nobody sees a name, but you can compare the answers of the same people in September and in January.
+- Anonymous responses contain neither a name nor a key, and only the day, not the time.
 
-- Store names: the response contains the user id. Reports show who gave which answer. This is the default.
-- Store a pseudonym: the response contains a key computed from the user id and a secret of the site. Reports show no names, and answers of the same person in linked surveys can be compared. The site can compute the key again, so these responses are personal data.
-- Anonymous: the response contains neither a user id nor a key, only the day and not the time. Such responses cannot be changed after submission or linked to another survey.
+Even then Moodle notes that a person has taken part, and when. Somebody with access to the database, the logs or a backup might draw conclusions from it. If you do research, show this paragraph to your ethics board. The plugin cannot decide for them whether it is enough.
 
-### Where anonymity ends
+**Questions that follow from answers**
 
-In all three modes, the plugin records who has submitted and how often, because completion, grades and reminders need it. The Moodle log also records who submitted and when. Someone with access to the database, the server logs or a backup with user data may be able to draw conclusions from the order and time of submissions. Free texts, uploaded files or a combination of several answers can also give a person away. For a study, your ethics board has to decide whether this is sufficient.
+Question 4 asks about the pace of the lectures. Whoever chooses "too fast" is asked in which week they lost the thread. Everybody else goes on to question 5. There are twelve kinds of questions, among them ranking, a matrix, a slider, points on an image and file upload.
 
-Results stay hidden until enough people have answered. The smallest group is five by default and at least three in surveys without names. Exports with one row for each response need the same care as personal data, even without names.
+Try the survey in the test mode, then publish it. Nobody can answer before that. If you change something later, people who have already begun finish the version they started with.
 
-### Reading the results
+**The same evaluation in forty courses**
 
-Teachers see charts for every question, compare groups in surveys with names, and tag text answers. Responses given in a hurry or with the same answer in every row are flagged, never blocked. Results can be downloaded as an Excel workbook, a CSV file or a PDF summary.
+A manager makes one template and adds it to selected courses or a whole category. If the template is locked, teachers can add questions of their own but not change yours. The results can be compared across courses, without texts or names. You find this under Site administration > Courses > Survey templates.
 
-### Roles
+**Please check this if you work with groups**
 
-- Students and teachers can answer
-- Editing teachers and managers add surveys and edit questions
-- Non-editing teachers, editing teachers and managers see the reports
-- Managers with a role for the whole site maintain templates and compare courses
+Separate groups do not limit the results. A teacher who may see the reports sees the numbers and texts of everybody. Only the table with one row for each response is limited to their own groups. Such a row can also give a person away, even without a name, so treat this file as personal data.
 
-If your courses use separate groups, note that the summary of a survey covers all participants. Only the table with one row for each response, and messages to staff, are limited to the teacher's own groups.
+**Tried and not tried**
 
-### GDPR
+I tried it with 300 test students and 1196 responses, in Chrome. I have not tried Firefox, Safari, a screen reader, or a full lecture hall that submits in the same minute. In the Moodle app, surveys open in the browser.
 
-Responses stay in your Moodle database. Responses with names or pseudonyms can be exported and deleted through the Moodle Privacy API. Anonymous responses cannot, because nothing connects them to a person. Webhooks can send responses to another server. They are off until an administrator allows them and lists the servers.
+**What your server needs**
 
-### First survey
+PHP 8.2 or later, also on Moodle 4.5, and a running cron for reminders, messages and templates. No additional plugin is needed. If you remove the plugin, all surveys and responses are deleted, so export them before.
 
-1. Install the plugin and make sure that cron runs. Reminders, messages and surveys from templates depend on it.
-2. Add an Academic Survey to a course and choose the mode in the settings.
-3. Select Add questions, try the survey in test mode, then select Publish. Nobody can answer before that.
-4. Open Results after the survey has closed.
+**Data requests and webhooks**
 
-Managers find templates under Site administration > Courses > Survey templates.
+Responses with names or pseudonyms can be exported and deleted for a person through the Privacy API. Anonymous ones cannot, because nobody knows whose they are. Everything stays on your site unless an administrator allows webhooks and lists the servers that may receive something. They are off at first.
 
-### Requirements and limits
+## Pictures
 
-- PHP 8.2 or later is needed, also on Moodle 4.5. No other plugin is required.
-- The Moodle App opens surveys in the browser.
-- Reports show the original texts of the questions, without translations.
-- Uninstalling the plugin deletes all surveys and responses.
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. Academic Survey. Question 4 asks about the pace of the lectures. Whoever says too fast gets the question in which week we lost you, all others skip it. Below, what is stored with names, with a pseudonym and anonymously.
+2. A survey as learners see it: a scale from 0 to 10, a table with statements to agree or disagree with, and a slider for the hours of work.
+3. The editor with three questions: a scale, a matrix with own rows and columns, and a slider with lowest value, highest value and step.
+4. The results of 60 answers: response rate, time needed, the share of each score, and the agreement with each statement.
+5. The same survey compared across courses and terms. Surveys with few answers are hidden so that nobody can be recognised.
 
 ## Tags
 
