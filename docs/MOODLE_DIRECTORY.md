@@ -10,7 +10,7 @@ Survey activity for Moodle: course evaluations, student feedback and research qu
 
 ## Description
 
-`Activity` `mod/academicsurvey`
+`Activity [mod/academicsurvey]`
 
 Course evaluations that are really anonymous, and questionnaires for research. Academic Survey is a Moodle activity that teachers add to a course like a quiz. It needs no other plugin.
 
