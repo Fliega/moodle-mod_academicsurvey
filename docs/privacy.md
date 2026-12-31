@@ -1,7 +1,7 @@
 # Privacy in Academic Survey
 
 This page describes what the plugin stores in each privacy mode, how results protect small groups, and which limits
-remain. An overview is in the [README](../README.md#security-and-privacy).
+remain. An overview is in the [reference](reference.md#security-and-privacy).
 
 ## Privacy modes
 
