@@ -131,3 +131,80 @@ Feature: Use surveys across courses, languages and time
     And I should see "+4.0" in the "[data-academicsurvey-panel='q_content']" "css_element"
     And I should see "People with a higher answer: 3"
     And the page should meet accessibility standards
+
+  Scenario Outline: After a long break people log in and are back at the form of a template
+    Given the following "activities" exist:
+      | activity       | name     | course |
+      | academicsurvey | Original | BIO    |
+    And the following "mod_academicsurvey > versions" exist:
+      | survey   |
+      | Original |
+    And I am on the "Original" "academicsurvey activity" page logged in as "manager1"
+    And I navigate to "Templates" in current page administration
+    And I set the field "Title" to "Labs with p<0.05"
+    And I press "Make template"
+    And I follow "<link>"
+    And I set the field "<field>" to "Too late"
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I press "<button>"
+    And I set the field "Username" to "manager1"
+    And I set the field "Password" to "manager1"
+    And I press "Log in"
+    Then the field "<field>" matches value "Labs with p<0.05"
+    And I press "Cancel"
+    And I should see "Labs with p<0.05"
+    And I should not see "Too late"
+    And I should not see "Courses that are still waiting for their survey"
+
+    Examples:
+      | link           | field       | button       |
+      | Edit           | Title       | Save changes |
+      | Add to courses | Survey name | Add surveys  |
+
+  Scenario: After a long break teachers log in and are back at the templates, translations and results of their survey
+    Given the following "activities" exist:
+      | activity       | name     | course | kanonymity_min |
+      | academicsurvey | Original | BIO    | 1              |
+    And the following "mod_academicsurvey > versions" exist:
+      | survey   |
+      | Original |
+    And the following "mod_academicsurvey > responses" exist:
+      | survey   | user     | answers       |
+      | Original | student1 | {"q_nps": 10} |
+    And I am on the "Original" "academicsurvey activity" page logged in as "manager1"
+    And I navigate to "Templates" in current page administration
+    And I set the field "Title" to "Too late"
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I press "Make template"
+    And I set the field "Username" to "manager1"
+    And I set the field "Password" to "manager1"
+    And I press "Log in"
+    Then the field "Title" matches value "Original"
+    And I navigate to "Translations" in current page administration
+    And I press "Translate"
+    And I set the field "Course Feedback" to "Too late"
+    And I switch to "Second" tab
+    And I am on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    And I press "Save changes"
+    And I set the field "Username" to "manager1"
+    And I set the field "Password" to "manager1"
+    And I press "Log in"
+    And the field "Course Feedback" does not match value "Too late"
+    And I navigate to "Results" in current page administration
+    And I press "Export"
+    And I switch to "Second" tab
+    And I am on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    And I press "Download"
+    And I set the field "Username" to "manager1"
+    And I set the field "Password" to "manager1"
+    And I press "Log in"
+    And I should see "Results"
+    And the "Export" "button" should be enabled

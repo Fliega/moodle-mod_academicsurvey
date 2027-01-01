@@ -36,12 +36,13 @@ final class template_form extends \moodleform {
         $mform->setType('id', PARAM_INT);
 
         $mform->addElement('text', 'title', get_string('template:title', 'mod_academicsurvey'), ['size' => 64]);
-        $mform->setType('title', PARAM_TEXT);
+        // Cleaned in the template bank. PARAM_TEXT would cut "p<0.05" after the p.
+        $mform->setType('title', PARAM_RAW);
         $mform->addRule('title', null, 'required', null, 'client');
         $mform->addRule('title', get_string('maximumchars', '', 255), 'maxlength', 255, 'client');
 
         $mform->addElement('text', 'category', get_string('template:category', 'mod_academicsurvey'), ['size' => 40]);
-        $mform->setType('category', PARAM_TEXT);
+        $mform->setType('category', PARAM_RAW);
         $mform->addRule('category', get_string('maximumchars', '', 100), 'maxlength', 100, 'client');
         $mform->addHelpButton('category', 'template:category', 'mod_academicsurvey');
 

@@ -112,6 +112,7 @@ final class uploads {
             'timecreated' => $time,
             'timemodified' => $time,
         ], $path);
+        $this->hide_times(self::WAITING, 0);
         return "$token/$name";
     }
 
@@ -158,6 +159,9 @@ final class uploads {
                 $storage->create_file_from_storedfile($target, $file);
                 $this->delete($file);
             }
+        }
+        if ($entries) {
+            $this->hide_times(self::STORED, $responseid);
         }
         if (!$isfinal) {
             return;
@@ -210,6 +214,51 @@ final class uploads {
         }
         $records->close();
         return $count;
+    }
+
+    /**
+     * Leave only the day in the times of folders, in all anonymous surveys. Earlier versions did not do that.
+     *
+     * @return int Number of folders.
+     */
+    public static function hide_old_times(): int {
+        global $DB;
+        $sql = "SELECT f.id, f.timecreated
+                  FROM {files} f
+                  JOIN {context} ctx ON ctx.id = f.contextid AND ctx.contextlevel = :level
+                  JOIN {course_modules} cm ON cm.id = ctx.instanceid
+                  JOIN {academicsurvey} s ON s.id = cm.instance AND s.anonymity_mode = :mode
+                 WHERE f.component = :component AND f.filename = '.' AND f.filearea IN (:waiting, :stored)
+                       AND " . $DB->sql_modulo('f.timecreated', DAYSECS) . " <> 0";
+        $params = ['level' => CONTEXT_MODULE, 'mode' => anonymity::STRICT->value, 'component' => self::COMPONENT]
+            + ['waiting' => self::WAITING, 'stored' => self::STORED];
+        $folders = $DB->get_records_sql_menu($sql, $params);
+        foreach ($folders as $id => $time) {
+            $day = $time - $time % DAYSECS;
+            $DB->update_record('files', ['id' => $id, 'timecreated' => $day, 'timemodified' => $day]);
+        }
+        return count($folders);
+    }
+
+    /**
+     * Leave only the day in the times of new folders. Moodle makes them together with a file and gives them the current time.
+     * In the folder of a response, it would say to the second when somebody has submitted, and the log knows who that was.
+     *
+     * @param string $area Area.
+     * @param int $itemid Item.
+     */
+    private function hide_times(string $area, int $itemid): void {
+        global $DB;
+        $now = time();
+        $day = $this->survey->storable_time($now);
+        if ($day === $now) {
+            return;
+        }
+        $select = "contextid = ? AND component = ? AND filearea = ? AND itemid = ? AND filename = '.' AND timecreated > ?";
+        $params = [$this->survey->context->id, self::COMPONENT, $area, $itemid, $day];
+        foreach (['timemodified', 'timecreated'] as $field) {
+            $DB->set_field_select('files', $field, $day, $select, $params);
+        }
     }
 
     /**

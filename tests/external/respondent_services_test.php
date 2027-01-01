@@ -163,4 +163,48 @@ final class respondent_services_test extends survey_testcase {
             $this->assertEqualsCanonicalizing(array_values($expected), $names[1]);
         }
     }
+
+    /**
+     * A survey that is hidden while somebody answers takes nothing more, and gives nothing away.
+     */
+    public function test_hidden_while_answering(): void {
+        $survey = $this->create_survey();
+        $args = $this->args($survey, ['q_nps' => 9]);
+        $this->setUser($this->students[0]);
+        $this->assertTrue($this->call('save_draft', $args + ['pageid' => ''])['data']['saved']);
+        set_coursemodule_visible($survey->cm->id, 0);
+        get_fast_modinfo(0, 0, true);
+        $calls = [
+            'get_bootstrap_data' => ['cmid' => $args['cmid'], 'editing' => false],
+            'save_draft' => $args + ['pageid' => ''],
+            'submit_response' => $args + ['editing' => false],
+        ];
+        foreach ($calls as $name => $callargs) {
+            $this->assertSame('requireloginerror', $this->call($name, $callargs)['exception']->errorcode, $name);
+        }
+        $this->assertSame(0, responses::submissions($survey->id(), (int) $this->students[0]->id));
+        set_coursemodule_visible($survey->cm->id, 1);
+        get_fast_modinfo(0, 0, true);
+        $this->assertTrue($this->call('submit_response', $calls['submit_response'])['data']['submitted']);
+    }
+
+    /**
+     * The first tab still knows the survey after the second has submitted it. It can neither submit nor save again.
+     */
+    public function test_two_tabs(): void {
+        global $DB;
+        foreach (['identified', 'pseudonymous', 'strict_anonymous'] as $mode) {
+            $survey = $this->create_survey(['anonymity_mode' => $mode]);
+            $args = $this->args($survey, ['q_nps' => 9]);
+            $this->setUser($this->students[0]);
+            $this->assertTrue($this->call('submit_response', $args + ['editing' => false])['data']['submitted']);
+            $late = $this->args($survey, ['q_nps' => 10]);
+            foreach (['submit_response' => ['editing' => false], 'save_draft' => ['pageid' => '']] as $name => $more) {
+                $this->assertSame('state:submitted', $this->call($name, $late + $more)['exception']->errorcode, "$mode $name");
+            }
+            $stored = $DB->get_records('academicsurvey_responses', ['academicsurveyid' => $survey->id()]);
+            $this->assertCount(1, $stored);
+            $this->assertSame(9, json_decode(reset($stored)->answers_json, true)['q_nps']);
+        }
+    }
 }

@@ -35,13 +35,17 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/filelib.php');
 
 $survey = survey::from_cmid(required_param('id', PARAM_INT));
-$format = format::tryFrom(required_param('format', PARAM_ALPHA));
+$format = format::tryFrom(optional_param('format', '', PARAM_ALPHA));
 $values = values::tryFrom(optional_param('values', values::LABELS->value, PARAM_ALPHA));
 $content = content::tryFrom(optional_param('content', content::RESPONSES->value, PARAM_ALPHA));
 
 $PAGE->set_url('/mod/academicsurvey/report.php', ['id' => $survey->cm->id]);
 require_login($survey->cm->get_course(), false, $survey->cm);
 require_capability('mod/academicsurvey:viewreports', $survey->context);
+if (data_submitted() === false) {
+    // Somebody had to log in again, and what they have chosen is gone.
+    redirect($PAGE->url);
+}
 require_sesskey();
 if (!$format || !$values || !$content) {
     throw new invalid_parameter_exception('This kind of export does not exist.');

@@ -128,3 +128,32 @@ Feature: Answer a survey
     When I press "Next page"
     And I press "Submit"
     Then I should see "You have answered this survey. Thank you!"
+
+  @javascript
+  Scenario Outline: What somebody has written survives the end of the login
+    Given the following "mod_academicsurvey > versions" exist:
+      | survey   |
+      | <survey> |
+    And I am on the "<survey>" "academicsurvey activity" page logged in as "student1"
+    And I click on "3" "text" in the "[data-academicsurvey-question='q_nps']" "css_element"
+    And I click on "Weekly pacing" "text"
+    And I open a tab named "Second" on the "Homepage" page
+    And I log out
+    And I switch to the main window
+    When I set the field "You chose Weekly pacing. Why?" to "Too much reading, p<0.05"
+    And I press "Next page"
+    And I press "Submit"
+    Then I should see "Your answers were not submitted. You are no longer logged in."
+    And I switch to "Second" tab
+    And I log in as "student1"
+    And I switch to the main window
+    And I press "Previous page"
+    And the field "You chose Weekly pacing. Why?" matches value "Too much reading, p<0.05"
+    And I press "Next page"
+    And I press "Submit"
+    And I should see "You have answered this survey. Thank you!"
+
+    Examples:
+      | survey           |
+      | My survey        |
+      | Anonymous survey |

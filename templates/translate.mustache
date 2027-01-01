@@ -93,7 +93,7 @@
             {{#haserrors}}
                 <div class="alert alert-danger" role="alert">{{#str}}translation:errors, mod_academicsurvey{{/str}}</div>
             {{/haserrors}}
-            <form method="post" action="{{config.wwwroot}}/mod/academicsurvey/translate.php" autocomplete="off">
+            <form method="post" action="{{config.wwwroot}}/mod/academicsurvey/translate.php?id={{cmid}}&amp;lang={{lang}}" autocomplete="off">
                 <input type="hidden" name="id" value="{{cmid}}">
                 <input type="hidden" name="lang" value="{{lang}}">
                 <input type="hidden" name="save" value="1">

@@ -98,3 +98,45 @@ Feature: See the results of a survey
     Then the "Download" "button" should be disabled
     When I am on the "My survey" "academicsurvey activity" page logged in as "student1"
     Then I should not see "Results"
+
+  Scenario: A tutor sees the people of the own group with their names, and not those of a group for messages
+    Given the following "users" exist:
+      | username | firstname | lastname |
+      | tutor1   | Tina      | Tutor    |
+    And the following "courses" exist:
+      | fullname  | shortname | groupmode |
+      | Chemistry | CHE       | 1         |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | tutor1   | CHE    | teacher |
+      | student1 | CHE    | student |
+      | student2 | CHE    | student |
+    And the following "groups" exist:
+      | name      | course | idnumber | participation |
+      | Lab A & B | CHE    | lab      | 1             |
+      | Lunch     | CHE    | lunch    | 0             |
+    And the following "group members" exist:
+      | user     | group |
+      | tutor1   | lab   |
+      | student1 | lab   |
+      | tutor1   | lunch |
+      | student1 | lunch |
+      | student2 | lunch |
+    And the following "activities" exist:
+      | activity       | name    | course | kanonymity_min |
+      | academicsurvey | Lab day | CHE    | 1              |
+    And the following "mod_academicsurvey > versions" exist:
+      | survey  |
+      | Lab day |
+    And the following "mod_academicsurvey > responses" exist:
+      | survey  | user     | answers      |
+      | Lab day | student1 | {"q_nps": 9} |
+      | Lab day | student2 | {"q_nps": 9} |
+    When I am on the "Lab day" "academicsurvey activity" page logged in as "tutor1"
+    And I navigate to "Results" in current page administration
+    Then the "Group" select box should contain "Lab A & B"
+    And the "Group" select box should not contain "Lunch"
+    When I press "Export"
+    And I set the field "File" to "Table as text (CSV)"
+    Then the export of the survey should contain "Sam One"
+    And the export of the survey should not contain "Sam Two"

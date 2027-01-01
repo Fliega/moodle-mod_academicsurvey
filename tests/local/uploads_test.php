@@ -171,7 +171,8 @@ final class uploads_test extends survey_testcase {
         $this->assertSame(['0/lost.txt'], $this->files($survey, uploads::WAITING));
 
         $task = new delete_abandoned_uploads();
-        $this->expectOutputString("Deleted files: 0\nDeleted files: 1\n");
+        $folders = "Folders without their time: 0\n";
+        $this->expectOutputString("Deleted files: 0\n{$folders}Deleted files: 1\n$folders");
         $task->execute();
         $clock->bump(2 * DAYSECS + 1);
         $task->execute();

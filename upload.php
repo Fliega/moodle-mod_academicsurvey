@@ -32,8 +32,9 @@ define('AJAX_SCRIPT', true);
 require(__DIR__ . '/../../config.php');
 
 $survey = survey::from_cmid(required_param('id', PARAM_INT));
-require_login($survey->cm->get_course(), false, $survey->cm, false, true);
+// The key comes first: when the login has ended, the page then knows that this is the reason, and not a missing right.
 require_sesskey();
+require_login($survey->cm->get_course(), false, $survey->cm, false, true);
 
 $file = $_FILES['file'] ?? null;
 if (!is_array($file) || $file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {

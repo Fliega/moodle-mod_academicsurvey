@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {evaluate, type Answers} from '../src/engine/evaluate';
 import {createClient, readParams, type SurveyData} from '../src/runner/client';
 import {BrowserDrafts, DraftSaver, type DraftStatus} from '../src/runner/drafts';
+import {explain} from '../src/runner/errors';
 import {checkFile, describeFiles} from '../src/runner/files';
 import {toggle} from '../src/runner/inputs/types';
 import {describeError, describeSelection} from '../src/runner/messages';
@@ -84,6 +85,39 @@ describe('DraftSaver', () => {
         expect(statuses).toEqual(['saving', 'error', 'saving', 'saved']);
     });
 
+    it('says why, until it has worked', async() => {
+        const reasons: string[] = [];
+        const save = vi.fn(async() => {}).mockRejectedValueOnce(new Error('You are no longer logged in.'));
+        const saver = new DraftSaver(save, (_status, reason) => reasons.push(reason));
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(reasons).toEqual(['', 'You are no longer logged in.']);
+        await vi.advanceTimersByTimeAsync(6000);
+        expect(reasons.slice(2)).toEqual(['', '']);
+    });
+
+    it('waits longer after each error, and three seconds again after a success', async() => {
+        const times: number[] = [];
+        let isDown = true;
+        const saver = new DraftSaver(async() => {
+            times.push(Date.now() / 1000);
+            if (isDown) {
+                throw new Error('down');
+            }
+        }, () => {});
+        const start = Date.now() / 1000;
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(230000);
+        expect(times.map(time => time - start)).toEqual([3, 9, 21, 45, 93, 153, 213]);
+        isDown = false;
+        await saver.flush();
+        times.length = 0;
+        const later = Date.now() / 1000;
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(times.map(time => time - later)).toEqual([3]);
+    });
+
     it('saves nothing after it was stopped, and waits for a running request', async() => {
         const events: string[] = [];
         const saver = new DraftSaver(async() => {
@@ -100,6 +134,17 @@ describe('DraftSaver', () => {
         saver.resume();
         await vi.advanceTimersByTimeAsync(4000);
         expect(events).toEqual(['saved', 'stopped', 'saved']);
+    });
+});
+
+describe('errors', () => {
+    const failure = (errorcode: string, message: string) => Object.assign(new Error(message), {errorcode});
+
+    it('do not say that nothing was stored if nobody knows', () => {
+        expect(explain('Not submitted.', failure('errorsession', 'Log in.'))).toBe('Not submitted. Log in.');
+        expect(explain('Not submitted.', failure('errortimeout', 'No answer.'))).toBe('No answer.');
+        expect(explain('Not submitted.', failure('state:submitted', 'You have answered.'))).toBe('You have answered.');
+        expect(explain('Not submitted.', undefined)).toBe('Not submitted.');
     });
 });
 

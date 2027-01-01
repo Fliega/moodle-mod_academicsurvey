@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {createClient, type Call, type SurveyData, type Upload} from './runner/client';
+import {messageOf} from './runner/errors';
 import {Player} from './runner/Player';
 import {createTranslator, StringsContext, type Strings} from './strings';
 
@@ -32,7 +33,7 @@ export function App({strings, cmid, editing, userId, doneUrl, call, upload, onCo
         let isCurrent = true;
         client.load().then(
             loaded => isCurrent && setData(loaded),
-            (error: unknown) => isCurrent && setFailure(error instanceof Object && 'message' in error ? String(error.message) : ''),
+            (error: unknown) => isCurrent && setFailure(messageOf(error)),
         );
         return () => {
             isCurrent = false;

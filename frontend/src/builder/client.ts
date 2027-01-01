@@ -89,7 +89,3 @@ export function createBuilderClient(call: Call, upload: Upload, cmid: number): B
 export function isConflict(error: unknown): boolean {
     return error instanceof Object && 'errorcode' in error && error.errorcode === 'error:conflict';
 }
-
-export function messageOf(error: unknown): string {
-    return error instanceof Object && 'message' in error ? String(error.message) : '';
-}

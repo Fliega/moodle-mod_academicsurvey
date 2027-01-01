@@ -109,4 +109,43 @@ final class report_services_test extends survey_testcase {
             $this->assertSame('requireloginerror', $this->call($name, $args)['exception']->errorcode, $name);
         }
     }
+
+    /**
+     * A tutor can choose the own group, but no other one: not that of a colleague, not one for messages, not one of another course.
+     */
+    public function test_groups_of_others(): void {
+        $data = $this->getDataGenerator();
+        $this->separate_groups(true);
+        $survey = $this->create_survey(['kanonymity_min' => 1]);
+        $people = $this->submit_all($survey, [['q_nps' => 9], ['q_nps' => 9], ['q_nps' => 2, 'q_improve' => ['pacing']]]);
+        $tutor = $data->create_and_enrol($this->course, 'teacher');
+        $create = function (array $more, array $members) use ($data): int {
+            $group = $data->create_group($more + ['courseid' => $this->course->id]);
+            foreach ($members as $id) {
+                $data->create_group_member(['groupid' => $group->id, 'userid' => $id]);
+            }
+            return (int) $group->id;
+        };
+        $own = $create(['name' => 'Own'], [$tutor->id, $people[0]]);
+        $colleague = $create(['name' => 'Colleague'], [$people[2]]);
+        $chat = $create(['name' => 'Chat', 'participation' => 0], [$tutor->id, $people[1], $people[2]]);
+        $foreign = $create(['name' => 'Foreign', 'courseid' => $data->create_course()->id], []);
+
+        $this->setUser($tutor);
+        $cmid = ['cmid' => (int) $survey->cm->id];
+        $this->assertSame(1, $this->report('get_analytics', $cmid + ['filter' => ['group' => $own]])['responses']);
+        $menu = array_column($this->report('get_analytics', $cmid)['menus']['groups'], 'name');
+        $this->assertSame(['Own'], $menu);
+        foreach ([$colleague, $chat, $foreign] as $group) {
+            $calls = [
+                'get_analytics' => [],
+                'get_comments' => ['item' => 'q_why'],
+                'get_crosstab' => ['item' => 'q_nps', 'split' => 'q_improve'],
+            ];
+            foreach ($calls as $name => $more) {
+                $result = $this->call($name, $cmid + ['filter' => ['group' => $group]] + $more);
+                $this->assertSame('invalidparameter', $result['exception']->errorcode ?? null, "$name $group");
+            }
+        }
+    }
 }

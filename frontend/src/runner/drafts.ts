@@ -3,6 +3,7 @@
  */
 
 import type {Answers} from '../engine/evaluate';
+import {messageOf} from './errors';
 
 export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -18,9 +19,9 @@ export class DraftSaver {
 
     /**
      * @param save Saves the current answers.
-     * @param onStatus Is told what happens.
+     * @param onStatus Is told what happens, and why something went wrong.
      */
-    constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus) => void) {
+    constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus, reason: string) => void) {
     }
 
     /** Whether there are answers that are not saved, or that nobody knows yet whether they are. */
@@ -70,15 +71,15 @@ export class DraftSaver {
 
     private async run(): Promise<void> {
         this.hasChanges = false;
-        this.onStatus('saving');
+        this.onStatus('saving', '');
         try {
             await this.save();
             this.delay = DELAY;
-            this.onStatus('saved');
-        } catch {
+            this.onStatus('saved', '');
+        } catch (error) {
             this.hasChanges = true;
             this.delay = Math.min(this.delay * 2, LONGEST_DELAY);
-            this.onStatus('error');
+            this.onStatus('error', messageOf(error));
         }
         this.running = null;
         if (this.hasChanges) {

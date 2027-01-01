@@ -125,7 +125,8 @@ final class people {
         if (!$isseparate || has_capability('moodle/site:accessallgroups', $this->survey->context, $viewer)) {
             return null;
         }
-        $groups = groups_get_all_groups($this->survey->cm->course, $viewer, $this->survey->cm->groupingid);
+        // Groups that are only used for messages do not separate anybody.
+        $groups = groups_get_all_groups($this->survey->cm->course, $viewer, $this->survey->cm->groupingid, 'g.*', false, true);
         return $this->members(self::GROUP, array_keys($groups));
     }
 }

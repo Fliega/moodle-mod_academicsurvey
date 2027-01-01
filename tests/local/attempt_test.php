@@ -406,4 +406,94 @@ final class attempt_test extends survey_testcase {
             }
         }
     }
+
+    /**
+     * Nothing that an anonymous survey leaves behind leads from a person to the response: files, tasks, events and tables.
+     */
+    public function test_no_trace(): void {
+        global $DB;
+        $this->mock_clock_with_frozen(10 * DAYSECS + 50);
+        $definition = json_decode(file_get_contents(__DIR__ . '/../fixtures/types.json'), true);
+        $definition['settings']['sendReceipt'] = true;
+        $definition['actions'] = [[
+            'id' => 'm', 'type' => 'moodle_message', 'targetRole' => 'editingteacher', 'subject' => 'New', 'body' => 'Look',
+        ]];
+        $survey = $this->create_survey([
+            'anonymity_mode' => 'strict_anonymous', 'completion' => COMPLETION_TRACKING_AUTOMATIC, 'completionsubmit' => 1,
+            'grade' => 10,
+        ], false);
+        $this->generator->read_questions($survey->id(), 'types');
+        $this->generator->create_version($survey->id(), 'published', $definition);
+        $survey = survey::from_cmid((int) $survey->cm->id);
+        // The IDs of responses are far from all others, so they cannot appear by chance.
+        $DB->insert_record_raw('academicsurvey_responses', [
+            'id' => 7654321, 'academicsurveyid' => 0, 'version_id' => 0, 'status' => 'completed', 'answers_json' => '{}',
+        ], false, false, true);
+        $DB->get_manager()->reset_sequence('academicsurvey_responses');
+        $entry = $this->upload($survey, 0);
+        $sink = $this->redirectEvents();
+        $answers = ['q_rank' => ['labs', 'talks'], 'q_jobs' => [['place' => 'Library']], 'q_files' => [$entry]];
+        $this->assertSame([], $this->attempt($survey, 0, 'submit', [$this->answers($survey, $answers)]));
+        $events = $sink->get_events();
+        $sink->close();
+
+        $id = (string) $this->response($survey)->id;
+        $this->assertGreaterThan(7654321, (int) $id);
+        $this->assertNotEmpty($events);
+        foreach ($events as $event) {
+            $this->assertStringNotContainsString($id, json_encode($event->get_data()), $event->eventname);
+        }
+        $tasks = $DB->get_records('task_adhoc', ['component' => 'mod_academicsurvey']);
+        $this->assertCount(1, $tasks);
+        $this->assertSame(['cmid'], array_keys(json_decode(reset($tasks)->customdata, true)));
+        $files = $DB->get_records('files', ['component' => 'mod_academicsurvey', 'itemid' => $id]);
+        $this->assertNotEmpty($files);
+        foreach ($files as $file) {
+            $this->assertNull($file->userid);
+            $this->assertEquals([0, 0], [$file->timecreated % DAYSECS, $file->timemodified % DAYSECS], $file->filepath);
+        }
+        // Earlier versions kept the time of the folders. The daily task removes it.
+        $DB->set_field('files', 'timecreated', 5 * DAYSECS + 17, ['component' => 'mod_academicsurvey', 'filename' => '.']);
+        $this->assertGreaterThan(0, uploads::hide_old_times());
+        $this->assertSame(0, uploads::hide_old_times());
+        $times = $DB->get_fieldset_select('files', 'timecreated', "component = 'mod_academicsurvey' AND itemid = ?", [$id]);
+        $this->assertContains((string) (5 * DAYSECS), array_map('strval', $times));
+        $named = $this->create_survey_with_types();
+        $this->upload($named, 0);
+        $DB->set_field('files', 'timecreated', 5 * DAYSECS + 17, ['contextid' => $named->context->id, 'filename' => '.']);
+        $this->assertSame(0, uploads::hide_old_times());
+        $participant = $DB->get_record('academicsurvey_participants', ['academicsurveyid' => $survey->id()]);
+        $this->assertSame(['id', 'academicsurveyid', 'userid', 'submissions'], array_keys((array) $participant));
+    }
+
+    /**
+     * The survey closes, or somebody else takes the last place, while a person answers. What they have saved stays.
+     */
+    public function test_closed_while_answering(): void {
+        global $DB;
+        $clock = $this->mock_clock_with_frozen(5000);
+        $limit = ['key' => 'all', 'label' => 'All', 'target' => 1, 'action' => 'close_survey'];
+        $full = $this->create_automated_survey(['quotas' => [$limit]]);
+        $late = $this->create_automated_survey([], ['timeclose' => 5010]);
+        foreach ([$full, $late] as $survey) {
+            $this->attempt($survey, 0, 'save', [$this->answers($survey, ['q_group' => 'a', 'q_more' => 'p<0.05']), 'p2']);
+        }
+        $this->assertSame([], $this->attempt($full, 1, 'submit', [$this->answers($full, ['q_group' => 'b'])]));
+        $clock->bump(10);
+        foreach (['full' => $full, 'closed' => $late] as $state => $survey) {
+            foreach (['save' => ['p1'], 'submit' => []] as $method => $more) {
+                try {
+                    $this->attempt($survey, 0, $method, [$this->answers($survey, ['q_group' => 'b']), ...$more]);
+                    $this->fail("$state $method");
+                } catch (\moodle_exception $exception) {
+                    $this->assertSame("state:$state", $exception->errorcode);
+                }
+            }
+            $conditions = ['academicsurveyid' => $survey->id(), 'userid' => $this->students[0]->id];
+            $draft = $DB->get_record('academicsurvey_responses', $conditions, '*', MUST_EXIST);
+            $this->assertSame(responses::IN_PROGRESS, $draft->status);
+            $this->assertEquals(['q_group' => 'a', 'q_more' => 'p<0.05'], json_decode($draft->answers_json, true));
+            $this->assertSame(0, responses::submissions($survey->id(), (int) $this->students[0]->id));
+        }
+    }
 }

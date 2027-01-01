@@ -35,5 +35,6 @@ final class delete_abandoned_uploads extends \core\task\scheduled_task {
     #[\Override]
     public function execute(): void {
         mtrace('Deleted files: ' . uploads::delete_abandoned());
+        mtrace('Folders without their time: ' . uploads::hide_old_times());
     }
 }

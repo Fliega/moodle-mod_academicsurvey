@@ -39,7 +39,8 @@ $title = get_string('deploy:title', 'mod_academicsurvey', $template->title);
 pages::start_site('deploy.php', ['id' => $id], $title);
 
 $url = new moodle_url('/mod/academicsurvey/templates.php');
-$form = new deploy_form(null, ['template' => $template]);
+// Without the address, Moodle would come back to this page without its parameters when somebody had to log in again.
+$form = new deploy_form($PAGE->url->out(false), ['template' => $template]);
 if ($form->is_cancelled()) {
     redirect($url);
 }

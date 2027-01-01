@@ -1,5 +1,5 @@
 import {useEffect, useId, useState, type KeyboardEvent} from 'react';
-import {messageOf} from '../builder/client';
+import {messageOf} from '../runner/errors';
 import {SelectField} from '../builder/fields';
 import {useStrings} from '../strings';
 import type {Comment, Comments, Filter, Overview, ReportClient, Tag} from './client';

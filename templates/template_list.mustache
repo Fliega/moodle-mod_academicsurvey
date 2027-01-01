@@ -73,7 +73,7 @@
                         </ul>
                     </details>
                     {{#cmid}}
-                        <form method="post" action="{{config.wwwroot}}/mod/academicsurvey/surveytemplate.php">
+                        <form method="post" action="{{config.wwwroot}}/mod/academicsurvey/surveytemplate.php?id={{cmid}}">
                             <input type="hidden" name="id" value="{{cmid}}">
                             <input type="hidden" name="use" value="{{id}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">

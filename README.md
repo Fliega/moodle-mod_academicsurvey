@@ -69,14 +69,14 @@ for messages, reminders and templates. Removing the plugin deletes all surveys a
 
 <br>
 
-| What | How much (version 1.0.2) |
+| What | How much (version 1.0.3; the rows marked * were measured with 1.0.2) |
 |---|---|
-| Unit tests | 254 tests with 3,882 checks, Moodle 4.5 (PostgreSQL) and 5.3 (PostgreSQL, MariaDB) |
-| Browser tests | 16 scenarios with 429 steps in Chrome on Moodle 5.3, with accessibility checks |
-| Survey and editor on their own | 285 tests without a server |
-| Trial | 300 learners in five surveys with 1,196 responses |
-| Access | called as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
-| Failures | ended session, no network, no answer, and a server that takes 7 seconds for each answer |
+| Unit tests | 265 tests with 3,974 checks, on Moodle 4.5 and 5.3, each with PostgreSQL and MariaDB |
+| Browser tests | 22 scenarios with 586 steps in Chrome on Moodle 4.5 and 5.3, with accessibility checks |
+| Survey and editor on their own | 288 tests without a server, and 11 for the connection to Moodle |
+| Trial * | 300 learners in five surveys with 1,196 responses |
+| Access * | called as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
+| Failures * | ended session, no network, no answer, and a server that takes 7 seconds for each answer |
 
 Not tested: Firefox, Safari, a screen reader, MySQL, and a full lecture hall submitting at the same moment. The responses were test
 data on a test site. The [test plan](docs/TEST_PLAN.md) shows how to repeat it on yours.

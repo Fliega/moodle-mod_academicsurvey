@@ -4,6 +4,7 @@ import {evaluate, type Answers} from '../engine/evaluate';
 import {useStrings} from '../strings';
 import type {Client, Progress, SurveyData} from './client';
 import {BrowserDrafts, DraftSaver, type DraftKey, type DraftStatus} from './drafts';
+import {explain} from './errors';
 import type {UploadResult} from './inputs/types';
 import {readMode, writeMode} from './mode';
 import {QuestionCard, questionId} from './QuestionCard';
@@ -37,6 +38,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
     });
     const [stopwatch] = useState(() => new Stopwatch(start.duration));
     const [status, setStatus] = useState<DraftStatus>('idle');
+    const [reason, setReason] = useState('');
     // Questions that were there when the person wanted to go on. One that appears later is not wrong yet.
     const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
     const [rejected, setRejected] = useState<{[key: string]: AnswerError}>({});
@@ -67,7 +69,10 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
     const [saver] = useState(() => new DraftSaver(() => {
         const {pageId: id} = current.current;
         return browserDrafts ? browserDrafts.save({...progress(), pageId: id}) : client.saveDraft(progress(), id);
-    }, setStatus));
+    }, (now, why) => {
+        setStatus(now);
+        setReason(why);
+    }));
 
     useEffect(() => {
         const onVisibility = (): void => {
@@ -128,8 +133,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
                 result.entries.push(await client.upload(data.versionId, question, file));
             }
         } catch (error) {
-            const reason = error instanceof Object && 'message' in error ? String(error.message) : '';
-            result.failure = `${t('files_error')} ${reason}`.trimEnd();
+            result.failure = explain(t('files_error'), error);
         }
         setIsUploading(false);
         return result;
@@ -208,8 +212,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
                 setProblem(t('outdated'));
             }
         } catch (error) {
-            const reason = error instanceof Object && 'message' in error ? String(error.message) : '';
-            setProblem(`${t('submiterror')} ${reason}`);
+            setProblem(explain(t('submiterror'), error));
         }
         setIsSubmitting(false);
         saver.resume();
@@ -221,7 +224,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
         idle: drafts === 'browser' ? t('draft_browser') : '',
         saving: t('draft_saving'),
         saved: drafts === 'browser' ? t('draft_browser') : t('draft_saved'),
-        error: t('draft_error'),
+        error: `${t('draft_error')} ${reason}`.trim(),
     }[status];
 
     return (
