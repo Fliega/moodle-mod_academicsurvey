@@ -16,6 +16,8 @@ export class DraftSaver {
     private isStopped = false;
     private delay = DELAY;
     private hasChanges = false;
+    private isLoggedOut = false;
+    private isWaiting = false;
 
     /**
      * @param save Saves the current answers.
@@ -75,9 +77,11 @@ export class DraftSaver {
         try {
             await this.save();
             this.delay = DELAY;
+            this.isLoggedOut = false;
             this.onStatus('saved', '');
         } catch (error) {
             this.hasChanges = true;
+            this.isLoggedOut = (error as {errorcode?: string} | null)?.errorcode === 'errorsession';
             this.delay = Math.min(this.delay * 2, LONGEST_DELAY);
             this.onStatus('error', messageOf(error));
         }
@@ -89,7 +93,26 @@ export class DraftSaver {
 
     private schedule(): void {
         if (!this.isStopped && this.timer === null && !this.running) {
-            this.timer = setTimeout(() => void this.flush(), this.delay);
+            this.timer = setTimeout(() => this.retry(), this.delay);
+        }
+    }
+
+    /**
+     * Save after the delay. After the end of the login, a page in the background waits until the person comes back to it.
+     *
+     * A request with the old session while the person logs in again in another tab would make Moodle start an empty session,
+     * and its cookie would replace that of the new login.
+     */
+    private retry(): void {
+        this.timer = null;
+        if (!this.isLoggedOut || !document.hidden) {
+            void this.flush();
+        } else if (!this.isWaiting) {
+            this.isWaiting = true;
+            document.addEventListener('visibilitychange', () => {
+                this.isWaiting = false;
+                void this.flush();
+            }, {once: true});
         }
     }
 

@@ -12,6 +12,8 @@ Privacy and security fixes. Updating is recommended for every site.
 - Separate groups: a group that is only used for messages no longer shows a tutor the answers and names of its members.
 - When the login ends while somebody answers or edits questions, the page stays and says what to do. After a new login in another
   tab it goes on, for the same person only.
+- Saving in the background while somebody logged in again in another tab could end the new login at once. The page waits now until
+  the person is back.
 - A server that does not answer no longer blocks loading, submitting, publishing and the results. After a timeout the page no longer
   claims that nothing was submitted.
 - After a new login, the forms for templates, translations and downloads open again. Before, they ended with "A required parameter

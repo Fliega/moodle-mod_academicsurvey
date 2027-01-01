@@ -47,6 +47,39 @@ describe('DraftSaver', () => {
         expect(save).toHaveBeenCalledTimes(1);
     });
 
+    it('leaves the server alone after the login has ended, until the person is back at the page', async() => {
+        const tab = Object.assign(new EventTarget(), {hidden: false});
+        vi.stubGlobal('document', tab);
+        let isOut = true;
+        const save = vi.fn(async() => {
+            if (isOut) {
+                throw Object.assign(new Error('Log in again'), {errorcode: 'errorsession'});
+            }
+        });
+        const saver = new DraftSaver(save, () => {});
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        tab.hidden = true;
+        await vi.advanceTimersByTimeAsync(600000);
+        expect(save).toHaveBeenCalledTimes(1);
+        isOut = false;
+        tab.hidden = false;
+        tab.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(save).toHaveBeenCalledTimes(2);
+        expect(saver.isDirty).toBe(false);
+        vi.unstubAllGlobals();
+    });
+
+    it('goes on trying in the background when only the connection is lost', async() => {
+        vi.stubGlobal('document', Object.assign(new EventTarget(), {hidden: true}));
+        const save = vi.fn(async() => Promise.reject(Object.assign(new Error('Offline'), {errorcode: 'errorconnection'})));
+        new DraftSaver(save, () => {}).changed();
+        await vi.advanceTimersByTimeAsync(60000);
+        expect(save.mock.calls.length).toBeGreaterThan(3);
+        vi.unstubAllGlobals();
+    });
+
     it('saves changes that arrive during a request afterwards, never at the same time', async() => {
         let active = 0;
         let most = 0;
