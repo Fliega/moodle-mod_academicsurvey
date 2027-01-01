@@ -24,7 +24,7 @@ require_once($CFG->libdir . '/pdflib.php');
  * Pages of a summary: headings, paragraphs, tables with bars and images. All texts are plain texts.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

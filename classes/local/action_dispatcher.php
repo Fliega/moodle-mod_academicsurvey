@@ -28,7 +28,7 @@ use mod_academicsurvey\task\run_action;
  * lead from the log to the answers. There, responses wait for a daily digest that only says how many of them fit.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

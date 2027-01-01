@@ -19,7 +19,7 @@
  * The app is built from frontend/ into dist/ and is not an AMD module, so it is loaded as a plain script.
  *
  * @module     mod_academicsurvey/boot
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -23,7 +23,7 @@ use mod_academicsurvey\local\survey;
  * Confirms to a person that they have submitted a survey. It says nothing about the answers.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

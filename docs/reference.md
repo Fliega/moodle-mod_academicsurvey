@@ -54,7 +54,7 @@
 | Moodle | 4.5 LTS to 5.3 LTS |
 | PHP | 8.2 or later, also on Moodle 4.5 |
 | Databases | PostgreSQL and MariaDB (tested) |
-| Release | 1.0.3 (stable) |
+| Release | 1.0.4 (stable) |
 | Dependencies | No other plugins. React, Tailwind CSS and dnd kit are included, see `thirdpartylibs.xml`. |
 
 ## Installation

@@ -28,7 +28,7 @@ use mod_academicsurvey\local\survey;
  * the server has made. Several properties together would lead to small groups that no single report shows.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -22,7 +22,7 @@ use mod_academicsurvey\local\reminder_manager;
  * Finds surveys that close soon and people who have not answered them.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -24,7 +24,7 @@ use mod_academicsurvey\task\send_reminder;
  * Everybody gets one reminder. Moving the end of the survey starts it again.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
