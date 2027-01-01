@@ -10,15 +10,15 @@ Feature: Use surveys across courses, languages and time
       | Biology  | BIO       |
       | Physics  | PHY       |
     And the following "users" exist:
-      | username         | firstname | lastname |
-      | mary.brindlewood | Mary      | Manager  |
-      | teacher1         | Terry     | Teacher  |
-      | student1         | Sam       | One      |
-      | student2         | Sam       | Two      |
-      | student3         | Sam       | Three    |
+      | username        | firstname | lastname |
+      | marybrindlewood | Mary      | Manager  |
+      | teacher1        | Terry     | Teacher  |
+      | student1        | Sam       | One      |
+      | student2        | Sam       | Two      |
+      | student3        | Sam       | Three    |
     And the following "system role assigns" exist:
-      | user             | role    | contextlevel |
-      | mary.brindlewood | manager | System       |
+      | user            | role    | contextlevel |
+      | marybrindlewood | manager | System       |
     And the following "course enrolments" exist:
       | user     | course | role           |
       | teacher1 | BIO    | editingteacher |
@@ -39,7 +39,7 @@ Feature: Use surveys across courses, languages and time
     And the following "mod_academicsurvey > versions" exist:
       | survey   |
       | Original |
-    When I am on the "Original" "academicsurvey activity" page logged in as "mary.brindlewood"
+    When I am on the "Original" "academicsurvey activity" page logged in as "marybrindlewood"
     And I navigate to "Templates" in current page administration
     Then I should see "Questions are already published, so this survey can no longer start from a template."
     When I set the field "Title" to "End of term"
@@ -139,7 +139,7 @@ Feature: Use surveys across courses, languages and time
     And the following "mod_academicsurvey > versions" exist:
       | survey   |
       | Original |
-    And I am on the "Original" "academicsurvey activity" page logged in as "mary.brindlewood"
+    And I am on the "Original" "academicsurvey activity" page logged in as "marybrindlewood"
     And I navigate to "Templates" in current page administration
     And I set the field "Title" to "Labs with p<0.05"
     And I press "Make template"
@@ -149,8 +149,8 @@ Feature: Use surveys across courses, languages and time
     And I log out
     And I switch to the main window
     When I press "<button>"
-    And I set the field "Username" to "mary.brindlewood"
-    And I set the field "Password" to "mary.brindlewood"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
     And I press "Log in"
     Then the field "<field>" matches value "Labs with p<0.05"
     And I press "Cancel"
@@ -173,15 +173,15 @@ Feature: Use surveys across courses, languages and time
     And the following "mod_academicsurvey > responses" exist:
       | survey   | user     | answers       |
       | Original | student1 | {"q_nps": 10} |
-    And I am on the "Original" "academicsurvey activity" page logged in as "mary.brindlewood"
+    And I am on the "Original" "academicsurvey activity" page logged in as "marybrindlewood"
     And I navigate to "Templates" in current page administration
     And I set the field "Title" to "Too late"
     And I open a tab named "Second" on the "Homepage" page
     And I log out
     And I switch to the main window
     When I press "Make template"
-    And I set the field "Username" to "mary.brindlewood"
-    And I set the field "Password" to "mary.brindlewood"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
     And I press "Log in"
     Then the field "Title" matches value "Original"
     And I navigate to "Translations" in current page administration
@@ -192,8 +192,8 @@ Feature: Use surveys across courses, languages and time
     And I log out
     And I switch to the main window
     And I press "Save changes"
-    And I set the field "Username" to "mary.brindlewood"
-    And I set the field "Password" to "mary.brindlewood"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
     And I press "Log in"
     And the field "Course Feedback" does not match value "Too late"
     And I navigate to "Results" in current page administration
@@ -203,8 +203,8 @@ Feature: Use surveys across courses, languages and time
     And I log out
     And I switch to the main window
     And I press "Download"
-    And I set the field "Username" to "mary.brindlewood"
-    And I set the field "Password" to "mary.brindlewood"
+    And I set the field "Username" to "marybrindlewood"
+    And I set the field "Password" to "marybrindlewood"
     And I press "Log in"
     And I should see "Results"
     And the "Export" "button" should be enabled
