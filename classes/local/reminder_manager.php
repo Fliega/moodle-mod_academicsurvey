@@ -93,6 +93,11 @@ final class reminder_manager {
         if ($survey->state_for($userid) !== survey_state::READY || responses::submissions($survey->id(), $userid) > 0) {
             return;
         }
+        // Since the task was made, the survey can have been hidden, or the person can have left the course.
+        $cm = get_fast_modinfo($survey->cm->get_course(), $userid)->get_cm($survey->cm->id);
+        if (!$cm->uservisible || !is_enrolled($survey->context, $userid, '', true)) {
+            return;
+        }
         notifier::send($survey, 'reminder', $user, static function () use ($survey, $user): array {
             $end = userdate((int) $survey->record->timeclose, '', \core_date::get_user_timezone($user));
             $a = notifier::names($survey) + ['end' => $end];

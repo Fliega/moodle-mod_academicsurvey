@@ -4,7 +4,8 @@ import {format, own, type Value} from '../engine/values';
 import type {Client, SurveyData} from '../runner/client';
 import {Player} from '../runner/Player';
 import type {Question} from '../types/schema';
-import {messageOf, type BuilderClient} from './client';
+import {messageOf} from '../runner/errors';
+import type {BuilderClient} from './client';
 import {useBuilder, useTexts} from './context';
 import {SelectField, TextField} from './fields';
 

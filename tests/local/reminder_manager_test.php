@@ -115,4 +115,32 @@ final class reminder_manager_test extends survey_testcase {
         $survey = $this->create_survey(['availability' => json_encode($condition)]);
         $this->assertEquals([$this->students[2]->id], reminder_manager::recipients($survey));
     }
+
+    /**
+     * Between the search and the message, the survey is hidden or somebody leaves the course.
+     */
+    public function test_changed_in_time(): void {
+        global $DB;
+        $survey = $this->create_survey(['timeclose' => time() + HOURSECS, 'remindbefore' => DAYSECS]);
+        $this->assertSame(3, reminder_manager::queue_due());
+        $suspended = ['status' => ENROL_USER_SUSPENDED];
+        $enrolment = $DB->get_field_sql(
+            'SELECT ue.id FROM {user_enrolments} ue JOIN {enrol} e ON e.id = ue.enrolid WHERE ue.userid = ? AND e.courseid = ?',
+            [$this->students[0]->id, $this->course->id]
+        );
+        $DB->update_record('user_enrolments', ['id' => $enrolment] + $suspended);
+        $sink = $this->redirectMessages();
+        $this->runAdhocTasks();
+        $this->assertEqualsCanonicalizing(
+            [$this->students[1]->id, $this->students[2]->id],
+            array_column($sink->get_messages(), 'useridto')
+        );
+
+        $sink->clear();
+        $DB->set_field('academicsurvey', 'timereminded', 0, ['id' => $survey->id()]);
+        $this->assertSame(2, reminder_manager::queue_due());
+        set_coursemodule_visible($survey->cm->id, 0);
+        $this->runAdhocTasks();
+        $this->assertSame([], $sink->get_messages());
+    }
 }

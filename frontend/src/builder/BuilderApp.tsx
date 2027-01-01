@@ -1,8 +1,9 @@
 import {useEffect, useState} from 'react';
 import type {Call, Upload} from '../runner/client';
+import {messageOf} from '../runner/errors';
 import {createTranslator, StringsContext, type Strings} from '../strings';
 import {Builder} from './Builder';
-import {createBuilderClient, messageOf, type BuilderData} from './client';
+import {createBuilderClient, type BuilderData} from './client';
 
 export interface BuilderAppProps {
     strings: Strings;

@@ -22,3 +22,4 @@ docs/images/ export-ignore
 /docs/MOODLE_DIRECTORY.md export-ignore
 /docs/TEST_PLAN.md export-ignore
 /tests/fixtures/real_course.php export-ignore
+/tests/js/ export-ignore

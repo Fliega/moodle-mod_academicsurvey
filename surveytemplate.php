@@ -51,7 +51,9 @@ if ($use) {
 $hasquestions = (bool) (new builder($survey))->version();
 $form = null;
 if ($canmanage && $hasquestions) {
-    $form = new template_form(null, ['cancel' => false, 'submit' => get_string('template:save', 'mod_academicsurvey')]);
+    // Without the address, Moodle would come back to this page without its parameters when somebody had to log in again.
+    $options = ['cancel' => false, 'submit' => get_string('template:save', 'mod_academicsurvey')];
+    $form = new template_form($PAGE->url->out(false), $options);
     $form->set_data(['id' => $survey->cm->id, 'title' => $survey->record->name]);
     $data = $form->get_data();
     if ($data) {

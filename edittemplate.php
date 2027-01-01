@@ -38,7 +38,8 @@ pages::start_site('edittemplate.php', ['id' => $id], $title);
 
 $url = new moodle_url('/mod/academicsurvey/templates.php');
 $frozen = !$template->is_locked && template_bank::is_used($template);
-$form = new template_form(null, ['frozen' => $frozen]);
+// Without the address, Moodle would come back to this page without its parameters when somebody had to log in again.
+$form = new template_form($PAGE->url->out(false), ['frozen' => $frozen]);
 $form->set_data($template);
 if ($form->is_cancelled()) {
     redirect($url);

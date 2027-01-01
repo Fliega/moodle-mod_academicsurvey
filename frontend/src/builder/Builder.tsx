@@ -1,8 +1,9 @@
 import {closestCenter, DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent} from '@dnd-kit/core';
 import {useEffect, useMemo, useRef, useState, type CSSProperties} from 'react';
 import {DraftSaver, type DraftStatus} from '../runner/drafts';
+import {explain} from '../runner/errors';
 import type {Survey} from '../types/schema';
-import {isConflict, messageOf, type BuilderClient, type BuilderData, type SaveResult} from './client';
+import {isConflict, type BuilderClient, type BuilderData, type SaveResult} from './client';
 import {BuilderContext, elementId, useTexts, type BuilderContextValue} from './context';
 import {addPage, moveQuestion, partsOf, questionsOf, type Used} from './edit';
 import {IconButton} from './fields';
@@ -38,6 +39,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
     const [history, setHistory] = useState<History>(() => startHistory(initial.survey));
     const [problems, setProblems] = useState(() => placeProblems(initial.problems, initial.survey));
     const [status, setStatus] = useState<DraftStatus>('idle');
+    const [reason, setReason] = useState('');
     const [isBlocked, setIsBlocked] = useState(false);
     const [outcome, setOutcome] = useState<Outcome>({type: 'none'});
     const message = useRef<HTMLDivElement>(null);
@@ -83,7 +85,10 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
     };
     const [saver] = useState(() => new DraftSaver(async() => {
         await save(false);
-    }, setStatus));
+    }, (now, why) => {
+        setStatus(now);
+        setReason(why);
+    }));
     const hasConflict = outcome.type === 'conflict';
     useEffect(() => {
         if (hasConflict) {
@@ -137,8 +142,8 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
             isSending.current = false;
             saver.changed();
             if (!isConflict(error)) {
-                setOutcome({type: 'error', reason: messageOf(error)});
-                saver.resume();
+                setOutcome({type: 'error', reason: explain(t('publisherror'), error)});
+                saver.resume(error);
             }
         }
         setIsPublishing(false);
@@ -164,7 +169,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
     const isChanged = data.haschanges || history.past.length > 0 && survey !== initial.survey && status !== 'idle';
     const question = questionsOf(survey).find(({key}) => key === selected);
     const statusText = isBlocked ? t('blocked') : {
-        idle: '', saving: t('saving'), saved: t('saved'), error: hasConflict ? '' : t('saveerror'),
+        idle: '', saving: t('saving'), saved: t('saved'), error: hasConflict ? '' : `${t('saveerror')} ${reason}`.trim(),
     }[status];
     const placeName = (key: string | null, page: string | null): string => key
         ? t('questionnumber', questionsOf(survey).findIndex(other => other.key === key) + 1)
@@ -214,7 +219,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
                             }}>{t('reload')}</button>
                         </div>
                     )}
-                    {outcome.type === 'error' && <p className="alert alert-danger">{t('publisherror')} {outcome.reason}</p>}
+                    {outcome.type === 'error' && <p className="alert alert-danger">{outcome.reason}</p>}
                     {outcome.type === 'problems' && problems.length > 0 && (
                         <div className="alert alert-warning">
                             <p>{t('problems')}</p>

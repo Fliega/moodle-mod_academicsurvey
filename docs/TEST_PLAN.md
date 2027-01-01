@@ -47,6 +47,7 @@ From the folder of Moodle:
 | --- | --- | --- |
 | Unit tests | `vendor/bin/phpunit --testsuite mod_academicsurvey_testsuite` | OK, no failures |
 | One unit test | `vendor/bin/phpunit --filter test_letters_in_summary mod/academicsurvey/tests/local/export_builder_test.php` | OK |
+| JavaScript in `amd/src` | `node --test 'tests/js/*.test.mjs'` in the folder of the plugin, Node.js 22.15 or later | `fail 0` |
 | Browser | `php admin/tool/behat/cli/run.php --tags=@mod_academicsurvey` | all scenarios passed |
 | One scenario | add `--name="Translate a survey"` | 1 scenario passed |
 
@@ -139,12 +140,18 @@ About 15 minutes.
 
 - [ ] TP-70 Switch the network off while answering. The page says that the answers could not be saved, and saves them when the
   network is back.
-- [ ] TP-71 Log out in a second tab and write on. The browser asks before the login page opens; choose to stay and copy the text.
+- [ ] TP-71 Log out in a second tab, write on and click *Submit*. The page stays and says that you are no longer logged in. Log in
+  again in the second tab, go back and submit: everything is stored.
 - [ ] TP-72 Let the request for a draft hang, for example with a breakpoint in `save_draft`, and submit. The survey is submitted after
   30 seconds at most.
 - [ ] TP-73 With 7 seconds for each answer of the server, click *Submit* twice: one complete response.
 - [ ] TP-74 Two teachers edit the same questions. The second one to save is told, and nothing is overwritten.
 - [ ] TP-75 Close the tab while *Publish* is running. The browser asks.
+- [ ] TP-85 Open each form (template, its courses, translation, download of the results), log out in a second tab, send the form and
+  log in. The same form is open again, without an error.
+- [ ] TP-87 Hide the survey, or fill it up to its limit, while somebody answers: a clear message when submitting.
+- [ ] TP-88 Answer the same survey in two tabs and submit both: one response, and the second tab says why.
+- [ ] TP-89 Log out in a second tab and log in as somebody else. The first tab sends nothing in the name of the second person.
 
 ## Backup, reset and privacy
 
@@ -155,6 +162,10 @@ About 15 minutes.
 - [ ] TP-83 Export the data of `survN1`: the own answers with names and pseudonyms, nothing of others, nothing of the anonymous
   surveys except that they were answered.
 - [ ] TP-84 Delete the data of `survN1`. The number of responses goes down by one in the surveys with names and pseudonyms.
+- [ ] TP-86 Put a tutor and a learner of another group into a group without participation. The tutor does not see the answers of the
+  learner, neither in the results nor in the download.
+- [ ] TP-90 Submit a file in a survey without names. In the table `files`, all times of this response are the start of the day.
+- [ ] TP-91 Call a template "p<0.05 & more". The title is complete in the list and in the form.
 
 ## Real test
 

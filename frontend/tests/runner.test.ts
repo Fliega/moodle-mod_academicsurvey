@@ -4,6 +4,7 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {evaluate, type Answers} from '../src/engine/evaluate';
 import {createClient, readParams, type SurveyData} from '../src/runner/client';
 import {BrowserDrafts, DraftSaver, type DraftStatus} from '../src/runner/drafts';
+import {explain} from '../src/runner/errors';
 import {checkFile, describeFiles} from '../src/runner/files';
 import {toggle} from '../src/runner/inputs/types';
 import {describeError, describeSelection} from '../src/runner/messages';
@@ -46,6 +47,58 @@ describe('DraftSaver', () => {
         expect(save).toHaveBeenCalledTimes(1);
     });
 
+    it('leaves the server alone after the login has ended, until the person is back at the page', async() => {
+        const tab = Object.assign(new EventTarget(), {hidden: false});
+        vi.stubGlobal('document', tab);
+        let isOut = true;
+        const save = vi.fn(async() => {
+            if (isOut) {
+                throw Object.assign(new Error('Log in again'), {errorcode: 'errorsession'});
+            }
+        });
+        const saver = new DraftSaver(save, () => {});
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        tab.hidden = true;
+        await vi.advanceTimersByTimeAsync(600000);
+        expect(save).toHaveBeenCalledTimes(1);
+        isOut = false;
+        tab.hidden = false;
+        tab.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(save).toHaveBeenCalledTimes(2);
+        expect(saver.isDirty).toBe(false);
+        vi.unstubAllGlobals();
+    });
+
+    it('sends nothing when the person leaves a page whose submission met an ended login', async() => {
+        const tab = Object.assign(new EventTarget(), {hidden: false});
+        vi.stubGlobal('document', tab);
+        const save = vi.fn(async() => {});
+        const saver = new DraftSaver(save, () => {});
+        saver.changed();
+        await saver.stop();
+        saver.resume(Object.assign(new Error('Log in again'), {errorcode: 'errorsession'}));
+        tab.hidden = true;
+        void saver.flush();
+        await vi.advanceTimersByTimeAsync(600000);
+        expect(save).toHaveBeenCalledTimes(0);
+        tab.hidden = false;
+        tab.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(save).toHaveBeenCalledTimes(1);
+        vi.unstubAllGlobals();
+    });
+
+    it('goes on trying in the background when only the connection is lost', async() => {
+        vi.stubGlobal('document', Object.assign(new EventTarget(), {hidden: true}));
+        const save = vi.fn(async() => Promise.reject(Object.assign(new Error('Offline'), {errorcode: 'errorconnection'})));
+        new DraftSaver(save, () => {}).changed();
+        await vi.advanceTimersByTimeAsync(60000);
+        expect(save.mock.calls.length).toBeGreaterThan(3);
+        vi.unstubAllGlobals();
+    });
+
     it('saves changes that arrive during a request afterwards, never at the same time', async() => {
         let active = 0;
         let most = 0;
@@ -84,6 +137,39 @@ describe('DraftSaver', () => {
         expect(statuses).toEqual(['saving', 'error', 'saving', 'saved']);
     });
 
+    it('says why, until it has worked', async() => {
+        const reasons: string[] = [];
+        const save = vi.fn(async() => {}).mockRejectedValueOnce(new Error('You are no longer logged in.'));
+        const saver = new DraftSaver(save, (_status, reason) => reasons.push(reason));
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(reasons).toEqual(['', 'You are no longer logged in.']);
+        await vi.advanceTimersByTimeAsync(6000);
+        expect(reasons.slice(2)).toEqual(['', '']);
+    });
+
+    it('waits longer after each error, and three seconds again after a success', async() => {
+        const times: number[] = [];
+        let isDown = true;
+        const saver = new DraftSaver(async() => {
+            times.push(Date.now() / 1000);
+            if (isDown) {
+                throw new Error('down');
+            }
+        }, () => {});
+        const start = Date.now() / 1000;
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(230000);
+        expect(times.map(time => time - start)).toEqual([3, 9, 21, 45, 93, 153, 213]);
+        isDown = false;
+        await saver.flush();
+        times.length = 0;
+        const later = Date.now() / 1000;
+        saver.changed();
+        await vi.advanceTimersByTimeAsync(3000);
+        expect(times.map(time => time - later)).toEqual([3]);
+    });
+
     it('saves nothing after it was stopped, and waits for a running request', async() => {
         const events: string[] = [];
         const saver = new DraftSaver(async() => {
@@ -100,6 +186,17 @@ describe('DraftSaver', () => {
         saver.resume();
         await vi.advanceTimersByTimeAsync(4000);
         expect(events).toEqual(['saved', 'stopped', 'saved']);
+    });
+});
+
+describe('errors', () => {
+    const failure = (errorcode: string, message: string) => Object.assign(new Error(message), {errorcode});
+
+    it('do not say that nothing was stored if nobody knows', () => {
+        expect(explain('Not submitted.', failure('errorsession', 'Log in.'))).toBe('Not submitted. Log in.');
+        expect(explain('Not submitted.', failure('errortimeout', 'No answer.'))).toBe('No answer.');
+        expect(explain('Not submitted.', failure('state:submitted', 'You have answered.'))).toBe('You have answered.');
+        expect(explain('Not submitted.', undefined)).toBe('Not submitted.');
     });
 });
 

@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {messageOf} from '../builder/client';
+import {messageOf} from '../runner/errors';
 
 export interface Loaded<T> {
     /** What was loaded last. It stays while something new is loading. */

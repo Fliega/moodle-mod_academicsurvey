@@ -81,7 +81,11 @@ final class persona {
         $course = $survey->cm->get_course();
         $seesall = groups_get_course_groupmode($course) != SEPARATEGROUPS
             || has_capability('moodle/site:accessallgroups', $survey->context);
-        $names = array_column(groups_get_all_groups($course->id, $seesall ? 0 : $USER->id), 'name', 'id');
+        // Groups that are only used for messages do not separate anybody.
+        $groups = $seesall
+            ? groups_get_all_groups($course->id)
+            : groups_get_all_groups($course->id, $USER->id, 0, 'g.*', false, true);
+        $names = array_column($groups, 'name', 'id');
         $options = ['context' => $survey->context, 'escape' => false];
         return array_map(static fn(string $name): string => format_string($name, true, $options), $names);
     }

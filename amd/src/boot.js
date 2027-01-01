@@ -24,16 +24,25 @@
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {call} from 'core/ajax';
 import Notification from 'core/notification';
 import Pending from 'core/pending';
 import {getStrings} from 'core/str';
 import {notifyFilterContentUpdated} from 'core_filters/events';
+import {call, post, prepare} from 'mod_academicsurvey/request';
 
 const COMPONENT = 'mod_academicsurvey';
 
-// Milliseconds after which a request counts as failed. Submitting waits for the last draft, so a draft must not hang forever.
-const TIMEOUTS = {'save_draft': 30000};
+// Milliseconds after which a request counts as failed. Submitting waits for the last draft, so a draft is given up first. What
+// changes a lot or reads all answers of a large survey, and a file on a slow line, may take longer.
+const TIMEOUTS = {
+    'save_draft': 30000,
+    'submit_response': 90000,
+    'save_version': 90000,
+    'get_analytics': 180000,
+    'get_crosstab': 180000,
+    'get_comments': 180000,
+    upload: 600000,
+};
 
 // Names of the language strings the app uses, without the prefix "player:".
 const STRINGS = [
@@ -142,15 +151,8 @@ const loadStrings = async(keys) => {
  * @returns {Promise<String>} Name under which the server keeps the file.
  */
 const upload = async(cmid, fields, file) => {
-    const body = new FormData();
-    Object.entries({...fields, id: cmid, sesskey: M.cfg.sesskey}).forEach(([name, value]) => body.append(name, value));
-    body.append('file', file);
-    const response = await fetch(`${M.cfg.wwwroot}/mod/academicsurvey/upload.php`, {method: 'POST', body});
-    const result = await response.json();
-    if (result.error) {
-        throw new Error(result.error);
-    }
-    return result.name;
+    const url = `${M.cfg.wwwroot}/mod/academicsurvey/upload.php`;
+    return (await post(url, {...fields, id: cmid, file}, TIMEOUTS.upload)).name;
 };
 
 /**
@@ -167,15 +169,13 @@ const start = async(url, name, getOptions) => {
     }
     const pending = new Pending('mod_academicsurvey/boot');
     try {
-        const [strings] = await Promise.all([loadStrings(APPS[name]), loadScript(url)]);
+        const [strings] = await Promise.all([loadStrings(APPS[name]), loadScript(url), prepare()]);
         const cmid = Number(element.dataset.academicsurveyCmid);
         window[name].mount(element, {
             strings,
             cmid,
             // The app shows errors itself, next to the content.
-            call: (service, args) => Promise.resolve(
-                call([{methodname: `${COMPONENT}_${service}`, args}], true, true, false, TIMEOUTS[service] ?? 0)[0]
-            ),
+            call: (service, args) => call(`${COMPONENT}_${service}`, args, TIMEOUTS[service]),
             upload: (fields, file) => upload(cmid, fields, file),
             onContent: node => notifyFilterContentUpdated([node]),
             ...getOptions(element, `${M.cfg.wwwroot}/mod/academicsurvey/view.php?id=${cmid}`),
@@ -215,7 +215,8 @@ export const build = url => start(url, 'AcademicSurveyBuilder', (element, viewUr
  * @param {String} url Address of the script.
  * @returns {Promise}
  */
-export const report = url => start(url, 'AcademicSurveyReport', () => ({
-    exportUrl: `${M.cfg.wwwroot}/mod/academicsurvey/export.php`,
+export const report = url => start(url, 'AcademicSurveyReport', element => ({
+    // With the survey in it, because only the address is left after a new login.
+    exportUrl: `${M.cfg.wwwroot}/mod/academicsurvey/export.php?id=${element.dataset.academicsurveyCmid}`,
     sesskey: M.cfg.sesskey,
 }));

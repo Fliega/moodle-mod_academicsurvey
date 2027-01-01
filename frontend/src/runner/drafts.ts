@@ -3,11 +3,14 @@
  */
 
 import type {Answers} from '../engine/evaluate';
+import {messageOf} from './errors';
 
 export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 const DELAY = 3000;
 const LONGEST_DELAY = 60000;
+
+const hasNoLogin = (error: unknown): boolean => (error as {errorcode?: string} | null)?.errorcode === 'errorsession';
 
 export class DraftSaver {
     private timer: ReturnType<typeof setTimeout> | null = null;
@@ -15,12 +18,14 @@ export class DraftSaver {
     private isStopped = false;
     private delay = DELAY;
     private hasChanges = false;
+    private isLoggedOut = false;
+    private isWaiting = false;
 
     /**
      * @param save Saves the current answers.
-     * @param onStatus Is told what happens.
+     * @param onStatus Is told what happens, and why something went wrong.
      */
-    constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus) => void) {
+    constructor(private readonly save: () => Promise<void> | void, private readonly onStatus: (status: DraftStatus, reason: string) => void) {
     }
 
     /** Whether there are answers that are not saved, or that nobody knows yet whether they are. */
@@ -44,6 +49,10 @@ export class DraftSaver {
             return;
         }
         this.cancel();
+        if (this.isLoggedOut && document.hidden) {
+            this.wait();
+            return;
+        }
         this.running = this.run();
         await this.running;
     }
@@ -55,9 +64,14 @@ export class DraftSaver {
         await this.running;
     }
 
-    /** Continue after stop(). */
-    resume(): void {
+    /**
+     * Continue after stop().
+     *
+     * @param error What went wrong with the request that saving was stopped for, if anything.
+     */
+    resume(error: unknown = null): void {
         this.isStopped = false;
+        this.isLoggedOut = hasNoLogin(error);
         if (this.hasChanges) {
             this.schedule();
         }
@@ -70,15 +84,17 @@ export class DraftSaver {
 
     private async run(): Promise<void> {
         this.hasChanges = false;
-        this.onStatus('saving');
+        this.onStatus('saving', '');
         try {
             await this.save();
             this.delay = DELAY;
-            this.onStatus('saved');
-        } catch {
+            this.isLoggedOut = false;
+            this.onStatus('saved', '');
+        } catch (error) {
             this.hasChanges = true;
+            this.isLoggedOut = hasNoLogin(error);
             this.delay = Math.min(this.delay * 2, LONGEST_DELAY);
-            this.onStatus('error');
+            this.onStatus('error', messageOf(error));
         }
         this.running = null;
         if (this.hasChanges) {
@@ -89,6 +105,22 @@ export class DraftSaver {
     private schedule(): void {
         if (!this.isStopped && this.timer === null && !this.running) {
             this.timer = setTimeout(() => void this.flush(), this.delay);
+        }
+    }
+
+    /**
+     * After the end of the login, a page in the background saves nothing until the person comes back to it.
+     *
+     * A request with the old session while the person logs in again in another tab would make Moodle start an empty session,
+     * and its cookie would replace that of the new login.
+     */
+    private wait(): void {
+        if (!this.isWaiting) {
+            this.isWaiting = true;
+            document.addEventListener('visibilitychange', () => {
+                this.isWaiting = false;
+                void this.flush();
+            }, {once: true});
         }
     }
 

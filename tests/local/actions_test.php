@@ -168,6 +168,13 @@ final class actions_test extends survey_testcase {
         $data->create_group_member(['groupid' => $group->id, 'userid' => $tutor->id]);
         $data->create_group_member(['groupid' => $group->id, 'userid' => $respondent]);
         $this->assertEquals([$tutor->id], $ids('teacher', $respondent));
+
+        // Being in the same group for messages is not enough.
+        $other = $data->create_and_enrol($this->course, 'teacher');
+        $chat = $data->create_group(['courseid' => $this->course->id, 'participation' => 0]);
+        $data->create_group_member(['groupid' => $chat->id, 'userid' => $other->id]);
+        $data->create_group_member(['groupid' => $chat->id, 'userid' => $respondent]);
+        $this->assertEquals([$tutor->id], $ids('teacher', $respondent));
     }
 
     /**

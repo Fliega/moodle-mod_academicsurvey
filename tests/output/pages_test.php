@@ -230,4 +230,22 @@ final class pages_test extends survey_testcase {
         $this->assertStringContainsString('My survey', $PAGE->title);
         $this->assertSame('A & B', pages::plain('A & B'));
     }
+
+    /**
+     * After a new login, people come back to the form with its address, and titles keep signs that HTML uses.
+     */
+    public function test_template_form_input(): void {
+        global $PAGE;
+        $address = 'https://example.com/mod/academicsurvey/edittemplate.php?id=7';
+        template_form::mock_submit(['id' => 7, 'title' => 'Labs with p<0.05', 'category' => 'A & B <30', 'is_locked' => 0]);
+        $form = new template_form($address);
+        $data = $form->get_data();
+        $this->assertSame(['Labs with p<0.05', 'A & B <30'], [$data->title, $data->category]);
+        $this->assertStringContainsString('action="' . s($address) . '"', $form->render());
+        $template = ['id' => 7, 'title' => '<img src=x onerror=alert(1)> p<0.05', 'questioncount' => 1, 'surveys' => 0];
+        $list = ['categories' => [['name' => $data->category, 'templates' => [$template + ['questions' => ['A']]]]]];
+        $html = $PAGE->get_renderer('core')->render_from_template('mod_academicsurvey/template_list', $list);
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringContainsString('p&lt;0.05', $html);
+    }
 }

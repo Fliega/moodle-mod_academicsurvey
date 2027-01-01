@@ -1,6 +1,6 @@
 import {useEffect, useId, useRef, useState} from 'react';
 import type {Config, Question} from '../types/schema';
-import {messageOf} from './client';
+import {messageOf} from '../runner/errors';
 import {elementId, useBuilder, useTexts} from './context';
 import {parseTypes} from './content';
 import {NumberField, TextField} from './fields';

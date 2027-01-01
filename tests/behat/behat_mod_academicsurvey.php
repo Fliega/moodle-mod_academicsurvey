@@ -79,6 +79,29 @@ class behat_mod_academicsurvey extends behat_base {
      * @param string $text The text.
      */
     public function the_export_of_the_survey_should_contain(string $text): void {
+        if (!str_contains($this->download_export(), $text)) {
+            throw new ExpectationException("The export does not contain '$text'.", $this->getSession());
+        }
+    }
+
+    /**
+     * Download the export that is chosen on the page of results, and make sure that a text is not in it.
+     *
+     * @Then the export of the survey should not contain :text
+     * @param string $text The text.
+     */
+    public function the_export_of_the_survey_should_not_contain(string $text): void {
+        if (str_contains($this->download_export(), $text)) {
+            throw new ExpectationException("The export contains '$text'.", $this->getSession());
+        }
+    }
+
+    /**
+     * Download the export that is chosen on the page of results.
+     *
+     * @return string
+     */
+    private function download_export(): string {
         $form = $this->find_button('Download')->find('xpath', '/ancestor::form[1]');
         $params = [];
         foreach ($form->findAll('css', 'input[type="hidden"]') as $input) {
@@ -86,8 +109,9 @@ class behat_mod_academicsurvey extends behat_base {
         }
         $headers = ['Cookie' => 'MoodleSession=' . $this->getSession()->getCookie('MoodleSession')];
         $content = download_file_content($form->getAttribute('action'), $headers, $params);
-        if (!is_string($content) || !str_contains($content, $text)) {
-            throw new ExpectationException("The export does not contain '$text'.", $this->getSession());
+        if (!is_string($content)) {
+            throw new ExpectationException('The export could not be downloaded.', $this->getSession());
         }
+        return $content;
     }
 }

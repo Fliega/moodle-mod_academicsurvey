@@ -21,6 +21,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use mod_academicsurvey\local\report\comments;
 use mod_academicsurvey\local\report\filter;
 use mod_academicsurvey\local\survey;
+use mod_academicsurvey\local\report\overview;
+use mod_academicsurvey\local\report\people;
+use mod_academicsurvey\local\answer_input;
 use mod_academicsurvey\survey_testcase;
 
 #[CoversClass(tables::class)]
@@ -310,5 +313,72 @@ final class tables_test extends survey_testcase {
         $questions = $this->questions(survey::from_cmid((int) $survey->cm->id));
         $this->assertStringContainsString('does not ask this any more', $questions['q_grid.room'][0][3]);
         $this->assertNull($questions['q_nps'][0][3]);
+    }
+
+    /**
+     * A group that only exists for messages does not make somebody the teacher of its members.
+     *
+     * @param bool $isforced Whether the course forces separate groups on its activities.
+     * @dataProvider group_modes
+     */
+    #[DataProvider('group_modes')]
+    public function test_group_for_messages_only(bool $isforced): void {
+        $data = $this->getDataGenerator();
+        $this->separate_groups($isforced);
+        $survey = $this->create_survey(['kanonymity_min' => 1]);
+        [$anna, $ben] = $this->submit_all($survey, [self::HAPPY, self::SAD]);
+        $tutor = $data->create_and_enrol($this->course, 'teacher');
+        $lab = $data->create_group(['courseid' => $this->course->id, 'name' => 'Lab A & B']);
+        $chat = $data->create_group([
+            'courseid' => $this->course->id, 'name' => 'Lunch', 'participation' => 0, 'visibility' => GROUPS_VISIBILITY_MEMBERS,
+        ]);
+        foreach ([[$lab, $tutor->id], [$lab, $anna], [$chat, $tutor->id], [$chat, $anna], [$chat, $ben]] as [$group, $userid]) {
+            $data->create_group_member(['groupid' => $group->id, 'userid' => $userid]);
+        }
+        $this->setUser($tutor);
+        $rows = $this->rows($survey);
+        $this->assertSame([[9.0, 'Lab A & B']], array_map(static fn(array $row): array => [$row['q_nps'], $row['GROUPS']], $rows));
+        $this->assertSame([(int) $lab->id => 'Lab A & B'], (new people($survey))->names(people::GROUP));
+        $this->assertFalse((new people($survey))->can_see((int) $tutor->id, $ben));
+        $this->expectException(\invalid_parameter_exception::class);
+        $this->rows($survey, values::CODES, new filter(group: (int) $chat->id));
+    }
+
+    /**
+     * Texts with signs that HTML uses arrive as they were written, in all tables and reports.
+     */
+    public function test_special_signs(): void {
+        $survey = $this->create_survey(['kanonymity_min' => 1], false);
+        $this->generator->create_version($survey->id(), 'published', ['schemaVersion' => 1, 'pages' => [
+            ['id' => 'p1', 'questions' => [
+                ['key' => 'q_a', 'type' => 'single_choice', 'label' => 'Is p<0.05 enough for A & B?', 'options' => [
+                    ['key' => 'yes', 'label' => 'Yes, if p<0.05'], ['key' => 'no', 'label' => '<b>No</b>'],
+                ]],
+                ['key' => 'q_b', 'type' => 'long_text', 'label' => 'Why?'],
+            ]],
+        ]]);
+        $survey = survey::from_cmid((int) $survey->cm->id);
+        $this->submit_all($survey, [['q_a' => 'yes', 'q_b' => "p<0.05 & n>30\n<b>Ann</b>"]]);
+        [$row] = $this->rows($survey, values::LABELS);
+        $this->assertSame('Yes, if p<0.05', $row['Is p<0.05 enough for A & B?']);
+        $this->assertSame("p<0.05 & n>30\n<b>Ann</b>", $row['Why?']);
+        $texts = (new tables($survey, new filter(), values::LABELS))->get(content::TEXTS)->rows;
+        $this->assertSame("p<0.05 & n>30\n<b>Ann</b>", $texts[0][2]);
+        [$question] = (new overview($survey))->get(new filter())['questions'];
+        $this->assertSame('Is p<0.05 enough for A & B?', $question['label']);
+        $this->assertSame(['Yes, if p<0.05', '<b>No</b>'], array_column($question['items'][0]['options'], 'label'));
+    }
+
+    /**
+     * What somebody has only started is in no table, no text and no number.
+     */
+    public function test_drafts_are_not_results(): void {
+        $survey = $this->create_survey(['kanonymity_min' => 1]);
+        $this->submit_all($survey, [self::HAPPY]);
+        $draft = new answer_input((int) $survey->record->active_version_id, json_encode(self::SAD));
+        $this->attempt($survey, 0, 'save', [$draft, 'page_1']);
+        $this->assertCount(1, $this->rows($survey));
+        $this->assertSame([], (new comments($survey))->all('q_why', new filter()));
+        $this->assertSame(1, (new overview($survey))->get(new filter())['total']);
     }
 }
