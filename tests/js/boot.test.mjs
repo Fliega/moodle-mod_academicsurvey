@@ -142,6 +142,19 @@ test('after a new login in another tab the same answers are sent with the new ke
     assert.deepEqual(['id', 'question', 'versionid', 'sesskey', 'file'].map((name) => String(sent.get(name))), ['12', 'q_files', '4', 'fresh', 'file']);
 });
 
+test('two requests that fail at the same moment after a new login both go through with the new key', async() => {
+    const {call} = await start();
+    const answer = (data) => () => {
+        if (config().sesskey === 'key') {
+            throw refusal('invalidsesskey');
+        }
+        return data;
+    };
+    server.answers({save_draft: answer({saved: true}), submit_response: answer({submitted: true, errors: []}), 'view.php': survey('fresh', 3)});
+    assert.deepEqual(await Promise.all([call('save_draft', {answers: '{}'}), call('submit_response', {answers: '{}'})]),
+        [{saved: true}, {submitted: true, errors: []}]);
+});
+
 test('answers are not sent in the name of somebody else who has logged in at the same computer', async() => {
     const {call} = await start();
     server.answers({submit_response: () => {
