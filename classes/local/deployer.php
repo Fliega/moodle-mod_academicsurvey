@@ -22,7 +22,7 @@ use mod_academicsurvey\task\deploy_template;
  * Makes surveys from a template in many courses. Each course is a task of its own, so one failure does not stop the others.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

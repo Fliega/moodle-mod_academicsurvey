@@ -1,3 +1,9 @@
+/*!
+ * @package    mod_academicsurvey
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 /*
  * Tailwind without its global reset. All classes start with "as:" and only work inside .academicsurvey-scope, so nothing else
  * on the page changes. They are not in a cascade layer, because Bootstrap would win over them there.

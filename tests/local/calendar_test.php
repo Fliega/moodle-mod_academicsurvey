@@ -34,7 +34,7 @@ require_once(__DIR__ . '/../survey_testcase.php');
  * Tests for entries in the calendar.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \mod_academicsurvey\local\calendar

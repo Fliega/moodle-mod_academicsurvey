@@ -23,7 +23,7 @@ use mod_academicsurvey\local\logic\values;
  * What a field in the questions of a survey may contain.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -25,7 +25,7 @@ require_once($CFG->libdir . '/gradelib.php');
  * Grades of a survey. Whoever submits gets the full grade.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -29,7 +29,7 @@ use mod_academicsurvey\local\uploads;
  * So the page gets a reference instead, and the order of the references says nothing.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

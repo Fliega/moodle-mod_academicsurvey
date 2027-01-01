@@ -24,7 +24,7 @@ use mod_academicsurvey\local\translations;
  * Page for translating a survey: a list of languages, or the texts in one of them.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */

@@ -27,7 +27,7 @@ use mod_academicsurvey\local\survey;
  * surveys show the results of everybody, so those who cannot be matched have to be nobody or enough people as well.
  *
  * @package    mod_academicsurvey
- * @copyright  2026 Fliega {@link https://github.com/Fliega}
+ * @copyright  2026 Fliega {@link http://fliega.com}
  * @author     Fliega
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
