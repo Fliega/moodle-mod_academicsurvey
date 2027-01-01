@@ -143,7 +143,7 @@ export function Builder({data: initial, client, notice, viewUrl, onContent}: Bui
             saver.changed();
             if (!isConflict(error)) {
                 setOutcome({type: 'error', reason: explain(t('publisherror'), error)});
-                saver.resume();
+                saver.resume(error);
             }
         }
         setIsPublishing(false);

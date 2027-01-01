@@ -155,6 +155,20 @@ test('two requests that fail at the same moment after a new login both go throug
         [{saved: true}, {submitted: true, errors: []}]);
 });
 
+test('a page in the background does not ask for a new key, because somebody may be logging in at that moment', async() => {
+    const {call} = await start();
+    server.answers({save_draft: () => {
+        throw refusal('invalidsesskey');
+    }, 'view.php': survey('fresh', 3)});
+    Object.defineProperty(document, 'hidden', {value: true, configurable: true});
+    try {
+        assert.equal((await caught(call('save_draft', {answers: '{}'}))).message, named('error:session'));
+    } finally {
+        delete document.hidden;
+    }
+    assert.equal(server.named('view.php').length, 0);
+});
+
 test('answers are not sent in the name of somebody else who has logged in at the same computer', async() => {
     const {call} = await start();
     server.answers({submit_response: () => {

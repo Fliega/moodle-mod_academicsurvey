@@ -194,6 +194,7 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
         setIsSubmitting(true);
         setProblem('');
         await saver.stop();
+        let failure: unknown = null;
         try {
             const errors = await client.submit(progress());
             if (!errors) {
@@ -212,10 +213,12 @@ export function Player({data, client, editing, draftKey, onContent, onDone}: Pla
                 setProblem(t('outdated'));
             }
         } catch (error) {
+            failure = error;
             setProblem(explain(t('submiterror'), error));
         }
         setIsSubmitting(false);
-        saver.resume();
+        // Drafts in the browser need no login.
+        saver.resume(browserDrafts ? null : failure);
     };
 
     const isClassic = mode === 'classic';

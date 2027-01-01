@@ -71,6 +71,25 @@ describe('DraftSaver', () => {
         vi.unstubAllGlobals();
     });
 
+    it('sends nothing when the person leaves a page whose submission met an ended login', async() => {
+        const tab = Object.assign(new EventTarget(), {hidden: false});
+        vi.stubGlobal('document', tab);
+        const save = vi.fn(async() => {});
+        const saver = new DraftSaver(save, () => {});
+        saver.changed();
+        await saver.stop();
+        saver.resume(Object.assign(new Error('Log in again'), {errorcode: 'errorsession'}));
+        tab.hidden = true;
+        void saver.flush();
+        await vi.advanceTimersByTimeAsync(600000);
+        expect(save).toHaveBeenCalledTimes(0);
+        tab.hidden = false;
+        tab.dispatchEvent(new Event('visibilitychange'));
+        await vi.advanceTimersByTimeAsync(0);
+        expect(save).toHaveBeenCalledTimes(1);
+        vi.unstubAllGlobals();
+    });
+
     it('goes on trying in the background when only the connection is lost', async() => {
         vi.stubGlobal('document', Object.assign(new EventTarget(), {hidden: true}));
         const save = vi.fn(async() => Promise.reject(Object.assign(new Error('Offline'), {errorcode: 'errorconnection'})));

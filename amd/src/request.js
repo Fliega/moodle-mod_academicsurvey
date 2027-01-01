@@ -98,6 +98,10 @@ const renewKey = async(used) => {
         // Another request has failed at the same time and was quicker.
         return true;
     }
+    if (document.hidden) {
+        // Somebody may be logging in again in another tab right now. Another request with the old session could end that login.
+        return false;
+    }
     try {
         const page = await load(window.location.href, {}, LIMIT, response => response.text());
         const key = page.match(/"sesskey":"(\w+)"/)?.[1];

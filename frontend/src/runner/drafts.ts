@@ -10,6 +10,8 @@ export type DraftStatus = 'idle' | 'saving' | 'saved' | 'error';
 const DELAY = 3000;
 const LONGEST_DELAY = 60000;
 
+const hasNoLogin = (error: unknown): boolean => (error as {errorcode?: string} | null)?.errorcode === 'errorsession';
+
 export class DraftSaver {
     private timer: ReturnType<typeof setTimeout> | null = null;
     private running: Promise<void> | null = null;
@@ -47,6 +49,10 @@ export class DraftSaver {
             return;
         }
         this.cancel();
+        if (this.isLoggedOut && document.hidden) {
+            this.wait();
+            return;
+        }
         this.running = this.run();
         await this.running;
     }
@@ -58,9 +64,14 @@ export class DraftSaver {
         await this.running;
     }
 
-    /** Continue after stop(). */
-    resume(): void {
+    /**
+     * Continue after stop().
+     *
+     * @param error What went wrong with the request that saving was stopped for, if anything.
+     */
+    resume(error: unknown = null): void {
         this.isStopped = false;
+        this.isLoggedOut = hasNoLogin(error);
         if (this.hasChanges) {
             this.schedule();
         }
@@ -81,7 +92,7 @@ export class DraftSaver {
             this.onStatus('saved', '');
         } catch (error) {
             this.hasChanges = true;
-            this.isLoggedOut = (error as {errorcode?: string} | null)?.errorcode === 'errorsession';
+            this.isLoggedOut = hasNoLogin(error);
             this.delay = Math.min(this.delay * 2, LONGEST_DELAY);
             this.onStatus('error', messageOf(error));
         }
@@ -93,21 +104,18 @@ export class DraftSaver {
 
     private schedule(): void {
         if (!this.isStopped && this.timer === null && !this.running) {
-            this.timer = setTimeout(() => this.retry(), this.delay);
+            this.timer = setTimeout(() => void this.flush(), this.delay);
         }
     }
 
     /**
-     * Save after the delay. After the end of the login, a page in the background waits until the person comes back to it.
+     * After the end of the login, a page in the background saves nothing until the person comes back to it.
      *
      * A request with the old session while the person logs in again in another tab would make Moodle start an empty session,
      * and its cookie would replace that of the new login.
      */
-    private retry(): void {
-        this.timer = null;
-        if (!this.isLoggedOut || !document.hidden) {
-            void this.flush();
-        } else if (!this.isWaiting) {
+    private wait(): void {
+        if (!this.isWaiting) {
             this.isWaiting = true;
             document.addEventListener('visibilitychange', () => {
                 this.isWaiting = false;

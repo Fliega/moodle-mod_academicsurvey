@@ -73,7 +73,7 @@ for messages, reminders and templates. Removing the plugin deletes all surveys a
 |---|---|
 | Unit tests | 265 tests with 3,974 checks, on Moodle 4.5 and 5.3, each with PostgreSQL and MariaDB |
 | Browser tests | 22 scenarios with 586 steps in Chrome on Moodle 4.5 and 5.3, with accessibility checks |
-| Survey and editor on their own | 288 tests without a server, and 11 for the connection to Moodle |
+| Survey and editor on their own | 291 tests without a server, and 13 for the connection to Moodle |
 | Trial * | 300 learners in five surveys with 1,196 responses |
 | Access * | called as teacher, tutor of one group, tutor without a group, learner, outsider and visitor |
 | Failures * | ended session, no network, no answer, and a server that takes 7 seconds for each answer |
